@@ -3731,34 +3731,6 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
           <p class="page-subtitle">Комплекти під задачу — трекер + SIM + перший місяць платформи безкоштовно. Монтаж оплачується окремо.</p>
         </div>
         <div id="kits-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:8px"></div>
-
-        <div style="margin-top:28px">
-          <div style="border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#0B121A 0%,#121B26 100%);border:1px solid #223040;padding:28px 28px 24px;display:flex;flex-direction:column;gap:0;position:relative">
-            <div style="position:absolute;top:20px;right:20px">
-              <span style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:rgba(201,74,66,.13);color:#C94A42;border:1px solid rgba(201,74,66,.27);padding:3px 10px;border-radius:20px">Індивідуальна пропозиція</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-              <div style="width:40px;height:40px;border-radius:10px;background:rgba(201,74,66,.13);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px">⚡</div>
-              <div>
-                <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4FB8E8;margin-bottom:3px">Електротранспорт · Шеринг</div>
-                <div style="font-size:18px;font-weight:700;color:#EEF2F6;line-height:1.2">GPS-моніторинг е-байків та е-скутерів</div>
-              </div>
-            </div>
-            <div style="font-size:13px;color:#9FAEBE;line-height:1.65;margin-bottom:16px">Готові рішення для контролю парку електроскутерів і велосипедів — від трекерів Teltonika до інтеграції власного обладнання. Живлення до 90V, захист IP67, CAN-дані батареї.</div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">
-              <span style="font-size:11px;font-weight:600;background:rgba(79,184,232,.1);color:#4FB8E8;border:1px solid #26485c;padding:3px 10px;border-radius:5px">⚡ До 90V живлення</span>
-              <span style="font-size:11px;font-weight:600;background:rgba(79,184,232,.1);color:#4FB8E8;border:1px solid #26485c;padding:3px 10px;border-radius:5px">💧 Захист IP67</span>
-              <span style="font-size:11px;font-weight:600;background:rgba(79,184,232,.1);color:#4FB8E8;border:1px solid #26485c;padding:3px 10px;border-radius:5px">🔋 CAN SoC/SoH батареї</span>
-              <span style="font-size:11px;font-weight:600;background:rgba(79,184,232,.1);color:#4FB8E8;border:1px solid #26485c;padding:3px 10px;border-radius:5px">📍 Платформа Navixy</span>
-            </div>
-            <a href="https://offer-tipster.vercel.app/#teltonika" target="_blank" rel="noopener"
-               style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#C94A42;color:#fff;border:none;padding:11px 24px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;align-self:flex-start"
-               onmouseover="this.style.background='#B43F38'" onmouseout="this.style.background='#C94A42'">
-              Переглянути пропозицію
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            </a>
-          </div>
-        </div>
         
         <div style="margin-top:24px;max-width:560px">
           <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:28px 32px">
@@ -5039,8 +5011,7 @@ function renderKits() {
 
   // Додати кити з Firestore (якщо є)
   renderFirestoreKits();
-
-
+}
 
 
 
