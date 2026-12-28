@@ -5271,6 +5271,7 @@ function getProductImageUrl(p) {
   return null;
 }
 
+const shortSpec = (t) => (t || '').length > 80 ? t.slice(0, 80).trimEnd() + '…' : (t || '');
 function openPhotoModal(imgUrl, name, spec) {
   const modal = document.getElementById('photo-modal');
   const img   = document.getElementById('photo-modal-img');
@@ -5325,7 +5326,7 @@ function buildTable(items, urlMap, showSpec) {
         cartRegistry.set(p.code, { article: p.article||p.code, name: p.name, spec: p.spec||'', partnerPrice: p.partnerPrice, retailPrice: p.retailPrice, currency: p.currency, note: null });
         return `<tr class="${isPromo ? 'promo-row' : isNew ? 'new-row' : ''}">
           <td class="cell-name" style="display:flex;align-items:flex-start;gap:8px">
-            ${ (() => { const imgUrl = getProductImageUrl(p); return imgUrl ? `<img class="prod-img-thumb" src="${imgUrl}" alt="${p.code}" loading="lazy" onerror="this.style.display='none'" onclick="openPhotoModal('${imgUrl}','${(p.name||'').replace(/'/g,"\\'")}','${(p.spec||'').replace(/'/g,"\\'").substring(0,80)}')">` : ''; })() }
+            ${ (() => { const imgUrl = getProductImageUrl(p); return imgUrl ? `<img class="prod-img-thumb" src="${imgUrl}" alt="${p.code}" loading="lazy" onerror="this.style.display='none'" onclick="openPhotoModal(${[imgUrl, p.name || '', shortSpec(p.spec)].map(v => escHtml(JSON.stringify(v))).join(',')})">` : ''; })() }
             <div>
               <div class="cell-name-top">${nameHtml}</div>
               ${specHtml}
@@ -7068,17 +7069,6 @@ window.nvxGeneratePDF = function() {
   <span>TIPSTER · Офіційний партнер Navixy · tipster.ua · office@trackauto.com.ua</span>
   <span>Ціни вказані в USD. Актуальні на дату формування документу.</span>
 </div>
-
-
-<!-- ══ PHOTO MODAL ══════════════════════════════════════ -->
-<div id="photo-modal" onclick="closePhotoModal(event)">
-  <div id="photo-modal-inner">
-    <button id="photo-modal-close" onclick="document.getElementById('photo-modal').classList.remove('open')">✕</button>
-    <img id="photo-modal-img" src="" alt="">
-    <div id="photo-modal-name"></div>
-    <div id="photo-modal-spec" style="font-size:12px;color:var(--text-3);margin-top:4px"></div>
-  </div>
-</div>
 </body>
 </html>`;
 
@@ -7203,6 +7193,16 @@ function renderAll() {
 }
 
 </script>
+
+<!-- ══ PHOTO MODAL ══════════════════════════════════════ -->
+<div id="photo-modal" onclick="closePhotoModal(event)">
+  <div id="photo-modal-inner">
+    <button id="photo-modal-close" onclick="document.getElementById('photo-modal').classList.remove('open')">✕</button>
+    <img id="photo-modal-img" src="" alt="">
+    <div id="photo-modal-name"></div>
+    <div id="photo-modal-spec" style="font-size:12px;color:var(--text-3);margin-top:4px"></div>
+  </div>
+</div>
 
 <!-- ══ CART PANEL ══ -->
 <div id="cart-overlay" onclick="cartClose()"></div>
