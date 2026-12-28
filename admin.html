@@ -1899,14 +1899,15 @@ const pricingRef = (name) => doc(db, tenantRef('pricing/' + name));
 
 // Товар і його закриті ціни записуються разом: або все, або нічого.
 // id = null створює новий товар. Повертає id.
-async function writeProduct(id, { cost, ...data }) {
+async function writeProduct(id, { cost, partnerPrice, ...data }) {
   const ref   = id ? doc(db, tenantRef('products'), id) : doc(collection(db, tenantRef('products')));
   const batch = writeBatch(db);
-  // partnerPrice поки лишається і в товарі: сайт ще читає його звідти
-  if (id) batch.update(ref, { ...data, cost: deleteField() });
+  // У самому товарі закритих цін бути не повинно: прибираємо, якщо лишились
+  if (id) batch.update(ref, { ...data, cost: deleteField(), partnerPrice: deleteField() });
   else    batch.set(ref, data);
-  batch.set(pricingRef('partner'), { prices: { [ref.id]: data.partnerPrice }, updatedAt: serverTimestamp() }, { merge: true });
-  batch.set(pricingRef('cost'), { prices: { [ref.id]: cost > 0 ? cost : deleteField() }, updatedAt: serverTimestamp() }, { merge: true });
+  for (const [name, value] of Object.entries({ partner: partnerPrice, cost })) {
+    batch.set(pricingRef(name), { prices: { [ref.id]: value > 0 ? value : deleteField() }, updatedAt: serverTimestamp() }, { merge: true });
+  }
   await batch.commit();
   return ref.id;
 }
@@ -1920,13 +1921,7 @@ async function loadProducts() {
     ]);
     const partner = partnerSnap.data()?.prices || {};
     const cost    = costSnap.data()?.prices || {};
-    // Поки перенесення не завершене, у записі товару ще можуть бути старі ціни
-    _products = snap.docs.map(d => {
-      const p = { id: d.id, ...d.data() };
-      p.partnerPrice = partner[d.id] ?? p.partnerPrice;
-      p.cost         = cost[d.id] ?? p.cost;
-      return p;
-    });
+    _products = snap.docs.map(d => ({ id: d.id, ...d.data(), partnerPrice: partner[d.id], cost: cost[d.id] }));
     renderProducts();
     populateBrandFilter();
   } catch(e) {
