@@ -4554,6 +4554,8 @@ const BITREK_URL_MOVED = {
 function fixProductUrl(url, code) {
   if (!url) return url;
   if (/teltonika-sec\.com\/products\/wireless-sensors\/?$/.test(url)) return TSEC_SENSOR_URL[code] || 'https://www.teltonika-sec.com/products';
+  const eye = url.match(/wiki\.teltonika-gps\.com\/view\/EYE_(Sensor|Beacon)$/);
+  if (eye) return 'https://www.teltonika-gps.com/products/sensors-beacons/standard/eye-' + eye[1].toLowerCase() + '-standard';
   const bitrek = url.match(/bitrek\.ua\/(?:kontrol-transporta|kontrol-topliva)\/(bitrek-\d+|bi530ctrek)\/?$/);
   if (bitrek) return BITREK_URL_MOVED[bitrek[1]] || url;
   return url
@@ -5307,7 +5309,7 @@ function buildTable(items, urlMap, showSpec) {
     <thead><tr>
       <th>Назва${showSpec ? ' / Характеристики':''}</th>
       <th>Код</th>
-      <th>Артикул</th>
+      <th class="cell-article">Артикул</th>
       <th>Серія</th>
       <th class="cell-partner">ПАРТНЕР (${items[0].currency}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
       <th class="cell-price-eur">РРЦ (${items[0].currency}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
@@ -7327,7 +7329,7 @@ async function loadFirestoreProducts() {
         series:       p.series  || 'Інше',
         program:      p.program || p.series || 'Інше',
         brand:        p.brand   || 'Інше',
-        spec:         p.spec || p.description || '',
+        spec:         (p.spec || p.description || '').replace(/\\'/g, "'"), // у частині описів лишився зайвий \
         url:          p.url  || '',
         active:       true,
         promo:        p.promo   || false,
@@ -7690,7 +7692,7 @@ window.refreshUserRole = async function() {
   try {
     const snap = await getDoc(doc(db, 'users', user.uid));
     if (snap.exists()) {
-      const role = snap.data().role || 'pending';
+      const role = (snap.data().role || '').trim() || 'pending';
       applyRole(role);
       if (role !== 'pending') {
         loadTenantSettings();
@@ -7721,7 +7723,7 @@ onAuthStateChanged(auth, async (user) => {
       }
       if (snap.exists()) {
         const data = snap.data();
-        const role = data.role || 'pending';
+        const role = (data.role || '').trim() || 'pending';
         applyRole(role);
         if (role !== 'blocked') {
           // pending теж завантажує дані — бачить каталог без цін
@@ -7923,7 +7925,7 @@ window.fbGoogleLogin = async function() {
       return; // зупиняємо — onAuthStateChanged сам розбереться
     } else {
       // Повторний вхід через Google — застосовуємо поточну роль
-      const role = snap.data().role || 'pending';
+      const role = (snap.data().role || '').trim() || 'pending';
       window._fbUser = user;
       applyRole(role);
       if (role !== 'pending' && role !== 'blocked') {
@@ -8151,6 +8153,7 @@ window.chatSend   = window.chatSend   || function() {};
       + 'ТАРИФИ GPS-СЕРВІСУ:\n' + tariffsText + '\n\n'
       + 'SIM-КАРТИ:\n' + simText + '\n\n'
       + 'ПОСЛУГИ МОНТАЖУ: базовий монтаж від 400 ₴, складний з CAN від 1200 ₴.\n\n'
+      + 'ФОРМАТ: короткі абзаци або прості списки. Без таблиць і заголовків Markdown, чат їх не показує.\n\n'
       + 'КОНТАКТИ: +38(095)654-66-44, office@trackauto.com.ua, tipster.ua\n\n'
       + (isPartnerRole()
           ? 'Користувач — партнер. Якщо питає ціну, вказуй партнерську і РРЦ в гривнях.\n'
