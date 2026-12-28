@@ -3529,18 +3529,18 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
                   <div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:3px">Активація платформи</div>
                   <div style="font-size:11.5px;color:var(--text-3)">Одноразова передоплата для підключення партнерського облікового запису</div>
                 </div>
-                <div style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--text);white-space:nowrap">$499</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--text);white-space:nowrap"><span data-nvx="cloud.activation">—</span></div>
                 <button class="tb-btn" style="border:1px solid var(--border);white-space:nowrap" onclick="nvxAddActivation()">+ Кошик</button>
               </div>
               <div class="nvx-warn-box" style="margin-bottom:16px">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tag-orange-text);flex-shrink:0"><path d="M8 2L15 14H1z"/><line x1="8" y1="7" x2="8" y2="10"/><circle cx="8" cy="12.5" r=".5" fill="currentColor"/></svg>
-                <span>Мінімальна щомісячна плата — <b>$199</b>.</span>
+                <span>Мінімальна щомісячна плата — <b><span data-nvx="cloud.minBill">—</span></b>.</span>
               </div>
               <div class="nvx-plan-grid">
                 <div class="nvx-plan-card selected" data-plan="premium" onclick="nvxSelectPlan('premium')">
                   <span class="plan-badge" style="background:var(--accent-bg);color:var(--accent)">Рекомендовано</span>
                   <div class="plan-name">Navixy Premium</div>
-                  <div class="plan-price">$3.00<span> /міс за юніт</span></div>
+                  <div class="plan-price"><b data-nvx="premium" style="font:inherit;color:inherit">—</b><span> /міс за юніт</span></div>
                   <div class="plan-desc">4 модулі + Premium GIS (Google Maps)</div>
                   <ul class="nvx-feature-list">
                     <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><polyline points="2,8 6,12 14,4"/></svg> Track&amp;Trace</li>
@@ -3553,7 +3553,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
                 <div class="nvx-plan-card" data-plan="basic" onclick="nvxSelectPlan('basic')">
                   <span class="plan-badge" style="background:var(--tag-gray);color:var(--tag-gray-text)">Базовий</span>
                   <div class="plan-name">Navixy Basic</div>
-                  <div class="plan-price">$2.80<span> /міс за юніт</span></div>
+                  <div class="plan-price"><b data-nvx="basic" style="font:inherit;color:inherit">—</b><span> /міс за юніт</span></div>
                   <div class="plan-desc">4 модулі + Basic GIS (OpenStreetMap)</div>
                   <ul class="nvx-feature-list">
                     <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><polyline points="2,8 6,12 14,4"/></svg> Track&amp;Trace</li>
@@ -3626,24 +3626,24 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
                   <div style="font-size:12px;color:var(--text-2);line-height:1.6;display:flex;flex-direction:column;gap:4px">
                     <div style="display:flex;align-items:center;gap:6px">
                       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><polyline points="2,8 6,12 14,4"/></svg>
-                      <span>$500 — зараховується на баланс рахунку</span>
+                      <span><span data-nvx="onprem.credit">—</span> — зараховується на баланс рахунку</span>
                     </div>
                   </div>
                 </div>
                 <div style="text-align:right;flex-shrink:0">
-                  <div style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--text)">$999</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--text)"><span data-nvx="onprem.guarantee">—</span></div>
                   <div style="font-size:10px;color:var(--text-3);margin-top:2px">одноразово</div>
                 </div>
               </div>
               <div class="nvx-warn-box" style="margin-bottom:16px">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tag-orange-text);flex-shrink:0"><path d="M8 2L15 14H1z"/><line x1="8" y1="7" x2="8" y2="10"/><circle cx="8" cy="12.5" r=".5" fill="currentColor"/></svg>
-                <span>Мінімальна щомісячна плата — <b>$500</b>.</span>
+                <span>Мінімальна щомісячна плата — <b><span data-nvx="onprem.minBill">—</span></b>.</span>
               </div>
               <div class="nvx-plan-grid" style="margin-bottom:20px">
                 <div class="nvx-plan-card selected" data-plan="op-premium" onclick="nvxOpSelectPlan('op-premium')">
                   <span class="plan-badge" style="background:var(--accent-bg);color:var(--accent)">Рекомендовано</span>
                   <div class="plan-name">On-Premise Premium</div>
-                  <div class="plan-price">$2.99<span> /міс за юніт</span></div>
+                  <div class="plan-price"><b data-nvx="op-premium" style="font:inherit;color:inherit">—</b><span> /міс за юніт</span></div>
                   <div class="plan-desc">4 модулі + Premium GIS (Google Maps)</div>
                   <ul class="nvx-feature-list">
                     <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><polyline points="2,8 6,12 14,4"/></svg> Track&amp;Trace</li>
@@ -3656,7 +3656,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
                 <div class="nvx-plan-card" data-plan="op-basic" onclick="nvxOpSelectPlan('op-basic')">
                   <span class="plan-badge" style="background:var(--tag-gray);color:var(--tag-gray-text)">Базовий</span>
                   <div class="plan-name">On-Premise Basic</div>
-                  <div class="plan-price">$2.67<span> /міс за юніт</span></div>
+                  <div class="plan-price"><b data-nvx="op-basic" style="font:inherit;color:inherit">—</b><span> /міс за юніт</span></div>
                   <div class="plan-desc">4 модулі + Basic GIS (OpenStreetMap)</div>
                   <ul class="nvx-feature-list">
                     <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><polyline points="2,8 6,12 14,4"/></svg> Track&amp;Trace</li>
@@ -3691,7 +3691,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
                     Оплата — до <b>9-го числа</b>.<br>
                     <span style="color:var(--tag-orange-text)">До 10-го несплата</span> → блокування Admin Panel.<br>
                     <span style="color:#dc2626">До 15-го несплата</span> → повне відключення, дані не зберігаються.<br><br>
-                    <b>Мінімальний місячний рахунок: $500</b>
+                    <b>Мінімальний місячний рахунок: <span data-nvx="onprem.minBill">—</span></b>
                   </span>
                 </div>
               </div>
@@ -4608,60 +4608,60 @@ var products = [];
 // ── Accessories data ────────────────────────────────────────
 const accessories = {
   antennas: [
-    { code:"ACC-ANT-GPS",    article:"ANT-GPS-SMA",    name:"GPS антена зовнішня (SMA)",     program:"Антена",  series:"Антени",  brand:"Аксесуар", currency:"USD", partnerPrice:8.50,  retailPrice:12.00, spec:"Магнітна основа, кабель 3м, SMA роз'єм, 3-5dBi" },
-    { code:"ACC-ANT-GSM",    article:"ANT-GSM-SMA",    name:"GSM антена зовнішня (SMA)",     program:"Антена",  series:"Антени",  brand:"Аксесуар", currency:"USD", partnerPrice:7.00,  retailPrice:10.00, spec:"2G/3G/4G, магнітна основа, кабель 2м, SMA роз'єм, 3dBi" },
-    { code:"ACC-ANT-COMBO",  article:"ANT-COMBO-SMA",  name:"GPS/GSM комбо антена",          program:"Антена",  series:"Антени",  brand:"Аксесуар", currency:"USD", partnerPrice:12.00, retailPrice:16.00, spec:"Комбінована GPS+GSM антена, SMA/SMA, кабель 3м" },
-    { code:"ACC-ANT-4G",     article:"ANT-4G-SMA5DBI", name:"Антена 4G LTE (SMA, 5dBi)",    program:"Антена",  series:"Антени",  brand:"Аксесуар", currency:"USD", partnerPrice:9.50,  retailPrice:14.00, spec:"LTE Cat 1/4/M1, SMA, кабель 2м, для FMC/FTC серій" },
+    { code:"ACC-ANT-GPS",    article:"ANT-GPS-SMA",    name:"GPS антена зовнішня (SMA)",     program:"Антена",  series:"Антени",  brand:"Аксесуар", currency:"USD", retailPrice:12.00, spec:"Магнітна основа, кабель 3м, SMA роз'єм, 3-5dBi" },
+    { code:"ACC-ANT-GSM",    article:"ANT-GSM-SMA",    name:"GSM антена зовнішня (SMA)",     program:"Антена",  series:"Антени",  brand:"Аксесуар", currency:"USD", retailPrice:10.00, spec:"2G/3G/4G, магнітна основа, кабель 2м, SMA роз'єм, 3dBi" },
+    { code:"ACC-ANT-COMBO",  article:"ANT-COMBO-SMA",  name:"GPS/GSM комбо антена",          program:"Антена",  series:"Антени",  brand:"Аксесуар", currency:"USD", retailPrice:16.00, spec:"Комбінована GPS+GSM антена, SMA/SMA, кабель 3м" },
+    { code:"ACC-ANT-4G",     article:"ANT-4G-SMA5DBI", name:"Антена 4G LTE (SMA, 5dBi)",    program:"Антена",  series:"Антени",  brand:"Аксесуар", currency:"USD", retailPrice:14.00, spec:"LTE Cat 1/4/M1, SMA, кабель 2м, для FMC/FTC серій" },
   ],
   power: [
-    { code:"ACC-CBL-4P",     article:"CBL-4PIN-1M5",   name:"Кабель живлення 4-pin (1.5м)", program:"Кабель",  series:"Живлення",brand:"Аксесуар", currency:"USD", partnerPrice:4.50,  retailPrice:7.00,  spec:"4-pin Molex → голі дроти. Для FMB/FMC серій Teltonika" },
-    { code:"ACC-CBL-6P",     article:"CBL-6PIN-1M5",   name:"Кабель живлення 6-pin (1.5м)", program:"Кабель",  series:"Живлення",brand:"Аксесуар", currency:"USD", partnerPrice:5.50,  retailPrice:8.00,  spec:"6-pin Molex → голі дроти. Для FMB серій з IO" },
-    { code:"ACC-CBL-OBD",    article:"CBL-OBD2-FMB",   name:"Кабель OBD2 для FMB001/003",   program:"Кабель",  series:"Живлення",brand:"Аксесуар", currency:"USD", partnerPrice:8.00,  retailPrice:12.00, spec:"OBD2-16 → вилка для підключення FMB001/FMB003" },
-    { code:"ACC-BAT-1000",   article:"BAT-LION-1000",   name:"Резервна батарея 3.7V 1000mAh",program:"Батарея", series:"Живлення",brand:"Аксесуар", currency:"USD", partnerPrice:9.00,  retailPrice:14.00, spec:"Li-Ion, 3.7V 1000mAh, замінна батарея для трекерів" },
-    { code:"ACC-FUSE-2A",    article:"FUSE-2A-HOLD",    name:"Запобіжник 2A + тримач",       program:"Кабель",  series:"Живлення",brand:"Аксесуар", currency:"USD", partnerPrice:1.50,  retailPrice:3.00,  spec:"Стандартний запобіжник для захисту живлення трекера" },
+    { code:"ACC-CBL-4P",     article:"CBL-4PIN-1M5",   name:"Кабель живлення 4-pin (1.5м)", program:"Кабель",  series:"Живлення",brand:"Аксесуар", currency:"USD", retailPrice:7.00,  spec:"4-pin Molex → голі дроти. Для FMB/FMC серій Teltonika" },
+    { code:"ACC-CBL-6P",     article:"CBL-6PIN-1M5",   name:"Кабель живлення 6-pin (1.5м)", program:"Кабель",  series:"Живлення",brand:"Аксесуар", currency:"USD", retailPrice:8.00,  spec:"6-pin Molex → голі дроти. Для FMB серій з IO" },
+    { code:"ACC-CBL-OBD",    article:"CBL-OBD2-FMB",   name:"Кабель OBD2 для FMB001/003",   program:"Кабель",  series:"Живлення",brand:"Аксесуар", currency:"USD", retailPrice:12.00, spec:"OBD2-16 → вилка для підключення FMB001/FMB003" },
+    { code:"ACC-BAT-1000",   article:"BAT-LION-1000",   name:"Резервна батарея 3.7V 1000mAh",program:"Батарея", series:"Живлення",brand:"Аксесуар", currency:"USD", retailPrice:14.00, spec:"Li-Ion, 3.7V 1000mAh, замінна батарея для трекерів" },
+    { code:"ACC-FUSE-2A",    article:"FUSE-2A-HOLD",    name:"Запобіжник 2A + тримач",       program:"Кабель",  series:"Живлення",brand:"Аксесуар", currency:"USD", retailPrice:3.00,  spec:"Стандартний запобіжник для захисту живлення трекера" },
   ],
   sim: [], // завантажується з Firebase
   mount: [
-    { code:"ACC-MNT-DIN",  article:"MNT-DIN-RAIL",   name:"Кронштейн DIN для трекера",     program:"Монтаж",  series:"Монтаж",  brand:"Аксесуар", currency:"USD", partnerPrice:5.00, retailPrice:8.00,  spec:"Металевий кронштейн на DIN-рейку для монтажу в щиток" },
-    { code:"ACC-MNT-3M",   article:"MNT-3M-VHB",     name:"Двосторонній скотч 3M (5шт)",   program:"Монтаж",  series:"Монтаж",  brand:"Аксесуар", currency:"USD", partnerPrice:3.00, retailPrice:5.00,  spec:"3M VHB, 25x50mm, для монтажу трекера на кузов" },
-    { code:"ACC-MNT-HS",   article:"MNT-HEATSHRINK", name:"Термоусадка + стяжки (набір)",  program:"Монтаж",  series:"Монтаж",  brand:"Аксесуар", currency:"USD", partnerPrice:4.00, retailPrice:6.00,  spec:"Асорті термоусадки 2-6mm + 50шт кабельних стяжок" },
-    { code:"ACC-MNT-BOX",  article:"MNT-BOX-IP67",   name:"Коробка з'єднань IP67",         program:"Монтаж",  series:"Монтаж",  brand:"Аксесуар", currency:"USD", partnerPrice:6.00, retailPrice:9.00,  spec:"Герметична коробка для з'єднань проводів поза кабіною" },
+    { code:"ACC-MNT-DIN",  article:"MNT-DIN-RAIL",   name:"Кронштейн DIN для трекера",     program:"Монтаж",  series:"Монтаж",  brand:"Аксесуар", currency:"USD", retailPrice:8.00,  spec:"Металевий кронштейн на DIN-рейку для монтажу в щиток" },
+    { code:"ACC-MNT-3M",   article:"MNT-3M-VHB",     name:"Двосторонній скотч 3M (5шт)",   program:"Монтаж",  series:"Монтаж",  brand:"Аксесуар", currency:"USD", retailPrice:5.00,  spec:"3M VHB, 25x50mm, для монтажу трекера на кузов" },
+    { code:"ACC-MNT-HS",   article:"MNT-HEATSHRINK", name:"Термоусадка + стяжки (набір)",  program:"Монтаж",  series:"Монтаж",  brand:"Аксесуар", currency:"USD", retailPrice:6.00,  spec:"Асорті термоусадки 2-6mm + 50шт кабельних стяжок" },
+    { code:"ACC-MNT-BOX",  article:"MNT-BOX-IP67",   name:"Коробка з'єднань IP67",         program:"Монтаж",  series:"Монтаж",  brand:"Аксесуар", currency:"USD", retailPrice:9.00,  spec:"Герметична коробка для з'єднань проводів поза кабіною" },
   ]
 };
 
 // ── Extra equipment data ─────────────────────────────────────
 const extraEquipment = {
   can: [
-    { code:'EXT-CANCTL',    name:"CAN-CONTROL",              program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:68.2,  retailPrice:99.2,  spec:"CAN-адаптер базовий. Зчитування з CAN-шини: рівень палива, одометр, VIN, витрата, оберти, температура двигуна, стан ручного гальма.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
-    { code:'EXT-CANCTL-D',  name:"CAN-CONTROL + DTC*",       program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:79.2,  retailPrice:115.2, spec:"CAN-CONTROL з читанням кодів несправностей DTC. Базові CAN-параметри + OBD-діагностика. * Потребує ліцензії DTC.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
-    { code:'EXT-CANCTL-I',  name:"CAN-CONTROL + IMMO**",     program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:96.8,  retailPrice:140.8, spec:"CAN-CONTROL з функцією іммобілайзера: блокування запуску двигуна через CAN без врізки в проводку. ** Потребує ліцензії IMMO.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
-    { code:'EXT-CANCTL-DI', name:"CAN-CONTROL + DTC + IMMO", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:108.9, retailPrice:158.4, spec:"Повна версія: базові CAN-параметри + діагностика (DTC) + іммобілайзер по CAN. Найбільш функціональна модель.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
-    { code:'EXT-ALC300',    name:"ALL-CAN300",                article:"ALC300RUVS01", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:91.3,  retailPrice:132.8, spec:"Розширений CAN-адаптер для всіх типів ТЗ (легкові, вантажні, автобуси, спецтехніка). Повний набір параметрів CAN-шини.", url:"https://wiki.teltonika-gps.com/view/ALL-CAN300" },
-    { code:'EXT-LVC200',    name:"LV-CAN200",                 article:"LV-CANDTC_01", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:46.2,  retailPrice:67.2,  spec:"Компактний CAN-адаптер для легкових авто. Рівень палива, одометр, VIN, витрата, оберти, температура двигуна, ручне гальмо.", url:"https://wiki.teltonika-gps.com/view/LV-CAN200" },
-    { code:'EXT-LVC200D',   name:"LV-CAN200 + DTC",          program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:52.8,  retailPrice:76.8,  spec:"LV-CAN200 з читанням кодів несправностей (DTC). Базові CAN-параметри + OBD-діагностика для легкових авто.", url:"https://wiki.teltonika-gps.com/view/LV-CAN200" },
-    { code:'EXT-ECAN02',    name:"ECAN02",                    program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:14.3,  retailPrice:20.8,  spec:"Безконтактний CAN-адаптер. Зчитування через ізоляцію проводів без пошкодження штатної проводки. Найпростіше підключення до CAN-шини.", url:"https://wiki.teltonika-gps.com/view/ECAN02" },
+    { code:'EXT-CANCTL',    name:"CAN-CONTROL",              program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", retailPrice:99.2,  spec:"CAN-адаптер базовий. Зчитування з CAN-шини: рівень палива, одометр, VIN, витрата, оберти, температура двигуна, стан ручного гальма.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
+    { code:'EXT-CANCTL-D',  name:"CAN-CONTROL + DTC*",       program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", retailPrice:115.2, spec:"CAN-CONTROL з читанням кодів несправностей DTC. Базові CAN-параметри + OBD-діагностика. * Потребує ліцензії DTC.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
+    { code:'EXT-CANCTL-I',  name:"CAN-CONTROL + IMMO**",     program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", retailPrice:140.8, spec:"CAN-CONTROL з функцією іммобілайзера: блокування запуску двигуна через CAN без врізки в проводку. ** Потребує ліцензії IMMO.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
+    { code:'EXT-CANCTL-DI', name:"CAN-CONTROL + DTC + IMMO", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", retailPrice:158.4, spec:"Повна версія: базові CAN-параметри + діагностика (DTC) + іммобілайзер по CAN. Найбільш функціональна модель.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
+    { code:'EXT-ALC300',    name:"ALL-CAN300",                article:"ALC300RUVS01", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", retailPrice:132.8, spec:"Розширений CAN-адаптер для всіх типів ТЗ (легкові, вантажні, автобуси, спецтехніка). Повний набір параметрів CAN-шини.", url:"https://wiki.teltonika-gps.com/view/ALL-CAN300" },
+    { code:'EXT-LVC200',    name:"LV-CAN200",                 article:"LV-CANDTC_01", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", retailPrice:67.2,  spec:"Компактний CAN-адаптер для легкових авто. Рівень палива, одометр, VIN, витрата, оберти, температура двигуна, ручне гальмо.", url:"https://wiki.teltonika-gps.com/view/LV-CAN200" },
+    { code:'EXT-LVC200D',   name:"LV-CAN200 + DTC",          program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", retailPrice:76.8,  spec:"LV-CAN200 з читанням кодів несправностей (DTC). Базові CAN-параметри + OBD-діагностика для легкових авто.", url:"https://wiki.teltonika-gps.com/view/LV-CAN200" },
+    { code:'EXT-ECAN02',    name:"ECAN02",                    program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", retailPrice:20.8,  spec:"Безконтактний CAN-адаптер. Зчитування через ізоляцію проводів без пошкодження штатної проводки. Найпростіше підключення до CAN-шини.", url:"https://wiki.teltonika-gps.com/view/ECAN02" },
   ],
   sensors: [
-    { code:'EXT-EYEBCN',    name:"EYE Beacon",               program:"SENSORS", series:"EYE Сенсори", brand:"Teltonika", currency:"EUR", partnerPrice:15.4,  retailPrice:22.4,  spec:"BLE 4.0+ маяк (iBeacon/Eddystone). Відстеження вантажів, причепів, контейнерів, складська логістика. IP67, до 10+ років від батареї.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/standard" },
-    { code:'EXT-EYESNSR',   name:"EYE Sensor",               program:"SENSORS", series:"EYE Сенсори", brand:"Teltonika", currency:"EUR", partnerPrice:19.25, retailPrice:28.0,  spec:"BLE 4.0+ сенсор. Температура, вологість, рух (акселерометр), магнітне поле. Холодова логістика, контроль дверей рефрижераторів. IP67, до 5+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/standard" },
+    { code:'EXT-EYEBCN',    name:"EYE Beacon",               program:"SENSORS", series:"EYE Сенсори", brand:"Teltonika", currency:"EUR", retailPrice:22.4,  spec:"BLE 4.0+ маяк (iBeacon/Eddystone). Відстеження вантажів, причепів, контейнерів, складська логістика. IP67, до 10+ років від батареї.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/standard" },
+    { code:'EXT-EYESNSR',   name:"EYE Sensor",               program:"SENSORS", series:"EYE Сенсори", brand:"Teltonika", currency:"EUR", retailPrice:28.0,  spec:"BLE 4.0+ сенсор. Температура, вологість, рух (акселерометр), магнітне поле. Холодова логістика, контроль дверей рефрижераторів. IP67, до 5+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/standard" },
   ],
   eyeSensors: [
-    { code:'EXT-EYEBATX',   name:"EYE Beacon ATEX",          program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", partnerPrice:23.1,  retailPrice:33.6,  spec:"BLE 4.0+ маяк ATEX для вибухонебезпечних зон (Ex-зони). iBeacon/Eddystone. Сертифіковано для нафтогазу та хімвиробництв. IP67, до 10+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/atex" },
-    { code:'EXT-EYESATX',   name:"EYE Sensor ATEX",          program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", partnerPrice:27.5,  retailPrice:40.0,  spec:"BLE 4.0+ сенсор ATEX. Температура, вологість, рух, магнітне поле. Вибухонебезпечні зони. Сертифіковано для Ex-зон. IP67, до 5+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/atex" },
-    { code:'EXT-EYESE12',   name:"EYE Sensor EN12830",       program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", partnerPrice:24.2,  retailPrice:35.2,  spec:"BLE 4.0+ сенсор EN12830. Моніторинг температури за стандартом EN12830 для холодової логістики. Сертифікований для харчових та фарм. вантажів. IP67.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/en12830" },
+    { code:'EXT-EYEBATX',   name:"EYE Beacon ATEX",          program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", retailPrice:33.6,  spec:"BLE 4.0+ маяк ATEX для вибухонебезпечних зон (Ex-зони). iBeacon/Eddystone. Сертифіковано для нафтогазу та хімвиробництв. IP67, до 10+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/atex" },
+    { code:'EXT-EYESATX',   name:"EYE Sensor ATEX",          program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", retailPrice:40.0,  spec:"BLE 4.0+ сенсор ATEX. Температура, вологість, рух, магнітне поле. Вибухонебезпечні зони. Сертифіковано для Ex-зон. IP67, до 5+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/atex" },
+    { code:'EXT-EYESE12',   name:"EYE Sensor EN12830",       program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", retailPrice:35.2,  spec:"BLE 4.0+ сенсор EN12830. Моніторинг температури за стандартом EN12830 для холодової логістики. Сертифікований для харчових та фарм. вантажів. IP67.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/en12830" },
   ],
   rfid: [
-    { code:'EXT-IBTN',   name:"Dallas iButton DS1990A",        program:"RFID", series:"RFID", brand:"Extra", currency:"USD", partnerPrice:2.50,  retailPrice:4.00,   spec:"1-Wire RFID ключ ідентифікації водія; сталь нержавіюча; IP67" },
-    { code:'EXT-IBTRD',  name:"Зчитувач iButton 1-Wire",       program:"RFID", series:"RFID", brand:"Extra", currency:"USD", partnerPrice:6.00,  retailPrice:9.00,   spec:"Монтажний зчитувач Dallas iButton; IP54; кабель 1м; для FMB/FMC серій" },
-    { code:'EXT-RFIDM',  name:"RFID карта Mifare 13.56MHz",    program:"RFID", series:"RFID", brand:"Extra", currency:"USD", partnerPrice:1.50,  retailPrice:3.00,   spec:"Пасивна картка для ідентифікації; 13.56 MHz; сумісна з RFID зчитувачами Teltonika" },
-    { code:'EXT-RFID25', name:"RFID брелок 125kHz EM4100",     program:"RFID", series:"RFID", brand:"Extra", currency:"USD", partnerPrice:1.20,  retailPrice:2.50,   spec:"Пасивний RFID брелок; 125 kHz EM4100; для зчитувачів Teltonika TST100/TST200" },
+    { code:'EXT-IBTN',   name:"Dallas iButton DS1990A",        program:"RFID", series:"RFID", brand:"Extra", currency:"USD", retailPrice:4.00,   spec:"1-Wire RFID ключ ідентифікації водія; сталь нержавіюча; IP67" },
+    { code:'EXT-IBTRD',  name:"Зчитувач iButton 1-Wire",       program:"RFID", series:"RFID", brand:"Extra", currency:"USD", retailPrice:9.00,   spec:"Монтажний зчитувач Dallas iButton; IP54; кабель 1м; для FMB/FMC серій" },
+    { code:'EXT-RFIDM',  name:"RFID карта Mifare 13.56MHz",    program:"RFID", series:"RFID", brand:"Extra", currency:"USD", retailPrice:3.00,   spec:"Пасивна картка для ідентифікації; 13.56 MHz; сумісна з RFID зчитувачами Teltonika" },
+    { code:'EXT-RFID25', name:"RFID брелок 125kHz EM4100",     program:"RFID", series:"RFID", brand:"Extra", currency:"USD", retailPrice:2.50,   spec:"Пасивний RFID брелок; 125 kHz EM4100; для зчитувачів Teltonika TST100/TST200" },
   ],
   sos: [
-    { code:'EXT-SOS1',   name:"Кнопка SOS (1 канал)",          program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", partnerPrice:5.00,  retailPrice:8.00,   spec:"Захищена кнопка тривоги; NO/NC контакти; IP54; монтаж на панель" },
-    { code:'EXT-SOS2',   name:"Кнопка паніки (2 канали)",      program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", partnerPrice:9.00,  retailPrice:14.00,  spec:"Подвійна кнопка тривоги + іммобілайзер; LED індикатор; IP54" },
-    { code:'EXT-BZR',    name:"Зуммер / Buzzer 12V",           program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", partnerPrice:4.00,  retailPrice:6.00,   spec:"Звуковий сигналізатор 12/24V; 95dB; монтаж поверхневий" },
-    { code:'EXT-RELAY',  article:"PPEX00003260", name:"Реле 40A (1 канал)",            program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", partnerPrice:5.50,  retailPrice:8.00,   spec:"Реле для іммобілайзера / блокування двигуна; 12/24V 40A; IP54" },
-    { code:'EXT-TILT',   name:"Датчик нахилу/руху",            program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", partnerPrice:8.00,  retailPrice:12.00,  spec:"Цифровий датчик нахилу та вібрації; 3-осьовий акселерометр; підключення до DIN трекера" },
+    { code:'EXT-SOS1',   name:"Кнопка SOS (1 канал)",          program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", retailPrice:8.00,   spec:"Захищена кнопка тривоги; NO/NC контакти; IP54; монтаж на панель" },
+    { code:'EXT-SOS2',   name:"Кнопка паніки (2 канали)",      program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", retailPrice:14.00,  spec:"Подвійна кнопка тривоги + іммобілайзер; LED індикатор; IP54" },
+    { code:'EXT-BZR',    name:"Зуммер / Buzzer 12V",           program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", retailPrice:6.00,   spec:"Звуковий сигналізатор 12/24V; 95dB; монтаж поверхневий" },
+    { code:'EXT-RELAY',  article:"PPEX00003260", name:"Реле 40A (1 канал)",            program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", retailPrice:8.00,   spec:"Реле для іммобілайзера / блокування двигуна; 12/24V 40A; IP54" },
+    { code:'EXT-TILT',   name:"Датчик нахилу/руху",            program:"SOS",  series:"SOS",  brand:"Extra", currency:"USD", retailPrice:12.00,  spec:"Цифровий датчик нахилу та вібрації; 3-осьовий акселерометр; підключення до DIN трекера" },
   ],
 
   software: [
@@ -6332,8 +6332,9 @@ function addToCartById(id) {
 
 // Кошик міг зберегтися зі старими цінами або для іншої ролі: оновлюємо з каталогу
 function cartSyncPrices() {
-  const byId = new Map(products.map(p => [cartId(p), p]));
+  const byId = new Map([...accessoryItems(), ...products].map(p => [cartId(p), p]));
   Object.entries(cart).forEach(([id, { item }]) => {
+    if (id.startsWith('NVX-')) Object.assign(item, nvxCartItem(id));
     const p = byId.get(id);
     if (!p) return;
     item.partnerPrice = p.partnerPrice;
@@ -6765,52 +6766,73 @@ function renderTariffs() {
 // ══════════════════════════════════════════════════════════
 // NAVIXY PLATFORM
 // ══════════════════════════════════════════════════════════
-const NAVIXY_VOLUME = [
-  { units:500,  price:3.00 },
-  { units:700,  price:2.99 },
-  { units:900,  price:2.98 },
-  { units:1000, price:2.97 },
-  { units:1200, price:2.96 },
-  { units:1300, price:2.95 },
-  { units:1400, price:2.94 },
-  { units:1500, price:2.93 },
-];
-
 let _nvxPlan = 'premium';
-let _nvxRendered = false;
 
-const NVX_CLOUD_VOL = {
-  premium: [
-    {u:50,p:3.00,m:199,min:true},{u:150,p:2.98,m:447},{u:250,p:2.93,m:732},
-    {u:350,p:2.91,m:1018},{u:450,p:2.89,m:1300},{u:550,p:2.87,m:1578},
-    {u:650,p:2.84,m:1846},{u:750,p:2.84,m:2130},{u:850,p:2.82,m:2397},{u:950,p:2.80,m:2660}
-  ],
-  basic: [
-    {u:50,p:2.80,m:199,min:true},{u:150,p:2.78,m:417},{u:250,p:2.73,m:682},
-    {u:350,p:2.72,m:952},{u:450,p:2.70,m:1215},{u:550,p:2.68,m:1474},
-    {u:650,p:2.65,m:1722},{u:750,p:2.65,m:1988},{u:850,p:2.63,m:2236},{u:950,p:2.61,m:2480}
-  ]
+// Партнерські ціни аксесуарів і умови Navixy лежать у базі (pricing/partner),
+// їх можуть прочитати лише партнер і адмін. Змінюються в адмінці.
+let _nvx = null; // { cloud: {...}, onprem: {...} } або null, якщо доступу немає
+const NVX_PLANS = {
+  'premium':    { group:'cloud',  plan:'premium', article:'NVX-PREMIUM',    name:'Navixy Premium (Google Maps)',     spec:'Місячна ліцензія Navixy / 1 юніт' },
+  'basic':      { group:'cloud',  plan:'basic',   article:'NVX-BASIC',      name:'Navixy Basic',                     spec:'Місячна ліцензія Navixy / 1 юніт' },
+  'op-premium': { group:'onprem', plan:'premium', article:'NVX-OP-PREMIUM', name:'On-Premise Premium (Google Maps)', spec:'Місячна ліцензія Navixy On-Premise / 1 юніт' },
+  'op-basic':   { group:'onprem', plan:'basic',   article:'NVX-OP-BASIC',   name:'On-Premise Basic (OpenStreetMap)', spec:'Місячна ліцензія Navixy On-Premise / 1 юніт' },
 };
+const nvxRows  = (id) => _nvx?.[NVX_PLANS[id].group]?.[NVX_PLANS[id].plan] || [];
+const nvxPrice = (id) => nvxRows(id)[0]?.price || null; // ціна плану = перший рядок таблиці знижок
+const nvxMoney = (n, digits) => n ? '$' + (digits ? n.toFixed(digits) : n.toLocaleString('en-US')) : '—';
+const nvxIsMin = (id, r) => r.monthly <= (_nvx?.[NVX_PLANS[id].group]?.minBill || 0);
 
+// data-nvx: id плану або «група.поле»
+function nvxText(key) {
+  if (NVX_PLANS[key]) return nvxMoney(nvxPrice(key), 2);
+  const [group, field] = key.split('.');
+  return nvxMoney(_nvx?.[group]?.[field]);
+}
+
+// Позиція Navixy для кошика за поточними умовами
+function nvxCartItem(article) {
+  const noPrice = 'ціну уточнюйте';
+  if (article === 'NVX-ACTIVATION') {
+    const sum = _nvx?.cloud?.activation || null;
+    return { article, name:'Navixy — Активація', spec:'Одноразова передоплата', _uah:0, price_usd:sum, note: sum ? nvxMoney(sum) + ' (одноразово)' : noPrice };
+  }
+  const id = Object.keys(NVX_PLANS).find(k => NVX_PLANS[k].article === article);
+  if (!id) return null;
+  const price = nvxPrice(id);
+  return { article, name:NVX_PLANS[id].name, spec:NVX_PLANS[id].spec, _uah:0, price_usd:price, note: price ? nvxMoney(price, 2) + '/міс/юніт' : noPrice };
+}
+function nvxToCart(article) {
+  cartRegistry.set(article, nvxCartItem(article));
+  addToCartById(article);
+}
+
+const accessoryItems = () => [...Object.values(accessories).flat(), ...Object.values(extraEquipment).flat()].filter(p => p.currency);
+
+// terms = дані pricing/partner або null, коли у користувача немає доступу
+function setPartnerTerms(terms) {
+  accessoryItems().forEach(p => { p.partnerPrice = terms?.accessories?.[p.code]?.price || null; });
+  _nvx = terms?.navixy || null;
+  [...cartRegistry.keys()].forEach(id => { if (id.startsWith('NVX-')) cartRegistry.delete(id); });
+  renderAccessories();
+  renderExtra();
+  ['can', 'eye', 'atex', 'rfid'].forEach(renderTelAccTab);
+  renderNavixy();
+}
 
 // ── Генерація PDF Navixy Platform ──────────────────────────
 window.nvxGeneratePDF = function() {
-  // Отримуємо On-Premise дані з Firebase якщо є
-  const opData = window._nvxOpSettings || {};
-  const opGuarantee  = opData.guarantee  || 999;
-  const opMinPayment = opData.minPayment || 500;
-  const opPremPrice  = opData.premPrice  || 2.99;
-  const opBasicPrice = opData.basicPrice || 2.67;
+  if (!_nvx) { alert('Умови Navixy не завантажились. Оновіть сторінку і спробуйте ще раз.'); return; }
 
   // Будуємо рядки таблиць
-  function buildVolRows(data) {
-    return data.map(r =>
-      `<tr${r.min?' class="min-row"':''}>
-        <td>&le;&nbsp;${r.u} юн.</td>
-        <td class="mono">$${r.p.toFixed(2)}</td>
-        <td class="mono">$${r.m.toLocaleString('en-US')}${r.min?' <span class="min-label">мін.</span>':''}</td>
-      </tr>`
-    ).join('');
+  function buildVolRows(id) {
+    return nvxRows(id).map(r => {
+      const min = nvxIsMin(id, r);
+      return `<tr${min?' class="min-row"':''}>
+        <td>&le;&nbsp;${r.units} юн.</td>
+        <td class="mono">${nvxMoney(r.price, 2)}</td>
+        <td class="mono">${nvxMoney(r.monthly)}${min?' <span class="min-label">мін.</span>':''}</td>
+      </tr>`;
+    }).join('');
   }
 
   const dateStr = new Date().toLocaleDateString('uk-UA', {day:'2-digit',month:'long',year:'numeric'});
@@ -6951,12 +6973,12 @@ window.nvxGeneratePDF = function() {
   <div class="metrics">
     <div class="metric">
       <div class="label">Активація акаунту</div>
-      <div class="value">$499</div>
+      <div class="value">${nvxText('cloud.activation')}</div>
       <div class="note">одноразово</div>
     </div>
     <div class="metric">
       <div class="label">Мінімальний платіж</div>
-      <div class="value">$199</div>
+      <div class="value">${nvxText('cloud.minBill')}</div>
       <div class="note">щомісяця</div>
     </div>
   </div>
@@ -6965,12 +6987,12 @@ window.nvxGeneratePDF = function() {
     <div class="plan-card recommended">
       <div class="plan-badge">Рекомендовано</div>
       <div class="plan-name">Premium (Google Maps)</div>
-      <div class="plan-price">$3.00 <span>/ юніт / міс</span></div>
+      <div class="plan-price">${nvxText('premium')} <span>/ юніт / міс</span></div>
       <div class="plan-gis">8 модулів · Google Maps · Повний функціонал</div>
     </div>
     <div class="plan-card">
       <div class="plan-name">Basic (OpenStreetMap)</div>
-      <div class="plan-price">$2.80 <span>/ юніт / міс</span></div>
+      <div class="plan-price">${nvxText('basic')} <span>/ юніт / міс</span></div>
       <div class="plan-gis">4 модулі · OpenStreetMap · Basic GIS</div>
     </div>
   </div>
@@ -6979,12 +7001,12 @@ window.nvxGeneratePDF = function() {
     <div class="table-wrap">
       <div class="table-label">Premium — знижки за обсягом</div>
       <table><thead><tr><th>Юніти</th><th>$/юніт/міс</th><th>Рахунок/міс</th></tr></thead>
-      <tbody>${buildVolRows(NVX_CLOUD_VOL.premium)}</tbody></table>
+      <tbody>${buildVolRows('premium')}</tbody></table>
     </div>
     <div class="table-wrap">
       <div class="table-label basic">Basic — знижки за обсягом</div>
       <table><thead><tr><th>Юніти</th><th>$/юніт/міс</th><th>Рахунок/міс</th></tr></thead>
-      <tbody>${buildVolRows(NVX_CLOUD_VOL.basic)}</tbody></table>
+      <tbody>${buildVolRows('basic')}</tbody></table>
     </div>
   </div>
 
@@ -6994,12 +7016,12 @@ window.nvxGeneratePDF = function() {
   <div class="metrics">
     <div class="metric dark">
       <div class="label">Гарантійний платіж</div>
-      <div class="value">$${opGuarantee}</div>
-      <div class="note">одноразово · $500 на баланс</div>
+      <div class="value">${nvxText('onprem.guarantee')}</div>
+      <div class="note">одноразово · ${nvxText('onprem.credit')} на баланс</div>
     </div>
     <div class="metric dark">
       <div class="label">Мінімальний платіж</div>
-      <div class="value">$${opMinPayment}</div>
+      <div class="value">${nvxText('onprem.minBill')}</div>
       <div class="note">щомісяця</div>
     </div>
   </div>
@@ -7008,12 +7030,12 @@ window.nvxGeneratePDF = function() {
     <div class="plan-card op recommended">
       <div class="plan-badge">Рекомендовано</div>
       <div class="plan-name">On-Premise Premium (Google Maps)</div>
-      <div class="plan-price">$${opPremPrice.toFixed(2)} <span>/ юніт / міс</span></div>
+      <div class="plan-price">${nvxText('op-premium')} <span>/ юніт / міс</span></div>
       <div class="plan-gis">Повний функціонал · Власний сервер</div>
     </div>
     <div class="plan-card op">
       <div class="plan-name">On-Premise Basic (OpenStreetMap)</div>
-      <div class="plan-price">$${opBasicPrice.toFixed(2)} <span>/ юніт / міс</span></div>
+      <div class="plan-price">${nvxText('op-basic')} <span>/ юніт / міс</span></div>
       <div class="plan-gis">Базовий функціонал · Власний сервер</div>
     </div>
   </div>
@@ -7022,12 +7044,12 @@ window.nvxGeneratePDF = function() {
     <div class="table-wrap">
       <div class="table-label op">On-Premise Premium</div>
       <table><thead class="op"><tr><th>Юніти</th><th>$/юніт/міс</th><th>Рахунок/міс</th></tr></thead>
-      <tbody>${buildVolRows(NVX_OP_VOL['op-premium'])}</tbody></table>
+      <tbody>${buildVolRows('op-premium')}</tbody></table>
     </div>
     <div class="table-wrap">
       <div class="table-label op">On-Premise Basic</div>
       <table><thead class="op"><tr><th>Юніти</th><th>$/юніт/міс</th><th>Рахунок/міс</th></tr></thead>
-      <tbody>${buildVolRows(NVX_OP_VOL['op-basic'])}</tbody></table>
+      <tbody>${buildVolRows('op-basic')}</tbody></table>
     </div>
   </div>
 
@@ -7071,16 +7093,16 @@ function nvxRenderCloudVol(plan) {
   const tbody = document.getElementById('nvx-cloud-vol-tbody');
   const label = document.getElementById('nvx-cloud-vol-label');
   if (!tbody) return;
-  const rows = NVX_CLOUD_VOL[plan] || NVX_CLOUD_VOL.premium;
+  const rows = nvxRows(plan);
   if (label) {
     label.textContent = plan === 'premium' ? 'Premium (Google Maps)' : 'Basic (OpenStreetMap)';
     label.style.color = plan === 'premium' ? 'var(--accent)' : 'var(--text-2)';
   }
   tbody.innerHTML = rows.map((r,i) =>
     '<tr'+(i===0?' class="highlight"':'')+'>'+
-    '<td class="mono">&le;&nbsp;'+r.u+'</td>'+
-    '<td class="mono">$'+r.p.toFixed(2)+'</td>'+
-    '<td class="mono">$'+r.m.toLocaleString('en-US')+(r.min?' <span style="font-size:10px;color:var(--text-3)">(мін.)</span>':'')+'</td>'+
+    '<td class="mono">&le;&nbsp;'+r.units+'</td>'+
+    '<td class="mono">'+nvxMoney(r.price, 2)+'</td>'+
+    '<td class="mono">'+nvxMoney(r.monthly)+(nvxIsMin(plan, r)?' <span style="font-size:10px;color:var(--text-3)">(мін.)</span>':'')+'</td>'+
     '</tr>'
   ).join('');
 }
@@ -7096,12 +7118,7 @@ function nvxSelectPlan(plan) {
 }
 
 function nvxAddToCart() {
-  const planName = _nvxPlan==='premium' ? 'Navixy Premium (Google Maps)' : 'Navixy Basic';
-  const price    = _nvxPlan==='premium' ? 3.00 : 2.80;
-  const article  = _nvxPlan==='premium' ? 'NVX-PREMIUM' : 'NVX-BASIC';
-  const item = { article, name:planName, spec:'Місячна ліцензія Navixy / 1 юніт', _uah:0, price_usd:price, note:`$${price.toFixed(2)}/міс/юніт` };
-  cartRegistry.set(article, item);
-  addToCartById(article);
+  nvxToCart(NVX_PLANS[_nvxPlan].article);
   const btn = document.getElementById('nvx-cart-btn');
   if (btn) { btn.textContent='✓ Додано'; setTimeout(()=>{ btn.innerHTML='+ Додати в кошик'; }, 2000); }
 }
@@ -7116,47 +7133,20 @@ function nvxSwitchPlansTab(tab) {
   document.getElementById('nvx-tab-onpremise').style.cssText  = !isCloud ? activeStyle : inactiveStyle;
 }
 
-const NVX_OP_VOL = {
-  'op-premium': [
-    {u:50,  p:2.99, m:500,  min:true},
-    {u:150, p:2.97, m:500,  min:true},
-    {u:250, p:2.92, m:730},
-    {u:350, p:2.90, m:1015},
-    {u:450, p:2.88, m:1296},
-    {u:550, p:2.86, m:1573},
-    {u:650, p:2.83, m:1840},
-    {u:750, p:2.83, m:2122},
-    {u:850, p:2.81, m:2388},
-    {u:950, p:2.79, m:2650},
-  ],
-  'op-basic': [
-    {u:50,  p:2.67, m:500,  min:true},
-    {u:150, p:2.65, m:500,  min:true},
-    {u:250, p:2.61, m:652},
-    {u:350, p:2.59, m:906},
-    {u:450, p:2.57, m:1157},
-    {u:550, p:2.55, m:1402},
-    {u:650, p:2.52, m:1640},
-    {u:750, p:2.52, m:1893},
-    {u:850, p:2.50, m:2129},
-    {u:950, p:2.49, m:2364},
-  ]
-};
-
 function nvxRenderOpVol(plan) {
   const tbody = document.getElementById('nvx-op-vol-tbody');
   const label = document.getElementById('nvx-op-vol-label');
   if (!tbody) return;
-  const rows = NVX_OP_VOL[plan] || NVX_OP_VOL['op-premium'];
+  const rows = nvxRows(plan);
   if (label) {
     label.textContent = plan === 'op-premium' ? 'Premium (Google Maps)' : 'Basic (OpenStreetMap)';
     label.style.color = plan === 'op-premium' ? 'var(--accent)' : 'var(--text-2)';
   }
   tbody.innerHTML = rows.map((r,i) =>
     '<tr'+(i===0?' class="highlight"':'')+'>'+
-    '<td class="mono">&le;&nbsp;'+r.u+'</td>'+
-    '<td class="mono">$'+r.p.toFixed(2)+'</td>'+
-    '<td class="mono">$'+r.m.toLocaleString('en-US')+(r.min?' <span style="font-size:10px;color:var(--text-3)">(мін.)</span>':'')+'</td>'+
+    '<td class="mono">&le;&nbsp;'+r.units+'</td>'+
+    '<td class="mono">'+nvxMoney(r.price, 2)+'</td>'+
+    '<td class="mono">'+nvxMoney(r.monthly)+(nvxIsMin(plan, r)?' <span style="font-size:10px;color:var(--text-3)">(мін.)</span>':'')+'</td>'+
     '</tr>'
   ).join('');
 }
@@ -7173,27 +7163,17 @@ function nvxOpSelectPlan(plan) {
 window._nvxOpPlan = 'op-premium';
 
 function nvxOpAddToCart() {
-  const plan     = window._nvxOpPlan || 'op-premium';
-  const isPrem   = plan === 'op-premium';
-  const planName = isPrem ? 'On-Premise Premium (Google Maps)' : 'On-Premise Basic (OpenStreetMap)';
-  const price    = isPrem ? 2.99 : 2.67;
-  const article  = isPrem ? 'NVX-OP-PREMIUM' : 'NVX-OP-BASIC';
-  const item = { article, name:planName, spec:'Місячна ліцензія Navixy On-Premise / 1 юніт', _uah:0, price_usd:price, note:`$${price.toFixed(2)}/міс/юніт` };
-  cartRegistry.set(article, item);
-  addToCartById(article);
+  nvxToCart(NVX_PLANS[window._nvxOpPlan].article);
   const btn = document.getElementById('nvx-op-cart-btn');
   if (btn) { btn.textContent='✓ Додано'; setTimeout(()=>{ btn.innerHTML='<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff;flex-shrink:0"><path d="M2 3h2l2 7h7l1.5-4H6"/><circle cx="9" cy="13" r="1" fill="currentColor"/><circle cx="13" cy="13" r="1" fill="currentColor"/></svg> Додати в кошик'; }, 2000); }
 }
 
 function nvxAddActivation() {
-  const item = { article:'NVX-ACTIVATION', name:'Navixy — Активація', spec:'Одноразова передоплата', _uah:0, price_usd:499, note:'$499 (одноразово)' };
-  cartRegistry.set('NVX-ACTIVATION', item);
-  addToCartById('NVX-ACTIVATION');
+  nvxToCart('NVX-ACTIVATION');
 }
 
 function renderNavixy() {
-  if (_nvxRendered) return;
-  _nvxRendered = true;
+  document.querySelectorAll('[data-nvx]').forEach(el => { el.textContent = nvxText(el.dataset.nvx); });
   nvxRenderCloudVol(_nvxPlan || 'premium');
   nvxRenderOpVol(window._nvxOpPlan || 'op-premium');
 }
@@ -7329,6 +7309,7 @@ async function loadFirestoreProducts() {
     if (keyNow() !== key) return; // поки чекали, змінився користувач або роль
     if (needPartner && !pricing.exists()) throw new Error('pricing/partner not found');
     const partnerPrices = needPartner ? pricing.data().prices : {};
+    setPartnerTerms(needPartner ? pricing.data() : null);
     showCatalogError(false);
     _productsKey = key;
     window.products = [];
@@ -7396,6 +7377,7 @@ async function loadFirestoreProducts() {
       if (id==='other-brands') renderOtherBrands();
       if (id==='tsec')         renderTsec();
       if (id==='drp')          renderDRP();
+      if (id==='kits')         { renderPOD(); renderPOD2(); }
     }
     cartSyncPrices();
   } catch(e) {
@@ -7409,7 +7391,11 @@ function clearCatalog() {
   _productsKey = '';
   products.forEach(p => cartRegistry.delete(p.code));
   window.products = [];
-  if (typeof renderAll === 'function') renderAll();
+  setPartnerTerms(null);
+  cartSyncPrices();
+  renderAll();
+  // Решта розділів могла лишитися на сторінці з цінами попереднього користувача
+  [renderCargo, renderOtherBrands, renderTsec, renderDRP].forEach(f => { try { f(); } catch(e) {} });
 }
 
 function showCatalogError(on) {
@@ -8152,6 +8138,17 @@ window.fbGoogleLogin = async function() {
 window.chatToggle = window.chatToggle || function() {};
 window.chatSend   = window.chatSend   || function() {};
 
+  // Умови Navixy для чату: лише партнерам
+  function nvxPromptTerms() {
+    if (!isPartnerRole() || !_nvx) return '';
+    const range = (id) => nvxMoney(nvxRows(id).at(-1)?.price, 2) + '–' + nvxText(id);
+    return '  — Cloud: активація ' + nvxText('cloud.activation') + ' одноразово, мінімальний платіж ' + nvxText('cloud.minBill') + '/міс, '
+      + 'Premium ' + range('premium') + ', Basic ' + range('basic') + ' за юніт/міс залежно від кількості активних юнітів\n'
+      + '  — On-Premise: гарантійний платіж ' + nvxText('onprem.guarantee') + ' одноразово, з них ' + nvxText('onprem.credit') + ' зараховується на баланс; '
+      + 'мінімальний рахунок ' + nvxText('onprem.minBill') + '/міс, Premium ' + range('op-premium') + ', Basic ' + range('op-basic') + ' за юніт/міс\n'
+      + '  — Ціни орієнтовні, актуальні умови підтверджує менеджер TIPSTER\n';
+  }
+
   function buildSystemPrompt() {
     const usd = parseFloat(document.getElementById('usdRate')?.value) || 41.20;
     const eur = parseFloat(document.getElementById('eurRate')?.value) || 44.50;
@@ -8257,17 +8254,11 @@ window.chatSend   = window.chatSend   || function() {};
       + '  — API для розробників: відкритий REST API для побудови власних рішень\n'
       + '  — Підтримка пристроїв: Teltonika, Queclink, Ruptela, Jimi/Concox та інші\n\n'
       + '  ТАРИФИ NAVIXY (через TIPSTER):\n'
-      + '  — Мінімальний щомісячний платіж: $199/міс\n'
       + '  — Модульна система: платиш тільки за ті послуги що використовуєш\n'
       + '  — Є знижки при збільшенні кількості об\'єктів\n'
+      + '  — Можна розгорнути на власному сервері (On-Premise): держструктури, ISP, великі корпорації\n'
+      + nvxPromptTerms()
       + '  — Для уточнення цін — звертатись до менеджера TIPSTER\n\n'
-      + '  ON-PREMISE / STANDALONE ТАРИФ (розгортання на серверах партнера або замовника):\n'
-      + '  — Гарантійний платіж: $1000 (одноразово): $500 зараховується на баланс рахунку\n'
-      + '  — Reference price: $2.99/юніт/міс (Premium GIS)\n'
-      + '  — Мінімальний місячний рахунок: $500/міс\n'
-      + '  — Ціна за юніт: від $2.79 до $2.99/міс залежно від кількості активних юнітів\n'
-      + '  — Ціни орієнтовні, актуальні умови підтверджує менеджер TIPSTER\n'
-      + '  — Підходить для партнерів що хочуть власний сервер: держструктури, ISP, великі корпорації\n\n'
       + '  МОДУЛІ ПЛАТФОРМИ:\n'
       + '  — IoT Logic: підключення пристроїв, обробка даних в реальному часі\n'
       + '  — Location Intelligence: відстеження, маршрути, події (перевищення швидкості, різке гальмування)\n'

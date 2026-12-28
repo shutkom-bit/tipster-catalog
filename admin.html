@@ -550,6 +550,10 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
         Товари
         <span class="nav-count" id="nav-cnt-products">—</span>
       </div>
+      <div class="nav-item" onclick="showPage('accessories')">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v4M10 2v4M4 6h8v3a4 4 0 01-8 0zM8 13v2"/></svg>
+        Аксесуари
+      </div>
       <div class="nav-item" onclick="showPage('kits')">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M8 5v6M5 8h6"/></svg>
         Готові рішення
@@ -689,14 +693,6 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
           <option value="active">Активні</option>
           <option value="inactive">Неактивні</option>
         </select>
-        <button class="btn btn-secondary" onclick="adminImportTSEC()" title="Імпортувати Teltonika Security Systems">
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M3 12h10"/></svg>
-          Імпорт TSEC (31)
-        </button>
-        <button class="btn btn-secondary" onclick="adminImportTeltonikaAccessories()" title="Імпортувати CAN-адаптери та EYE-сенсори" style="border-color:#0f8644;color:#0f8644">
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M3 12h10"/></svg>
-          Імпорт Аксесуари (13)
-        </button>
         <button class="btn btn-secondary" onclick="adminUpdateAccessorySpecs()" title="Оновити описи EYE/CAN аксесуарів" style="border-color:#7c3aed;color:#7c3aed">
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a1 1 0 00-1 1v6a1 1 0 001 1h7"/><path d="M14 8H8M11 5l3 3-3 3"/></svg>
           Оновити описи аксесуарів
@@ -1012,33 +1008,21 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
         <button id="adm-tab-cloud" onclick="admNvxTab('cloud')" style="padding:6px 20px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;color:#fff;background:var(--accent);font-family:inherit">Cloud / Хост</button>
         <button id="adm-tab-op" onclick="admNvxTab('op')" style="padding:6px 20px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-2);background:transparent;font-family:inherit">On-Premise</button>
       </div>
-      <div id="adm-panel-cloud">
-        <div style="padding:8px 14px;background:#f0f6ff;border:1px solid #c3d9f7;border-radius:6px;margin-bottom:20px;font-size:12.5px;color:var(--accent);display:inline-block">Хмарний тариф — лише перегляд.</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;max-width:820px;margin-bottom:24px">
-          <div style="padding:14px 16px;background:var(--bg);border:1px solid var(--border);border-radius:8px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:6px">Активація</div><div style="font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace">$500</div><div style="font-size:11px;color:var(--text-3)">одноразово</div></div>
-          <div style="padding:14px 16px;background:var(--bg);border:1px solid var(--border);border-radius:8px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:6px">Premium / Google Maps</div><div style="font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--accent)">$3.00</div><div style="font-size:11px;color:var(--text-3)">/юніт/міс</div></div>
-          <div style="padding:14px 16px;background:var(--bg);border:1px solid var(--border);border-radius:8px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:6px">Basic / OpenStreetMap</div><div style="font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--accent)">$2.80</div><div style="font-size:11px;color:var(--text-3)">/юніт/міс</div></div>
-          <div style="padding:14px 16px;background:var(--bg);border:1px solid var(--border);border-radius:8px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:6px">Мін. платіж/міс</div><div style="font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace">$199</div></div>
-        </div>
-        <button class="btn btn-secondary" onclick="admNvxPDF()" style="display:inline-flex;align-items:center;gap:7px">Завантажити PDF — Navixy Platform</button>
+      <div id="adm-panel-cloud"></div>
+      <div id="adm-panel-op" style="display:none"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-primary" id="nvx-save-btn" onclick="admNvxSave()" disabled>Зберегти</button>
+        <button class="btn btn-secondary" id="nvx-pdf-btn" onclick="admNvxPDF()" disabled>Завантажити PDF — Navixy Platform</button>
+        <span id="nvx-save-status" role="status" style="font-size:12px;color:var(--text-3)"></span>
       </div>
-      <div id="adm-panel-op" style="display:none">
-        <div style="margin-bottom:16px"><a href="https://www.navixy.com/docs/on-premise/on-premise/how-to-guide/requirements" target="_blank" style="color:var(--accent);font-size:12.5px;font-weight:500">Вимоги до системи On-Premise</a></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:860px;margin-bottom:20px">
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:8px">Гарантійний платіж ($)</div><input type="number" id="nvx-op-guarantee" placeholder="1000" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:16px;font-weight:700;color:var(--text)"><div style="font-size:11px;color:var(--text-3);margin-top:6px">З них $500 зараховується на баланс</div></div>
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:8px">Premium GIS ($/юніт/міс)</div><input type="number" id="nvx-op-refprice" placeholder="2.99" step="0.01" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:16px;font-weight:700;color:var(--accent)"></div>
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:8px">Basic GIS ($/юніт/міс)</div><input type="number" id="nvx-op-basicprice" placeholder="2.67" step="0.01" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:16px;font-weight:700;color:var(--text)"></div>
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:8px">Мін. рахунок/міс ($)</div><input type="number" id="nvx-op-minbill" placeholder="500" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:16px;font-weight:700;color:var(--text)"></div>
-        </div>
-        <div style="margin-bottom:20px;max-width:560px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-3)">Таблиця знижок за обсягом</span><button class="btn btn-secondary btn-sm" onclick="admNvxAddRow()">+ Рядок</button></div>
-          <div class="table-wrap"><table class="data-table" id="nvx-volume-table"><thead><tr><th>Юніти</th><th>$/юніт/міс</th><th>Рахунок ($)</th><th style="width:40px"></th></tr></thead><tbody id="nvx-volume-tbody"></tbody></table></div>
-        </div>
-        <div style="display:flex;gap:10px;align-items:center">
-          <button class="btn btn-primary" onclick="admNvxSave()">Зберегти</button>
-          <span id="nvx-save-status" style="font-size:12px;color:var(--text-3)"></span>
-        </div>
-      </div>
+    </div>
+
+    <!-- ══ АКСЕСУАРИ ═════════════════════════════════════ -->
+    <div class="page-section" id="page-accessories">
+      <div class="page-title">Аксесуари</div>
+      <div class="page-subtitle">Партнерські ціни кабелів, антен, датчиків і кнопок. Їх бачать лише партнери</div>
+      <div class="table-wrap" style="max-width:760px;margin-bottom:16px"><table class="data-table"><thead><tr><th>Код</th><th>Назва</th><th>Партнерська ціна</th></tr></thead><tbody id="accessories-tbody"></tbody></table></div>
+      <button class="btn btn-primary" id="acc-save-btn" onclick="admAccSave()" disabled>Зберегти</button>
     </div>
 
     <!-- ══ МОНТАЖ ════════════════════════════════════════ -->
@@ -1713,6 +1697,7 @@ window.showPage = (id) => {
   document.querySelectorAll('.nav-item').forEach(n => {
     if (n.getAttribute('onclick')?.includes(`'${id}'`)) n.classList.add('active');
   });
+  if (id === 'navixy' || id === 'accessories') loadPartnerTerms();
 };
 
 // ── Toast ────────────────────────────────────────────
@@ -1895,6 +1880,7 @@ window.syncColorHex = (colorId, hexId, prevId) => {
 //   pricing/partner — партнерські ціни (партнери й адмін)
 //   pricing/cost    — собівартість (лише адмін)
 // Формат: { prices: { <id товару>: число } }
+// У pricing/partner також accessories: { <код>: { name, currency, price } } і navixy: { cloud, onprem }
 const pricingRef = (name) => doc(db, tenantRef('pricing/' + name));
 
 // Товар і його закриті ціни записуються разом: або все, або нічого.
@@ -2748,56 +2734,119 @@ window.admNvxTab = function(tab) {
   var off = 'padding:6px 20px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-2);background:transparent;font-family:inherit';
   document.getElementById('adm-tab-cloud').style.cssText = isCloud  ? on : off;
   document.getElementById('adm-tab-op').style.cssText    = !isCloud ? on : off;
-  if (!isCloud) admNvxLoad();
 };
-var _admNvxLoaded = false;
-function admNvxLoad() {
-  if (_admNvxLoaded) return;
-  getDoc(doc(db, tenantRef('settings/navixy_onpremise'))).then(function(snap) {
-    var d = snap.exists() ? snap.data() : {};
-    _admNvxLoaded = true;
-    document.getElementById('nvx-op-guarantee').value  = d.guarantee  || 1000;
-    document.getElementById('nvx-op-refprice').value   = d.refPrice   || 2.99;
-    document.getElementById('nvx-op-basicprice').value = d.basicPrice || 2.67;
-    document.getElementById('nvx-op-minbill').value    = d.minBill    || 500;
-    var rows = d.volumeRows || [{units:50,price:2.99,monthly:500},{units:150,price:2.97,monthly:500},{units:250,price:2.92,monthly:730},{units:350,price:2.90,monthly:1015},{units:450,price:2.88,monthly:1296},{units:550,price:2.86,monthly:1573},{units:650,price:2.83,monthly:1840},{units:750,price:2.83,monthly:2122},{units:850,price:2.81,monthly:2388},{units:950,price:2.79,monthly:2650}];
-    admNvxRenderRows(rows);
-  }).catch(function(e) { console.warn(e); });
-}
-function admNvxRenderRows(rows) {
-  var tbody = document.getElementById('nvx-volume-tbody');
-  if (!tbody) return;
-  tbody.innerHTML = rows.map(function(r) {
-    return '<tr><td><input type="number" value="'+r.units+'" style="width:80px;padding:4px;border:1px solid var(--border);border-radius:4px;font-size:12px"></td><td><input type="number" value="'+r.price+'" step="0.01" style="width:80px;padding:4px;border:1px solid var(--border);border-radius:4px;font-size:12px"></td><td><input type="number" value="'+r.monthly+'" style="width:90px;padding:4px;border:1px solid var(--border);border-radius:4px;font-size:12px"></td><td><button onclick="this.parentNode.parentNode.remove()" style="padding:2px 6px;border:1px solid var(--border);border-radius:4px;cursor:pointer;font-size:11px">x</button></td></tr>';
-  }).join('');
-}
-window.admNvxAddRow = function() {
-  var tbody = document.getElementById('nvx-volume-tbody');
-  var tr = document.createElement('tr');
-  tr.innerHTML = '<td><input type="number" value="0" style="width:80px;padding:4px;border:1px solid var(--border);border-radius:4px;font-size:12px"></td><td><input type="number" value="0" step="0.01" style="width:80px;padding:4px;border:1px solid var(--border);border-radius:4px;font-size:12px"></td><td><input type="number" value="0" style="width:90px;padding:4px;border:1px solid var(--border);border-radius:4px;font-size:12px"></td><td><button onclick="this.parentNode.parentNode.remove()" style="padding:2px 6px;border:1px solid var(--border);border-radius:4px;cursor:pointer;font-size:11px">x</button></td>';
-  tbody.appendChild(tr);
+
+const NVX_INPUT = 'padding:6px 9px;border:1px solid var(--border);border-radius:5px;font-size:13px;color:var(--text);background:var(--bg-card)';
+const NVX_PANELS = {
+  cloud:  { el:'adm-panel-cloud', fields: { activation:'Активація, одноразово ($)', minBill:'Мінімальний платіж на місяць ($)' } },
+  onprem: { el:'adm-panel-op',    fields: { guarantee:'Гарантійний платіж, одноразово ($)', credit:'З нього на баланс ($)', minBill:'Мінімальний рахунок на місяць ($)' } },
 };
-window.admNvxSave = async function() {
-  var st = document.getElementById('nvx-save-status');
-  st.textContent = 'Збереження...';
-  var rows = Array.from(document.querySelectorAll('#nvx-volume-tbody tr')).map(function(tr) {
-    var i = tr.querySelectorAll('input');
-    return {units:+i[0].value, price:+i[1].value, monthly:+i[2].value};
-  });
+const NVX_PLAN_NAMES = { premium:'Premium (Google Maps)', basic:'Basic (OpenStreetMap)' };
+let _terms = null; // { accessories, navixy } з pricing/partner
+
+async function loadPartnerTerms() {
+  if (_terms) return;
   try {
-    await setDoc(doc(db, tenantRef('settings/navixy_onpremise')), {
-      guarantee:  +(document.getElementById('nvx-op-guarantee').value)  || 1000,
-      refPrice:   +(document.getElementById('nvx-op-refprice').value)   || 2.99,
-      basicPrice: +(document.getElementById('nvx-op-basicprice').value) || 2.67,
-      minBill:    +(document.getElementById('nvx-op-minbill').value)    || 500,
-      volumeRows: rows, updatedAt: serverTimestamp()
-    });
-    st.textContent = 'Збережено';
-    toast('Navixy On-Premise збережено');
-    setTimeout(function() { st.textContent = ''; }, 3000);
-  } catch(e) { st.textContent = 'Помилка'; toast('Помилка: '+e.message, 'error'); }
+    const d = (await getDoc(pricingRef('partner'))).data() || {};
+    if (!d.navixy || !d.accessories) throw new Error('у базі немає умов Navixy або цін аксесуарів');
+    _terms = { accessories: d.accessories, navixy: d.navixy };
+    renderNvxForm();
+    renderAccForm();
+    ['nvx-save-btn', 'nvx-pdf-btn', 'acc-save-btn'].forEach(id => { document.getElementById(id).disabled = false; });
+  } catch(e) {
+    toast('Не вдалося завантажити: ' + e.message, 'error');
+  }
+}
+
+const nvxRowHtml = (r = {}) => `<tr>
+  ${[['units', 1, 'Юніти'], ['price', 0.01, 'Ціна за юніт'], ['monthly', 1, 'Рахунок']].map(([k, step, label]) =>
+    `<td><input type="number" min="0" step="${step}" data-k="${k}" aria-label="${label}" value="${Number(r[k]) || ''}" style="${NVX_INPUT};width:90px"></td>`).join('')}
+  <td><button class="btn btn-secondary btn-sm" aria-label="Видалити рядок" onclick="this.closest('tr').remove()">×</button></td></tr>`;
+
+function renderNvxForm() {
+  for (const [group, panel] of Object.entries(NVX_PANELS)) {
+    const data = _terms.navixy[group];
+    document.getElementById(panel.el).innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:20px">
+        ${Object.entries(panel.fields).map(([k, label]) => `<label style="font-size:12px;color:var(--text-2)">${label}<br>
+          <input type="number" min="0" id="nvx-${group}-${k}" value="${Number(data[k]) || ''}" style="${NVX_INPUT};width:150px;margin-top:6px;font-weight:700"></label>`).join('')}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:24px;margin-bottom:20px">
+        ${Object.entries(NVX_PLAN_NAMES).map(([plan, name]) => `<div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:13px">${name}</b>
+            <button class="btn btn-secondary btn-sm" onclick="admNvxAddRow('nvx-${group}-${plan}')">+ Рядок</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Юніти, до</th><th>$/юніт/міс</th><th>Рахунок ($)</th><th></th></tr></thead>
+            <tbody id="nvx-${group}-${plan}">${data[plan].map(nvxRowHtml).join('')}</tbody></table></div>
+        </div>`).join('')}
+      </div>
+      <div style="font-size:12px;color:var(--text-3);margin-bottom:16px">Ціна плану на сайті береться з першого рядка його таблиці.</div>`;
+  }
+}
+window.admNvxAddRow = (id) => document.getElementById(id).insertAdjacentHTML('beforeend', nvxRowHtml());
+
+// Зібрати форму. Порожнє або нульове поле — помилка, щоб партнери не побачили умов без ціни
+function readNvxForm() {
+  const num = (input) => {
+    const v = parseFloat(input.value);
+    if (!(v > 0)) {
+      admNvxTab(input.closest('#adm-panel-op') ? 'op' : 'cloud');
+      input.focus();
+      throw new Error('заповніть усі поля числами, більшими за 0');
+    }
+    return v;
+  };
+  const out = {};
+  for (const [group, panel] of Object.entries(NVX_PANELS)) {
+    out[group] = {};
+    for (const k of Object.keys(panel.fields)) out[group][k] = num(document.getElementById(`nvx-${group}-${k}`));
+    for (const plan of Object.keys(NVX_PLAN_NAMES)) {
+      const rows = [...document.querySelectorAll(`#nvx-${group}-${plan} tr`)].map(tr =>
+        Object.fromEntries([...tr.querySelectorAll('input')].map(i => [i.dataset.k, num(i)])));
+      if (!rows.length) throw new Error('у таблиці ' + NVX_PLAN_NAMES[plan] + ' немає рядків');
+      out[group][plan] = rows.sort((a, b) => a.units - b.units);
+    }
+  }
+  return out;
+}
+
+window.admNvxSave = async function() {
+  const st = document.getElementById('nvx-save-status');
+  try {
+    const navixy = readNvxForm();
+    st.textContent = 'Збереження...';
+    await setDoc(pricingRef('partner'), { navixy, updatedAt: serverTimestamp() }, { merge: true });
+    _terms.navixy = navixy;
+    renderNvxForm();
+    toast('Умови Navixy збережено');
+  } catch(e) { toast('Не збережено: ' + e.message, 'error'); }
+  st.textContent = '';
 };
+
+function renderAccForm() {
+  document.getElementById('accessories-tbody').innerHTML = Object.entries(_terms.accessories)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([code, a]) => `<tr>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${esc(code)}</td>
+      <td>${esc(a.name)}</td>
+      <td style="white-space:nowrap">${a.currency === 'EUR' ? '€' : '$'} <input type="number" min="0" step="0.01" data-code="${esc(code)}" aria-label="Ціна ${esc(a.name)}" value="${Number(a.price) || ''}" style="${NVX_INPUT};width:100px"></td>
+    </tr>`).join('');
+}
+
+// Порожнє поле прибирає ціну: партнер побачить «—»
+window.admAccSave = async function() {
+  const prices = [...document.querySelectorAll('#accessories-tbody input')].map(i => [i.dataset.code, parseFloat(i.value)]);
+  try {
+    await setDoc(pricingRef('partner'), {
+      accessories: Object.fromEntries(prices.map(([code, v]) => [code, { price: v > 0 ? v : deleteField() }])),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    prices.forEach(([code, v]) => { _terms.accessories[code].price = v > 0 ? v : null; });
+    toast('Ціни аксесуарів збережено');
+  } catch(e) { toast('Не збережено: ' + e.message, 'error'); }
+};
+
 window.admNvxPDF = function() {
+  const { cloud, onprem } = _terms.navixy;
   var s = document.createElement('script');
   s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
   s.onload = function() {
@@ -2813,20 +2862,16 @@ window.admNvxPDF = function() {
     function sec(t){pd.setFillColor(240,242,247);pd.rect(M,y-4,W-M*2,8,'F');pd.setTextColor(37,113,208);pd.setFontSize(9);pd.setFont('helvetica','bold');pd.text(t.toUpperCase(),M+2,y+1);y+=10;}
     function row(l,v){pd.setTextColor(94,102,115);pd.setFontSize(8.5);pd.setFont('helvetica','normal');pd.text(l,M+2,y);pd.setTextColor(26,28,33);pd.setFont('helvetica','bold');pd.text(String(v),120,y);pd.setDrawColor(225,229,240);pd.line(M,y+2,W-M,y+2);y+=7;}
     sec('Cloud / Хост тариф');
-    row('Активація (одноразово)','$500');
-    row('Premium / Google Maps','$3.00 / юніт / міс');
-    row('Basic / OpenStreetMap','$2.80 / юніт / міс');
-    row('Мінімальний платіж/міс','$199 / міс');
+    row('Активація (одноразово)','$'+cloud.activation);
+    row('Premium / Google Maps','$'+cloud.premium[0].price.toFixed(2)+' / юніт / міс');
+    row('Basic / OpenStreetMap','$'+cloud.basic[0].price.toFixed(2)+' / юніт / міс');
+    row('Мінімальний платіж/міс','$'+cloud.minBill+' / міс');
     y+=4;
-    var g  = +(document.getElementById('nvx-op-guarantee')  ? document.getElementById('nvx-op-guarantee').value  : 0) || 1000;
-    var rp = +(document.getElementById('nvx-op-refprice')   ? document.getElementById('nvx-op-refprice').value   : 0) || 2.99;
-    var bp = +(document.getElementById('nvx-op-basicprice') ? document.getElementById('nvx-op-basicprice').value : 0) || 2.67;
-    var mb = +(document.getElementById('nvx-op-minbill')    ? document.getElementById('nvx-op-minbill').value    : 0) || 500;
     sec('On-Premise тариф');
-    row('Гарантійний платіж (одноразово)','$'+g+' ($500 на баланс рахунку)');
-    row('On-Premise Premium / Google Maps','$'+rp.toFixed(2)+' / юніт / міс');
-    row('On-Premise Basic / OpenStreetMap','$'+bp.toFixed(2)+' / юніт / міс');
-    row('Мінімальний рахунок/міс','$'+mb+' / міс');
+    row('Гарантійний платіж (одноразово)','$'+onprem.guarantee+' ($'+onprem.credit+' на баланс рахунку)');
+    row('On-Premise Premium / Google Maps','$'+onprem.premium[0].price.toFixed(2)+' / юніт / міс');
+    row('On-Premise Basic / OpenStreetMap','$'+onprem.basic[0].price.toFixed(2)+' / юніт / міс');
+    row('Мінімальний рахунок/міс','$'+onprem.minBill+' / міс');
     y+=4;
     sec('Регламент оплат');
     ['1-го - формування рахунку','9-го - термін оплати','10-го - блокування Admin Panel','15-го - повне відключення'].forEach(function(l){pd.setTextColor(94,102,115);pd.setFontSize(8.5);pd.setFont('helvetica','normal');pd.text('- '+l,M+2,y);y+=6;});
@@ -2945,97 +2990,6 @@ window.applyPricingBoth = function() {
 };
 
 
-// ════════════════════════════════════════════════════
-// ІМПОРТ TELTONIKA SECURITY SYSTEMS
-// ════════════════════════════════════════════════════
-window.adminImportTSEC = async function() {
-  if (!confirm('Імпортувати 31 товар Teltonika Security Systems у Firebase?\nДублі пропускаються.')) return;
-  const DATA = [
-    {code:'TSEC-S32GE',article:'S32GE',name:'S32GE Контрольна панель 32 зони LTE 4G',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:123.2,retailPrice:160.0,spec:'Контрольна панель на 32 дротові/бездротові зони з LTE 4G, 10 років безкоштовного 4G (ESIM)',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
-    {code:'TSEC-S32GM',article:'S32GM',name:'S32GM Контрольна панель 32 зони 2G/LTE',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:77.0,retailPrice:100.0,spec:'Контрольна панель на 32 дротові/бездротові зони з 2G/LTE CAT-1, SMS, Voice',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
-    {code:'TSEC-P64',article:'P64',name:'P64 Контрольна панель 64 зони',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:65.45,retailPrice:85.0,spec:'Контрольна панель на 64 дротові/бездротові зони — розширена версія',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
-    {code:'TSEC-EXM800',article:'EXM800',name:'EXM800 Модуль розширення 8 зон',brand:'Teltonika Security',series:'Панелі керування',program:'Expansion Module',currency:'EUR',partnerPrice:21.56,retailPrice:28.0,spec:'Програмований модуль розширення на 8 зон або 1+n зона + 7-n PGM',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
-    {code:'TSEC-BK4VA',article:'BK4VA',name:'BK4VA Магнітоконтактний датчик бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,spec:'Бездротовий магнітоконтактний детектор (датчик відкриття) з батареєю',url:'https://www.teltonika-sec.com/product-information-and-settings/bk4va',active:true},
-    {code:'TSEC-BP2VA',article:'BP2VA',name:'BP2VA PIR-датчик руху бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:30.8,retailPrice:40.0,spec:'Бездротовий PIR-детектор руху з імунітетом до тварин, з батареєю',url:'https://www.teltonika-sec.com/product-information-and-settings/bp2va',active:true},
-    {code:'TSEC-BF1',article:'BF1',name:'BF1 Датчик затоплення бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,spec:'Бездротовий детектор затоплення (води), батарея CR2',url:'https://www.teltonika-sec.com/product-information-and-settings/bf1',active:true},
-    {code:'TSEC-205002',article:'205-002',name:'205-002 Датчик диму бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:41.58,retailPrice:54.0,spec:'Бездротовий детектор диму, батарея CR123A, термін служби >5 років',url:'https://www.teltonika-sec.com/product-information-and-settings/205',active:true},
-    {code:'TSEC-LT4',article:'LT4',name:'LT4 Пульт дистанційного керування',brand:'Teltonika Security',series:'Датчики',program:'Remote Control',currency:'EUR',partnerPrice:19.25,retailPrice:25.0,spec:'Пульт дистанційного керування в білому пластиковому корпусі',url:'https://www.teltonika-sec.com/products',active:true},
-    {code:'TSEC-GSV0G',article:'GSV0G',name:'GSV0G Комунікатор 4G CAT-1',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:90.86,retailPrice:118.0,spec:'Комунікатор 4G CAT-1 для CMS та кінцевого користувача / дані+дзвінок+SMS',url:'https://www.teltonika-sec.com/products/communicators',active:true},
-    {code:'TSEC-GSV1PGE',article:'GSV1pgE',name:'GSV1pgE Комунікатор 4G + ESIM 10 років',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:110.88,retailPrice:144.0,spec:'Комунікатор 4G CAT1 + Telco інтерфейс, 10 років безкоштовного 4G (ESIM)',url:'https://www.teltonika-sec.com/products/communicators',active:true},
-    {code:'TSEC-GSVPG',article:'GSVPg',name:'GSVPg Комунікатор 4G для панелей P',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:69.3,retailPrice:90.0,spec:'Комунікатор 4G CAT1 для панелей серії P',url:'https://www.teltonika-sec.com/products/communicators',active:true},
-    {code:'TSEC-WLANP',article:'WLANP',name:'WLANP Комунікатор LAN+Wi-Fi',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:43.12,retailPrice:56.0,spec:'Комунікатор LAN+Wi-Fi для серії P',url:'https://www.teltonika-sec.com/products/communicators',active:true},
-    {code:'TSEC-KM24G',article:'KM24G',name:'KM24G Графічна клавіатура',brand:'Teltonika Security',series:'Клавіатури',program:'Keypad',currency:'EUR',partnerPrice:53.9,retailPrice:70.0,spec:'Графічна клавіатура з високою роздільною здатністю та датчиком температури',url:'https://www.teltonika-sec.com/products/keypads',active:true},
-    {code:'TSEC-CAS6',article:'CAS6',name:'CAS6 Пластиковий корпус з трансформатором',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:30.8,retailPrice:40.0,spec:'Пластиковий корпус із вбудованим трансформатором та тампером',url:'https://www.teltonika-sec.com/products/accessories',active:true},
-    {code:'TSEC-DJAM2',article:'d-JAM2',name:'d-JAM2 Датчик виявлення GSM глушіння',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:20.02,retailPrice:26.0,spec:'Датчик виявлення глушіння GSM сигналу (GSM jamming detection)',url:'https://www.teltonika-sec.com/products/accessories',active:true},
-    {code:'TSEC-TRF30',article:'ME.TRE-30',name:'ME.TRE-30 Трансформатор для CAS6',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:12.32,retailPrice:16.0,spec:'Трансформатор, сумісний із корпусом CAS6',url:'https://www.teltonika-sec.com/products/accessories',active:true},
-    {code:'TSEC-ANT4G',article:'SW-4G-GD5',name:'SW-4G-GD5 Кабель SMA 4G антена',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:3.85,retailPrice:5.0,spec:'Кабель 3М SMA, 4G біла антена',url:'https://www.teltonika-sec.com/products/accessories',active:true},
-    {code:'TSEC-GN8-PREM',article:'GN8-PREMIUM',name:'GN8 Premium — CAN/GSM/GPS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:373.24,retailPrice:570.88,spec:'CAN-BUS/GSM/GPS. Ультразвукові датчики + 2 мітки водія. Моніторинг, датчик удару/нахилу, 6 режимів Anti HiJack, блокування по CAN, дистанційний запуск, Android/iOS. Інтеграція SECOLINK.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN8-STD',article:'GN8-STANDARD',name:'GN8 Standard — CAN/GSM/GPS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:336.16,retailPrice:513.84,spec:'CAN-BUS/GSM/GPS. 2 мітки водія, ультразвук опція. Моніторинг, датчик удару/нахилу, 6 режимів Anti HiJack, блокування по CAN, дистанційний запуск, Android/iOS. Інтеграція SECOLINK.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN8-BASE',article:'GN8-BASE',name:'GN8 Base — CAN/GSM/GPS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:274.44,retailPrice:419.46,spec:'CAN-BUS/GSM/GPS. Без міток. Моніторинг, датчик удару/нахилу, 6 режимів Anti HiJack, блокування по CAN, дистанційний запуск, Android/iOS. Інтеграція SECOLINK.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN7C-HP',article:'GN7C-HP',name:'GN7C HP — CAN-BUS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:89.66,retailPrice:136.99,spec:'CAN-BUS. Датчик удару/нахилу, 3 режими Anti HiJack, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN7C-HUPS',article:'GN7C-HUPS',name:'GN7C HUPS — CAN-BUS автосигналізація з ультразвуком',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:170.3,retailPrice:260.22,spec:'CAN-BUS. Датчик удару/нахилу, 6 режимів Anti HiJack, 2 мітки 2.4 ГГц, ультразвукові датчики салону, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN7C-HUPS2',article:'GN7C-HUPS2',name:'GN7C HUPS v2 — CAN-BUS з брелоками',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:170.3,retailPrice:260.22,spec:'CAN-BUS. Датчик удару/нахилу, 6 режимів Anti HiJack, 2 брелоки-мітки 2.4 ГГц, комплект ультразвукових датчиків сканування салону, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN7C-PLUS',article:'GN7C-PLUS',name:'GN7C HUPS Plus — CAN-BUS розширена',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:206.75,retailPrice:316.04,spec:'CAN-BUS розширена. Датчик удару/нахилу, 6 режимів Anti HiJack, 2 брелоки-мітки 2.4 ГГц, ультразвукові датчики сканування салону, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-IMB6',article:'IMB6',name:'IMB6 Радіореле дистанційного блокування',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:78.23,retailPrice:119.73,spec:'Дистанційне блокування (радіореле) для EUROSEC GN8',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-TEMP',article:'TEMP-GN8',name:'Датчик температури для GN8',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:28.7,retailPrice:43.82,spec:'Датчик температури для EUROSEC GN8',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-US2',article:'US2',name:'US2 Ультразвукові датчики руху в салоні',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:53.72,retailPrice:81.84,spec:'Ультразвукові датчики руху в салоні для EUROSEC GN8/GN7C',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-DJAM2V',article:'D-JAM2-V',name:'D-JAM2 Датчик виявлення GSM глушіння (авто)',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:69.34,retailPrice:105.98,spec:'Датчик виявлення глушіння GSM для автосигналізацій',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-TAG',article:'TAG-GN8',name:'Мітка-ідентифікатор GN8/GN7C HUPS',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:38.99,retailPrice:59.73,spec:'Додаткова мітка-ідентифікатор водія для EUROSEC GN8, GN7C HUPS',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-IMB5',article:'IMB5',name:'IMB5 Іммобілайзер / Ідентифікатор водія',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:94.49,retailPrice:144.67,spec:'Іммобілайзер або ідентифікатор водія для роботи з GSW-CAN_GP',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true}
-  ];
-  try {
-    const snap = await getDocs(collection(db, tenantRef('products')));
-    const existingCodes = new Set(snap.docs.map(d => (d.data().code || d.data().article || '').trim().toLowerCase()));
-    let added = 0;
-    for (const p of DATA) {
-      if (!existingCodes.has(p.code.toLowerCase())) {
-        await writeProduct(null, { ...p, createdAt: serverTimestamp() });
-        added++;
-      }
-    }
-    toast(added > 0 ? `Імпортовано ${added} товарів Teltonika Security ✓` : 'Всі товари вже існують');
-    loadProducts();
-  } catch(e) { toast('Помилка: ' + e.message, 'error'); }
-};
-
-
-// ════════════════════════════════════════════════════
-// ІМПОРТ TELTONIKA ACCESSORIES (CAN + EYE)
-// ════════════════════════════════════════════════════
-window.adminImportTeltonikaAccessories = async function() {
-  if (!confirm('Імпортувати 13 аксесуарів Teltonika (CAN-адаптери, EYE-сенсори) у Firebase?\nДублі пропускаються.')) return;
-  const DATA = [
-    // ── CAN-адаптери ──
-    { code:'CAN-CTRL',    article:'CAN-CONTROL',      name:'CAN-CONTROL — CAN-адаптер базовий',          brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:68.2,  retailPrice:99.2,  spec:'CAN-адаптер для зчитування базових параметрів CAN-шини: рівень палива, одометр, VIN, витрата, оберти, температура двигуна, стан ручного гальма.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
-    { code:'CAN-CTRL-D',  article:'CAN-CONTROL-DTC',  name:'CAN-CONTROL + DTC — з діагностикою',         brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:79.2,  retailPrice:115.2, spec:'CAN-CONTROL з читанням кодів несправностей DTC. Базові CAN-параметри + OBD-діагностика. * Потребує ліцензії DTC.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
-    { code:'CAN-CTRL-I',  article:'CAN-CONTROL-IMMO', name:'CAN-CONTROL + IMMO — з іммобілайзером',      brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:96.8,  retailPrice:140.8, spec:'CAN-CONTROL з функцією іммобілайзера: блокування запуску двигуна через CAN без врізки в проводку. ** Потребує ліцензії IMMO.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
-    { code:'CAN-CTRL-DI', article:'CAN-CONTROL-DI',   name:'CAN-CONTROL + DTC + IMMO — повна версія',    brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:108.9, retailPrice:158.4, spec:'Повна версія: CAN-параметри + діагностика DTC + іммобілайзер по CAN. Найбільш функціональна модель.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
-    { code:'ALLCAN300',   article:'ALC300RUVS01',      name:'ALL-CAN300 — розширений CAN-адаптер',        brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:91.3,  retailPrice:132.8, spec:'Розширений CAN-адаптер для всіх типів ТЗ (легкові, вантажні, автобуси, спецтехніка). Повний набір параметрів CAN-шини.', url:'https://wiki.teltonika-gps.com/view/ALL-CAN300', active:true },
-    { code:'LVCAN200',    article:'LV-CANDTC_01',      name:'LV-CAN200 — CAN-адаптер для легкових авто',  brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:46.2,  retailPrice:67.2,  spec:'Компактний CAN-адаптер для легкових авто. Рівень палива, одометр, VIN, витрата, оберти, температура двигуна, ручне гальмо.', url:'https://wiki.teltonika-gps.com/view/LV-CAN200', active:true },
-    { code:'LVCAN200-D',  article:'LV-CAN200-DTC',     name:'LV-CAN200 + DTC — з діагностикою',           brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:52.8,  retailPrice:76.8,  spec:'LV-CAN200 з читанням кодів несправностей (DTC). Базові CAN-параметри + OBD-діагностика для легкових авто.', url:'https://wiki.teltonika-gps.com/view/LV-CAN200', active:true },
-    { code:'ECAN02',      article:'ECAN02',             name:'ECAN02 — безконтактний CAN-адаптер',         brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:14.3,  retailPrice:20.8,  spec:'Безконтактний CAN-адаптер. Зчитування через ізоляцію проводів без пошкодження штатної проводки.', url:'https://wiki.teltonika-gps.com/view/ECAN02', active:true },
-    // ── EYE Сенсори ──
-    { code:'EYE-BCN',     article:'EYE-BEACON',        name:'EYE Beacon — BLE маяк',                      brand:'Teltonika', series:'EYE Сенсори', program:'Sensors & Beacons', currency:'EUR', partnerPrice:15.4,  retailPrice:22.4,  spec:'BLE 4.0+ маяк (iBeacon/Eddystone). Відстеження вантажів, причепів, контейнерів. IP67, до 10+ років від батареї.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/standard', active:true },
-    { code:'EYE-SNS',     article:'EYE-SENSOR',        name:'EYE Sensor — BLE сенсор температури/вологості', brand:'Teltonika', series:'EYE Сенсори', program:'Sensors & Beacons', currency:'EUR', partnerPrice:19.25, retailPrice:28.0,  spec:'BLE 4.0+ сенсор. Температура, вологість, рух (акселерометр), магнітне поле. Холодова логістика, контроль рефрижераторів. IP67.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/standard', active:true },
-    // ── EYE ATEX / EN12830 ──
-    { code:'EYE-BCN-ATX', article:'EYE-BEACON-ATEX',   name:'EYE Beacon ATEX — для вибухонебезпечних зон', brand:'Teltonika', series:'EYE Сенсори ATEX', program:'Sensors & Beacons', currency:'EUR', partnerPrice:23.1,  retailPrice:33.6,  spec:'BLE 4.0+ маяк ATEX для вибухонебезпечних зон (Ex). iBeacon/Eddystone. Сертифіковано для нафтогазу та хімвиробництв. IP67.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/atex', active:true },
-    { code:'EYE-SNS-ATX', article:'EYE-SENSOR-ATEX',   name:'EYE Sensor ATEX — для вибухонебезпечних зон', brand:'Teltonika', series:'EYE Сенсори ATEX', program:'Sensors & Beacons', currency:'EUR', partnerPrice:27.5,  retailPrice:40.0,  spec:'BLE 4.0+ сенсор ATEX. Температура, вологість, рух, магнітне поле. Сертифіковано для Ex-зон. IP67, до 5+ років.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/atex', active:true },
-    { code:'EYE-SNS-EN',  article:'EYE-SENSOR-EN12830', name:'EYE Sensor EN12830 — стандарт холодової логістики', brand:'Teltonika', series:'EYE Сенсори ATEX', program:'Sensors & Beacons', currency:'EUR', partnerPrice:24.2,  retailPrice:35.2,  spec:'BLE 4.0+ сенсор EN12830. Моніторинг температури за стандартом EN12830 для харчових та фармацевтичних вантажів. IP67.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/en12830', active:true },
-  ];
-  try {
-    const snap = await getDocs(collection(db, tenantRef('products')));
-    const existingCodes = new Set(snap.docs.map(d => (d.data().code || d.data().article || '').trim().toLowerCase()));
-    let added = 0;
-    for (const p of DATA) {
-      if (!existingCodes.has(p.code.toLowerCase())) {
-        await writeProduct(null, { ...p, createdAt: serverTimestamp() });
-        added++;
-      }
-    }
-    toast(added > 0 ? `Імпортовано ${added} аксесуарів Teltonika ✓` : 'Всі аксесуари вже існують');
-    loadProducts();
-  } catch(e) { toast('Помилка: ' + e.message, 'error'); }
-};
 // Preview фото при введенні URL
 document.addEventListener('input', function(e) {
   if (e.target.id === 'p-image-url') {
