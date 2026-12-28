@@ -4709,8 +4709,11 @@ function getRates() {
 function calcPrices(p) {
   const { eur, usd } = getRates();
   const rate = p.currency === 'EUR' ? eur : usd;
-  return { partner: p.partnerPrice * rate, retail: p.retailPrice * rate };
+  // Партнерської ціни може не бути: клієнтам її не завантажуємо. Тоді null, а не 0
+  return { partner: p.partnerPrice ? p.partnerPrice * rate : null, retail: p.retailPrice * rate };
 }
+const partnerCur = (p) => p.partnerPrice ? p.partnerPrice.toFixed(2) + ' ' + p.currency : '—';
+const partnerUah = (n) => n ? fmt(n) + ' ₴' : '—';
 function fmt(n) { return new Intl.NumberFormat('uk-UA').format(Math.round(n)); }
 
 // ════════════════════════════════════════════════════════
@@ -5331,9 +5334,9 @@ function buildTable(items, urlMap, showSpec) {
           <td class="cell-code">${p.code}</td>
           <td class="cell-article">${p.article || '—'}</td>
           <td><span class="tag ${tagClass}">${p.program || p.series}</span></td>
-          <td class="cell-partner" style="color:var(--tag-blue-text);font-weight:500">${p.partnerPrice.toFixed(2)} ${p.currency}</td>
+          <td class="cell-partner" style="color:var(--tag-blue-text);font-weight:500">${partnerCur(p)}</td>
           <td class="cell-price-eur">${p.retailPrice.toFixed(2)} ${p.currency}</td>
-          <td class="cell-partner">${fmt(partner)} ₴</td>
+          <td class="cell-partner">${partnerUah(partner)}</td>
           <td class="cell-retail">${fmt(retail)} ₴</td>
           <td class="cell-retail"><button class="btn-add-cart" onclick="addToCartById('${p.code}')">+</button></td>
         </tr>`;
@@ -5674,15 +5677,16 @@ function renderTelAcc() {
 // ════════════════════════════════════════════════════════
 function exportExcel() {
   const { eur, usd } = getRates();
+  const isPartner = isPartnerRole();
   const rows = [
     ['GPS Прайс-каталог', '', '', '', '', '', ''],
     [`EUR: ${eur} ₴`, `USD: ${usd} ₴`, '', '', '', '', ''],
     [''],
-    ['Бренд','Назва','Код','Артикул','Серія/Програма',`Партнер (${''})`,`РРЦ ₴`,'Партнер ₴'],
+    ['Бренд','Назва','Код','Артикул','Серія/Програма','РРЦ ₴', ...(isPartner ? ['Партнер','Партнер ₴'] : [])],
     ...products.map(p => {
       const { partner, retail } = calcPrices(p);
       return [p.brand, p.name, p.code, p.article||'—', `${p.series}/${p.program}`,
-        `${p.partnerPrice} ${p.currency}`, Math.round(retail), Math.round(partner)];
+        Math.round(retail), ...(isPartner ? [partnerCur(p), partner ? Math.round(partner) : '—'] : [])];
     })
   ];
   const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -6064,8 +6068,8 @@ function renderConfigurator() {
           <td>${gen4g} <span class="tag tag-gray" style="font-size:10px">${p.series}</span></td>
           <td><span class="tag ${tagClass}">${p.program}</span></td>
           <td style="min-width:180px">${badges || '<span style="color:var(--text-3);font-size:11px">—</span>'}</td>
-          <td class="cell-partner" style="color:var(--tag-blue-text);font-weight:500;white-space:nowrap">${p.partnerPrice.toFixed(2)} ${p.currency}</td>
-          <td class="cell-partner" style="white-space:nowrap">${fmt(partner)} ₴</td>
+          <td class="cell-partner" style="color:var(--tag-blue-text);font-weight:500;white-space:nowrap">${partnerCur(p)}</td>
+          <td class="cell-partner" style="white-space:nowrap">${partnerUah(partner)}</td>
           <td class="cell-retail" style="white-space:nowrap">${fmt(retail)} ₴</td>
         </tr>`;
       }).join('')}
@@ -6304,7 +6308,9 @@ function cartItemPrice(item) {
   if (item._uah > 0) {
     uah = item._uah; // тарифи, монтаж, SIM — фіксовано в гривнях
   } else if (item.partnerPrice !== undefined || item.retailPrice !== undefined) {
-    const price = partner ? (item.partnerPrice || item.retailPrice) : item.retailPrice;
+    // Не підставляємо партнеру роздрібну ціну замість його власної
+    if (partner && !item.partnerPrice) return { uahVal: 0, label: 'ціну уточнюйте' };
+    const price = partner ? item.partnerPrice : item.retailPrice;
     uah = (price || 0) * (item.currency === 'EUR' ? eur : usd);
   } else if (item.price_usd || item.rrp_usd) {
     uah = (partner ? (item.price_usd || item.rrp_usd) : (item.rrp_usd || item.price_usd)) * usd;
@@ -6322,6 +6328,20 @@ function registerCartItem(item) {
 function addToCartById(id) {
   const item = cartRegistry.get(id);
   if (item) addToCart(item);
+}
+
+// Кошик міг зберегтися зі старими цінами або для іншої ролі: оновлюємо з каталогу
+function cartSyncPrices() {
+  const byId = new Map(products.map(p => [cartId(p), p]));
+  Object.entries(cart).forEach(([id, { item }]) => {
+    const p = byId.get(id);
+    if (!p) return;
+    item.partnerPrice = p.partnerPrice;
+    item.retailPrice  = p.retailPrice;
+    item.currency     = p.currency;
+  });
+  cartRender();
+  cartSaveLS();
 }
 
 // ── Add to cart ───────────────────────────────────────
@@ -6488,7 +6508,7 @@ async function sendOrder() {
   items.forEach(([id, { item, qty }]) => {
     const { uahVal, label } = cartItemPrice(item);
     const art = item.article && item.article !== '—' ? `Арт: ${item.article} | ` : '';
-    const price = uahVal > 0 ? `${uahVal.toLocaleString('uk-UA')} ₴` : (item.note || '—');
+    const price = uahVal > 0 ? `${uahVal.toLocaleString('uk-UA')} ₴` : label;
     const lineTotal = uahVal > 0 ? `${(uahVal * qty).toLocaleString('uk-UA')} ₴` : '';
     itemLines.push(`• ${item.name}\n  ${art}${price} × ${qty} шт.${lineTotal ? ' = ' + lineTotal : ''}`);
     totalUAH += uahVal * qty;
@@ -7293,11 +7313,24 @@ async function loadTenantSettings() {
 }
 
 // ── Завантажити товари з Firebase (єдине джерело) ──
+let _productsKey = ''; // для кого завантажено каталог: користувач і рівень цін
 async function loadFirestoreProducts() {
-  // Якщо вже є товари — не перезавантажуємо (дані свіжі)
-  if (window.products && window.products.length > 0) return;
+  const needPartner = isPartnerRole();
+  const keyNow = () => (window._fbUser?.uid || '') + (isPartnerRole() ? ':partner' : ':retail');
+  const key = keyNow();
+  // Якщо вже є товари для цієї ж ролі — не перезавантажуємо (дані свіжі)
+  if (_productsKey === key && window.products.length > 0) return;
   try {
-    const snap = await getDocs(collection(db, 'tenants/tipster/products'));
+    // Партнерські ціни лежать окремо, їх можуть прочитати лише партнер і адмін
+    const [snap, pricing] = await Promise.all([
+      getDocs(collection(db, 'tenants/tipster/products')),
+      needPartner ? getDoc(doc(db, 'tenants/tipster/pricing/partner')) : null,
+    ]);
+    if (keyNow() !== key) return; // поки чекали, змінився користувач або роль
+    if (needPartner && !pricing.exists()) throw new Error('pricing/partner not found');
+    const partnerPrices = needPartner ? pricing.data().prices : {};
+    showCatalogError(false);
+    _productsKey = key;
     window.products = [];
     let lastUpdate = 0;
     snap.forEach(d => {
@@ -7311,7 +7344,7 @@ async function loadFirestoreProducts() {
         article:      p.article || p.code || '',
         name:         p.name || '',
         currency:     p.currency || 'USD',
-        partnerPrice: parseFloat(p.partnerPrice) || 0,
+        partnerPrice: partnerPrices[d.id] || null,
         retailPrice:  parseFloat(p.retailPrice)  || 0,
         series:       p.series  || 'Інше',
         program:      p.program || p.series || 'Інше',
@@ -7364,7 +7397,32 @@ async function loadFirestoreProducts() {
       if (id==='tsec')         renderTsec();
       if (id==='drp')          renderDRP();
     }
-  } catch(e) { console.warn('loadFirestoreProducts:', e); }
+    cartSyncPrices();
+  } catch(e) {
+    console.warn('loadFirestoreProducts:', e);
+    if (keyNow() === key) { clearCatalog(); showCatalogError(true); }
+  }
+}
+
+// Прибрати товари з пам'яті, щоб ціни не дісталися наступному користувачу
+function clearCatalog() {
+  _productsKey = '';
+  products.forEach(p => cartRegistry.delete(p.code));
+  window.products = [];
+  if (typeof renderAll === 'function') renderAll();
+}
+
+function showCatalogError(on) {
+  let el = document.getElementById('catalog-error');
+  if (!on) { el?.remove(); return; }
+  if (el) return;
+  el = document.createElement('div');
+  el.id = 'catalog-error';
+  el.setAttribute('role', 'alert');
+  el.style.cssText = 'display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:12px 16px;border:1px solid #fca5a5;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:13px';
+  el.innerHTML = '<span>Каталог і ціни не завантажились. Перевірте інтернет і спробуйте ще раз.</span><button class="btn-add-cart" style="display:inline-block">Спробувати ще раз</button>';
+  el.querySelector('button').onclick = () => loadFirestoreProducts();
+  document.querySelector('#page .page-inner').prepend(el);
 }
 
 // ── Рендер китів з Firestore (в модулі — має доступ до db) ──
@@ -7730,6 +7788,8 @@ onAuthStateChanged(auth, async (user) => {
   } else {
     window._fbUser = null;
     window._fbRole = null;
+    clearCatalog();
+    showCatalogError(false);
     localStorage.removeItem('navixy_partner_access');
     localStorage.removeItem('catalog_role');
     document.body.removeAttribute('data-role');
