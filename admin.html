@@ -837,22 +837,9 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="M2 6l6 4 6-4"/></svg>
           Telegram сповіщення
         </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Bot Token</label>
-            <input type="text" id="tg-token" placeholder="1234567890:AAE...">
-            <div class="input-hint">Отримати у @BotFather</div>
-          </div>
-          <div class="form-group">
-            <label>Chat ID</label>
-            <input type="text" id="tg-chatid" placeholder="69110103">
-            <div class="input-hint">ID чату або групи для нотифікацій</div>
-          </div>
-        </div>
+        <p style="font-size:12.5px;color:var(--text-2);margin-bottom:12px">Токен бота і Chat ID зберігаються в Cloudflare: Worker → Settings → Variables and Secrets (TG_TOKEN, TG_CHAT_ID).</p>
         <div class="save-bar">
-          <button class="btn btn-primary" onclick="saveTelegram()">Зберегти</button>
-          <button class="btn btn-secondary" onclick="testTelegram()">Тест</button>
-          <span class="save-status" id="tg-status">✓ Збережено</span>
+          <button class="btn btn-secondary" onclick="testTelegram()">Надіслати тест</button>
         </div>
       </div>
     </div>
@@ -1783,9 +1770,6 @@ async function loadSettings() {
     if (d.brand)       document.getElementById('co-brand').value       = d.brand;
     if (d.website)     document.getElementById('co-website').value     = d.website;
     if (d.description) document.getElementById('co-description').value = d.description;
-    // Telegram
-    if (d.tgToken)    document.getElementById('tg-token').value  = d.tgToken;
-    if (d.tgChatId)   document.getElementById('tg-chatid').value = d.tgChatId;
     // Контакти
     if (d.phone1)        document.getElementById('ct-phone1').value         = d.phone1;
     if (d.phone_sales2)  document.getElementById('ct-phone-sales2').value   = d.phone_sales2;
@@ -1849,24 +1833,17 @@ window.saveCompany = () => saveToGeneral({
   description: document.getElementById('co-description').value.trim(),
 }, 'co-status');
 
-window.saveTelegram = () => saveToGeneral({
-  tgToken:  document.getElementById('tg-token').value.trim(),
-  tgChatId: document.getElementById('tg-chatid').value.trim(),
-}, 'tg-status');
-
 window.testTelegram = async () => {
-  const token  = document.getElementById('tg-token').value.trim();
-  const chatId = document.getElementById('tg-chatid').value.trim();
-  if (!token || !chatId) { toast('Заповніть Token і Chat ID', 'error'); return; }
   try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const token = await auth.currentUser.getIdToken();
+    const r = await fetch('https://cold-art-b646tipster-chat.shutko-m.workers.dev/notify', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: '✅ TIPSTER Admin — тестове повідомлення. Telegram підключено!' })
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ text: '✅ TIPSTER Admin — тестове повідомлення. Telegram підключено!' })
     });
-    const d = await r.json();
-    if (d.ok) toast('Telegram — повідомлення надіслано ✓');
-    else toast('Помилка Telegram: ' + d.description, 'error');
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) toast('Telegram — повідомлення надіслано ✓');
+    else toast('Помилка Telegram: ' + (d.error || r.status), 'error');
   } catch(e) { toast('Помилка: ' + e.message, 'error'); }
 };
 

@@ -4678,38 +4678,26 @@ function escHtml(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
 
-// ── Telegram ─────────────────────────────────────────────
-// Єдине місце надсилання. Звичайний текст без розмітки Markdown: символи _ * [
-// в email чи артикулі ламають її, і Telegram відхиляє повідомлення.
-// TODO: перенести в Cloudflare Worker — токен не має бути в коді сторінки.
-window._tgToken  = '8627617844:AAEkSNrdoZlAfCUB8epJHMs2k4JDdsjkdD4';
-window._tgChatId = '69110103';
+// ── Cloudflare Worker ────────────────────────────────────
+// Токен бота і ключ AI зберігаються у Worker (worker/worker.js), на сторінці їх немає.
+const WORKER_URL = 'https://cold-art-b646tipster-chat.shutko-m.workers.dev';
 
-window.tgSend = async function(text) {
-  // Ліміт Telegram — 4096 символів, довгі замовлення ділимо по рядках
-  const parts = [];
-  let part = '';
-  for (let line of text.split('\n')) {
-    while (line.length > 3900) {
-      if (part) { parts.push(part); part = ''; }
-      parts.push(line.slice(0, 3900));
-      line = line.slice(3900);
-    }
-    if (part.length + line.length + 1 > 3900) { parts.push(part); part = ''; }
-    part += (part ? '\n' : '') + line;
-  }
-  if (part.trim()) parts.push(part);
-  for (const p of parts) {
-    const resp = await fetch(`https://api.telegram.org/bot${window._tgToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: window._tgChatId, text: p }),
-      signal: AbortSignal.timeout(15000)
-    });
-    const d = await resp.json().catch(() => ({}));
-    if (!resp.ok || !d.ok) throw new Error(d.description || ('HTTP ' + resp.status));
-  }
-};
+async function workerPost(path, body, timeoutMs) {
+  const token = window.fbIdToken ? await window.fbIdToken() : null;
+  if (!token) throw new Error('login_required');
+  const resp = await fetch(WORKER_URL + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+  return data;
+}
+
+// Замовлення й заявки в Telegram. Кидає помилку, якщо повідомлення не дійшло.
+window.tgSend = (text) => workerPost('/notify', { text }, 20000);
 
 function getRates() {
   return {
@@ -6091,7 +6079,7 @@ function renderConfigurator() {
 
 // ПриватБанк API. Спробуємо кілька CORS-проксі по черзі.
 // ── Курс ПриватБанку через Cloudflare Worker ──────────────────
-const WORKER_RATES_URL = 'https://cold-art-b646tipster-chat.shutko-m.workers.dev/rates';
+const WORKER_RATES_URL = WORKER_URL + '/rates';
 
 function setNBUStatus(state, text) {
   const dot   = document.getElementById('nbu-dot');
@@ -7278,6 +7266,9 @@ const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
 
+// Токен входу для запитів до Worker
+window.fbIdToken = async () => auth.currentUser ? auth.currentUser.getIdToken() : null;
+
 // ══════════════════════════════════════════════════════
 // TENANT SETTINGS — читання з Firestore
 // ══════════════════════════════════════════════════════
@@ -7286,10 +7277,6 @@ async function loadTenantSettings() {
     const snap = await getDoc(doc(db, 'tenants/tipster/settings/general'));
     if (!snap.exists()) return;
     const d = snap.data();
-
-    // ── Telegram ──────────────────────────────────────
-    if (d.tgToken)  window._tgToken  = d.tgToken;
-    if (d.tgChatId) window._tgChatId = d.tgChatId;
 
     // ── Кольори ───────────────────────────────────────
     if (d.colorAccent) {
@@ -8238,6 +8225,11 @@ window.chatSend   = window.chatSend   || function() {};
       + '  3. Отримати доступ до платформи та налаштувати трекери\n'
       + '  Сайт платформи: navixy.com';
   }
+  const CHAT_ERRORS = {
+    login_required:     'Увійдіть у свій акаунт, і я підкажу щодо трекерів і цін. Або зателефонуйте: <strong>+38(095)654-66-44</strong>',
+    role_not_confirmed: 'Чат запрацює, коли менеджер підтвердить ваш акаунт. Якщо питання термінове, зателефонуйте: <strong>+38(095)654-66-44</strong>',
+    too_many_requests:  'Забагато запитань поспіль. Спробуйте трохи пізніше або зателефонуйте: <strong>+38(095)654-66-44</strong>'
+  };
   let chatHistory = [];
   let chatOpen = false;
   let isTyping = false;
@@ -8295,41 +8287,39 @@ window.chatSend   = window.chatSend   || function() {};
     if (sugg) sugg.style.display = 'none';
 
     chatAddMessage('user', escHtml(text));
+    // Чат працює після входу і підтвердження акаунта
+    const chatBlock = !window._fbUser ? 'login_required'
+      : (isPartnerRole() || window._fbRole === 'client') ? null : 'role_not_confirmed';
+    if (chatBlock) { chatAddMessage('bot', CHAT_ERRORS[chatBlock]); return; }
     chatHistory.push({ role: 'user', content: text });
 
     isTyping = true;
     const typingEl = chatShowTyping();
 
     try {
-      const WORKER_URL = 'https://cold-art-b646tipster-chat.shutko-m.workers.dev';
-      // Підставляємо реальний курс долара з каталогу
-      const response = await fetch(WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system: buildSystemPrompt(),
-          messages: chatHistory
-        })
-      });
-
-      const data = await response.json();
+      const data = await workerPost('/chat', {
+        system: buildSystemPrompt(),
+        messages: chatHistory.slice(-11)
+      }, 60000);
       if (typingEl) typingEl.remove();
 
-      if (data.content && data.content[0]) {
-        const reply = escHtml(data.content[0].text)
+      if (data.reply) {
+        const reply = escHtml(data.reply)
           .replace(/\n\n/g, '<br><br>')
           .replace(/\n/g, '<br>')
           .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
           .replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
         chatAddMessage('bot', reply);
-        chatHistory.push({ role: 'assistant', content: data.content[0].text });
+        chatHistory.push({ role: 'assistant', content: data.reply });
       } else {
         chatAddMessage('bot', 'Вибачте, сталась помилка. Спробуйте ще раз або зверніться до менеджера: <strong>+38(095)654-66-44</strong>');
       }
     } catch(err) {
       if (typingEl) typingEl.remove();
-      chatAddMessage('bot', 'Помилка з\'єднання. Будь ласка, перевірте інтернет або зателефонуйте: <strong>+38(095)654-66-44</strong>');
+      chatHistory.pop(); // запитання без відповіді не лишаємо в історії
+      console.error('chat:', err);
+      chatAddMessage('bot', CHAT_ERRORS[err.message] || 'Помилка з\'єднання. Будь ласка, перевірте інтернет або зателефонуйте: <strong>+38(095)654-66-44</strong>');
     } finally {
       isTyping = false;
     }
