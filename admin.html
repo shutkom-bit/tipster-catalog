@@ -1679,7 +1679,14 @@ onAuthStateChanged(auth, async (user) => {
         await signOut(auth); return;
       }
       window._currentUserRole = 'admin';
-    } catch(e) { /* продовжуємо */ }
+    } catch(e) {
+      // Роль не перевірено — панель не відкриваємо
+      console.error('role check:', e);
+      const errEl = document.getElementById('auth-error');
+      errEl.textContent = 'Не вдалося перевірити права доступу. Оновіть сторінку.';
+      errEl.style.display = 'block';
+      return;
+    }
 
     document.getElementById('auth-overlay').style.display = 'none';
     document.getElementById('app').style.display = 'block';
@@ -1734,6 +1741,10 @@ window._toast = toast;
 window.closeModal = (id) => {
   document.getElementById(id).classList.remove('open');
 };
+// Екранування: імена й компанії користувачі вводять самі під час реєстрації
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
 function openModal(id) {
   document.getElementById(id).classList.add('open');
 }
@@ -1759,9 +1770,11 @@ function updateStats() {
 // ════════════════════════════════════════════════════
 // SETTINGS
 // ════════════════════════════════════════════════════
+let _settingsLoaded = false;
 async function loadSettings() {
   try {
     const snap = await getDoc(doc(db, tenantRef('settings/general')));
+    _settingsLoaded = true;
     if (!snap.exists()) return;
     const d = snap.data();
     // Компанія
@@ -1809,10 +1822,10 @@ async function loadSettings() {
 
 async function saveToGeneral(data, statusId) {
   try {
-    // Видалити порожні рядки — щоб не перезаписувати існуючі значення пустотою
-    const clean = Object.fromEntries(
-      Object.entries(data).filter(([_, v]) => v !== '' && v !== null && v !== undefined)
-    );
+    // Порожнє поле = очистити значення. Але якщо налаштування не завантажились,
+    // порожня форма стерла б усе, тому тоді не зберігаємо.
+    if (!_settingsLoaded) { toast('Налаштування не завантажились. Оновіть сторінку і спробуйте ще раз', 'error'); return; }
+    const clean = Object.fromEntries(Object.entries(data).filter(([_, v]) => v !== null && v !== undefined));
     const ref = doc(db, tenantRef('settings/general'));
     const snap = await getDoc(ref);
     if (snap.exists()) {
@@ -1922,15 +1935,15 @@ function renderProducts(items) {
   }
   tbody.innerHTML = list.map(p => `
     <tr>
-      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${p.article || '—'}</td>
-      <td style="font-weight:500">${p.name || '—'}</td>
-      <td><span class="badge badge-blue">${p.brand || '—'}</span></td>
-      <td style="font-family:'IBM Plex Mono',monospace">$${(p.partnerPrice||0).toFixed(2)}</td>
-      <td style="font-family:'IBM Plex Mono',monospace">$${(p.retailPrice||0).toFixed(2)}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${esc(p.article || '—')}</td>
+      <td style="font-weight:500">${esc(p.name || '—')}</td>
+      <td><span class="badge badge-blue">${esc(p.brand || '—')}</span></td>
+      <td style="font-family:'IBM Plex Mono',monospace">${p.currency==='EUR'?'€':'$'}${(Number(p.partnerPrice)||0).toFixed(2)}</td>
+      <td style="font-family:'IBM Plex Mono',monospace">${p.currency==='EUR'?'€':'$'}${(Number(p.retailPrice)||0).toFixed(2)}</td>
       <td><span class="badge ${p.active !== false ? 'badge-green' : 'badge-red'}">${p.active !== false ? 'Активний' : 'Неактивний'}</span>
               ${p.active !== false ? `<span class="badge" style="background:${p.inStock!==false?'#dcfce7':'#fef3c7'};color:${p.inStock!==false?'#166534':'#92400e'};margin-top:2px;display:block">${p.inStock!==false?'✓ В наявності':'⏳ Під замовлення'}</span>` : ''}</td>
       <td>
-        <button class="btn btn-secondary btn-sm" onclick="openProductModal('${p.id}')">Редагувати</button>
+        <button class="btn btn-secondary btn-sm" onclick="openProductModal('${esc(p.id)}')">Редагувати</button>
       </td>
     </tr>
   `).join('');
@@ -2138,19 +2151,19 @@ function renderBrands() {
   tbody.innerHTML = _brands.map(b => `
     <tr style="${b.published===false?'opacity:0.5':''}">
       <td style="font-weight:600;display:flex;align-items:center;gap:8px">
-        <span style="width:10px;height:10px;border-radius:50%;background:${b.color||'#ccc'};flex-shrink:0;display:inline-block"></span>
-        ${b.name}
+        <span style="width:10px;height:10px;border-radius:50%;background:${esc(b.color||'#ccc')};flex-shrink:0;display:inline-block"></span>
+        ${esc(b.name)}
       </td>
-      <td><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--bg);border:1px solid var(--border);padding:2px 7px;border-radius:4px">${b.color||'—'}</span></td>
+      <td><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--bg);border:1px solid var(--border);padding:2px 7px;border-radius:4px">${esc(b.color||'—')}</span></td>
       <td>${b.official ? '<span class="badge badge-green">✓ Партнер</span>' : '<span class="badge" style="background:var(--tag-gray);color:var(--text-3)">—</span>'}</td>
       <td>
         <label class="toggle" title="${b.published===false?'Вимкнено':'Активний'}">
-          <input type="checkbox" ${b.published!==false?'checked':''} onchange="toggleBrandPublished('${b.id}',this.checked)">
+          <input type="checkbox" ${b.published!==false?'checked':''} onchange="toggleBrandPublished('${esc(b.id)}',this.checked)">
           <span class="toggle-slider"></span>
         </label>
         <span style="font-size:11px;color:var(--text-3);margin-left:6px">${b.published===false?'Вимкнено':'Активний'}</span>
       </td>
-      <td><button class="btn btn-secondary btn-sm" onclick="openBrandModal('${b.id}')">Редагувати</button></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="openBrandModal('${esc(b.id)}')">Редагувати</button></td>
     </tr>
   `).join('');
 }
@@ -2244,13 +2257,13 @@ function renderKits() {
   el.innerHTML = _kits.map(k => `
     <div class="card" style="margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:14px">
-        <div style="width:48px;height:48px;border-radius:10px;background:${k.gradient||'#ccc'};flex-shrink:0"></div>
+        <div style="width:48px;height:48px;border-radius:10px;background:${esc(k.gradient||'#ccc')};flex-shrink:0"></div>
         <div style="flex:1">
-          <div style="font-weight:700;font-size:14px">${k.name||'—'}</div>
-          <div style="font-size:12px;color:var(--text-2)">${k.subtitle||''}</div>
+          <div style="font-weight:700;font-size:14px">${esc(k.name||'—')}</div>
+          <div style="font-size:12px;color:var(--text-2)">${esc(k.subtitle||'')}</div>
         </div>
         <span class="badge ${k.active !== false ? 'badge-green' : 'badge-red'}">${k.active !== false ? 'Активне' : 'Неактивне'}</span>
-        <button class="btn btn-secondary btn-sm" onclick="openKitModal('${k.id}')">Редагувати</button>
+        <button class="btn btn-secondary btn-sm" onclick="openKitModal('${esc(k.id)}')">Редагувати</button>
       </div>
     </div>
   `).join('');
@@ -2341,6 +2354,7 @@ const ROLE_LABELS = {
   partner: { label: 'Партнер',  cls: 'badge-blue'   },
   client:  { label: 'Клієнт',   cls: 'badge-green'  },
   pending: { label: 'На розгляді', cls: 'badge-orange' },
+  blocked: { label: 'Заблокований', cls: 'badge-red' },
 };
 
 function renderUsers() {
@@ -2354,19 +2368,20 @@ function renderUsers() {
     const date = u.createdAt?.toDate?.()?.toLocaleDateString('uk-UA') || '—';
     return `
     <tr>
-      <td style="font-size:12.5px">${u.email || '—'}</td>
-      <td>${u.company || u.name || '—'}</td>
-      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px">${u.phone || '—'}</td>
-      <td><span class="badge ${rl.cls}">${rl.label}</span></td>
+      <td style="font-size:12.5px">${esc(u.email || '—')}</td>
+      <td>${esc(u.company || u.name || '—')}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px">${esc(u.phone || '—')}</td>
+      <td><span class="badge ${rl.cls}">${esc(rl.label)}</span></td>
       <td style="font-size:12px;color:var(--text-3)">${date}</td>
       <td>
-        <select onchange="changeUserRole('${u.id}', this.value)"
+        <select data-uid="${esc(u.id)}" onchange="changeUserRole(this.dataset.uid, this.value)"
                 style="padding:4px 8px;border:1px solid var(--border);border-radius:5px;font-size:12px;font-family:inherit;background:var(--bg-card);cursor:pointer">
           <option value="">Змінити роль</option>
           <option value="partner">→ Партнер</option>
           <option value="client">→ Клієнт</option>
           <option value="pending">→ На розгляді</option>
           <option value="admin">→ Адмін</option>
+          <option value="blocked">→ Заблокувати</option>
         </select>
       </td>
     </tr>`;
@@ -2398,13 +2413,13 @@ function renderTariffs() {
   }
   tbody.innerHTML = _tariffs.map(t => `
     <tr>
-      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${t.code||'—'}</td>
-      <td style="font-weight:500">${t.name||'—'}</td>
-      <td style="font-family:'IBM Plex Mono',monospace;font-weight:600">${t.price||0} ₴</td>
-      <td style="font-size:12px;color:var(--text-2)">${t.period||'міс'}</td>
-      <td style="font-size:12px;color:var(--text-2);max-width:200px">${t.spec||'—'}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${esc(t.code||'—')}</td>
+      <td style="font-weight:500">${esc(t.name||'—')}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-weight:600">${esc(t.price||0)} ₴</td>
+      <td style="font-size:12px;color:var(--text-2)">${esc(t.period||'міс')}</td>
+      <td style="font-size:12px;color:var(--text-2);max-width:200px">${esc(t.spec||'—')}</td>
       <td><span class="badge ${t.active!==false?'badge-green':'badge-red'}">${t.active!==false?'Активний':'Неактивний'}</span></td>
-      <td><button class="btn btn-secondary btn-sm" onclick="openTariffModal('${t.id}')">Редагувати</button></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="openTariffModal('${esc(t.id)}')">Редагувати</button></td>
     </tr>`).join('');
 }
 
@@ -2531,12 +2546,12 @@ function renderInstallAdmin() {
   }
   tbody.innerHTML = _install.map(s => `
     <tr>
-      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${s.code||'—'}</td>
-      <td style="font-weight:500">${s.name||'—'}</td>
-      <td style="font-family:'IBM Plex Mono',monospace;font-weight:600">${s.price||0} ₴</td>
-      <td style="font-size:12px;color:var(--text-2);max-width:200px">${s.spec||'—'}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${esc(s.code||'—')}</td>
+      <td style="font-weight:500">${esc(s.name||'—')}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-weight:600">${esc(s.price||0)} ₴</td>
+      <td style="font-size:12px;color:var(--text-2);max-width:200px">${esc(s.spec||'—')}</td>
       <td><span class="badge ${s.active!==false?'badge-green':'badge-red'}">${s.active!==false?'Активна':'Неактивна'}</span></td>
-      <td><button class="btn btn-secondary btn-sm" onclick="openInstallModal('${s.id}')">Редагувати</button></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="openInstallModal('${esc(s.id)}')">Редагувати</button></td>
     </tr>`).join('');
 }
 
@@ -2624,13 +2639,13 @@ function renderSimcards() {
   const brandLabels = { kyivstar:'Kyivstar', vodafone:'Vodafone', lifecell:'lifecell', other:'Інший' };
   tbody.innerHTML = _simcards.map(s => `
     <tr>
-      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${s.code||'—'}</td>
-      <td style="font-weight:500">${s.name||'—'}</td>
-      <td><span class="badge badge-blue">${brandLabels[s.brand]||s.brand||'—'}</span></td>
-      <td style="font-family:'IBM Plex Mono',monospace;font-weight:600">${s.price||0} ₴</td>
-      <td style="font-size:12px;color:var(--text-2);max-width:180px">${s.spec||'—'}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${esc(s.code||'—')}</td>
+      <td style="font-weight:500">${esc(s.name||'—')}</td>
+      <td><span class="badge badge-blue">${esc(brandLabels[s.brand]||s.brand||'—')}</span></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-weight:600">${esc(s.price||0)} ₴</td>
+      <td style="font-size:12px;color:var(--text-2);max-width:180px">${esc(s.spec||'—')}</td>
       <td><span class="badge ${s.active!==false?'badge-green':'badge-red'}">${s.active!==false?'Активна':'Неактивна'}</span></td>
-      <td><button class="btn btn-secondary btn-sm" onclick="openSimModal('${s.id}')">Редагувати</button></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="openSimModal('${esc(s.id)}')">Редагувати</button></td>
     </tr>`).join('');
 }
 
@@ -2933,11 +2948,11 @@ window.adminImportTSEC = async function() {
     {code:'TSEC-S32GM',article:'S32GM',name:'S32GM Контрольна панель 32 зони 2G/LTE',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:77.0,retailPrice:100.0,cost:70.0,spec:'Контрольна панель на 32 дротові/бездротові зони з 2G/LTE CAT-1, SMS, Voice',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
     {code:'TSEC-P64',article:'P64',name:'P64 Контрольна панель 64 зони',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:65.45,retailPrice:85.0,cost:59.5,spec:'Контрольна панель на 64 дротові/бездротові зони — розширена версія',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
     {code:'TSEC-EXM800',article:'EXM800',name:'EXM800 Модуль розширення 8 зон',brand:'Teltonika Security',series:'Панелі керування',program:'Expansion Module',currency:'EUR',partnerPrice:21.56,retailPrice:28.0,cost:19.6,spec:'Програмований модуль розширення на 8 зон або 1+n зона + 7-n PGM',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
-    {code:'TSEC-BK4VA',article:'BK4VA',name:'BK4VA Магнітоконтактний датчик бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,cost:25.2,spec:'Бездротовий магнітоконтактний детектор (датчик відкриття) з батареєю',url:'https://www.teltonika-sec.com/products/wireless-sensors',active:true},
-    {code:'TSEC-BP2VA',article:'BP2VA',name:'BP2VA PIR-датчик руху бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:30.8,retailPrice:40.0,cost:28.0,spec:'Бездротовий PIR-детектор руху з імунітетом до тварин, з батареєю',url:'https://www.teltonika-sec.com/products/wireless-sensors',active:true},
-    {code:'TSEC-BF1',article:'BF1',name:'BF1 Датчик затоплення бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,cost:25.2,spec:'Бездротовий детектор затоплення (води), батарея CR2',url:'https://www.teltonika-sec.com/products/wireless-sensors',active:true},
-    {code:'TSEC-205002',article:'205-002',name:'205-002 Датчик диму бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:41.58,retailPrice:54.0,cost:37.8,spec:'Бездротовий детектор диму, батарея CR123A, термін служби >5 років',url:'https://www.teltonika-sec.com/products/wireless-sensors',active:true},
-    {code:'TSEC-LT4',article:'LT4',name:'LT4 Пульт дистанційного керування',brand:'Teltonika Security',series:'Датчики',program:'Remote Control',currency:'EUR',partnerPrice:19.25,retailPrice:25.0,cost:17.5,spec:'Пульт дистанційного керування в білому пластиковому корпусі',url:'https://www.teltonika-sec.com/products/wireless-sensors',active:true},
+    {code:'TSEC-BK4VA',article:'BK4VA',name:'BK4VA Магнітоконтактний датчик бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,cost:25.2,spec:'Бездротовий магнітоконтактний детектор (датчик відкриття) з батареєю',url:'https://www.teltonika-sec.com/product-information-and-settings/bk4va',active:true},
+    {code:'TSEC-BP2VA',article:'BP2VA',name:'BP2VA PIR-датчик руху бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:30.8,retailPrice:40.0,cost:28.0,spec:'Бездротовий PIR-детектор руху з імунітетом до тварин, з батареєю',url:'https://www.teltonika-sec.com/product-information-and-settings/bp2va',active:true},
+    {code:'TSEC-BF1',article:'BF1',name:'BF1 Датчик затоплення бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,cost:25.2,spec:'Бездротовий детектор затоплення (води), батарея CR2',url:'https://www.teltonika-sec.com/product-information-and-settings/bf1',active:true},
+    {code:'TSEC-205002',article:'205-002',name:'205-002 Датчик диму бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:41.58,retailPrice:54.0,cost:37.8,spec:'Бездротовий детектор диму, батарея CR123A, термін служби >5 років',url:'https://www.teltonika-sec.com/product-information-and-settings/205',active:true},
+    {code:'TSEC-LT4',article:'LT4',name:'LT4 Пульт дистанційного керування',brand:'Teltonika Security',series:'Датчики',program:'Remote Control',currency:'EUR',partnerPrice:19.25,retailPrice:25.0,cost:17.5,spec:'Пульт дистанційного керування в білому пластиковому корпусі',url:'https://www.teltonika-sec.com/products',active:true},
     {code:'TSEC-GSV0G',article:'GSV0G',name:'GSV0G Комунікатор 4G CAT-1',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:90.86,retailPrice:118.0,cost:82.6,spec:'Комунікатор 4G CAT-1 для CMS та кінцевого користувача / дані+дзвінок+SMS',url:'https://www.teltonika-sec.com/products/communicators',active:true},
     {code:'TSEC-GSV1PGE',article:'GSV1pgE',name:'GSV1pgE Комунікатор 4G + ESIM 10 років',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:110.88,retailPrice:144.0,cost:100.8,spec:'Комунікатор 4G CAT1 + Telco інтерфейс, 10 років безкоштовного 4G (ESIM)',url:'https://www.teltonika-sec.com/products/communicators',active:true},
     {code:'TSEC-GSVPG',article:'GSVPg',name:'GSVPg Комунікатор 4G для панелей P',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:69.3,retailPrice:90.0,cost:63.0,spec:'Комунікатор 4G CAT1 для панелей серії P',url:'https://www.teltonika-sec.com/products/communicators',active:true},

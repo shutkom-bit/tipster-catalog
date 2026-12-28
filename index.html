@@ -2731,7 +2731,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
        <div class="page-title" style="color: var(--accent); font-weight: 800;">Прайс-каталог</div>
           <div class="page-subtitle">Ознайомтеся з актуальним прайс-листом обладнання для GPS-моніторингу транспорту. У каталозі представлені сучасні GPS-трекери, аксесуари та рішення для телематики, які дозволяють ефективно контролювати транспорт, персонал та рухоме майно.</div>
           <div class="page-props">
-            <span class="prop-chip">🗓 Оновлено: Березень 2026</span>
+            <span class="prop-chip" id="catalog-updated" style="display:none"></span>
             <span class="prop-chip">💶 Ціни: EUR / USD</span>
             <span class="prop-chip">🏷 4 бренди</span>
           </div>
@@ -4179,7 +4179,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
           onclick="var e=this.dataset.u+'@'+this.dataset.d;navigator.clipboard.writeText(e);this.title='Скопійовано ✓';setTimeout(()=>this.title='Копіювати',2000)"
           title="Копіювати"
           onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='var(--accent)'"></span>
-        <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>(function(){var s=document.currentScript.previousElementSibling;s.textContent=s.dataset.u+'@'+s.dataset.d;})();</script>
+        <script>(function(){var s=document.currentScript.previousElementSibling;s.textContent=s.dataset.u+'@'+s.dataset.d;})();</script>
         <div style="margin-top:10px">
           <a onclick="showPrivacyModal()" style="color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;text-decoration:underline;text-underline-offset:2px">Політика конфіденційності</a>
         </div>
@@ -4458,8 +4458,8 @@ const TELTONIKA_URL = {
   "FMP100":  "https://www.teltonika-gps.com/products/trackers/fast-easy/fmp100",
   "FMB010":  "https://www.teltonika-gps.com/products/trackers/fast-easy/fmb010",
   "FMB020":  "https://www.teltonika-gps.com/products/trackers/fast-easy/fmb020",
-  "FMB001":  "https://www.teltonika-gps.com/products/trackers/obd/fmb001",
-  "FMB003":  "https://www.teltonika-gps.com/products/trackers/obd/fmb003",
+  "FMB001":  "https://www.teltonika-gps.com/products/trackers/obd-data/fmb001",
+  "FMB003":  "https://www.teltonika-gps.com/products/trackers/obd-data/fmb003",
   "FMB110":  "https://www.teltonika-gps.com/products/trackers/advanced/fmb110",
   "FMB120":  "https://www.teltonika-gps.com/products/trackers/advanced/fmb120",
   "FMB130":  "https://www.teltonika-gps.com/products/trackers/advanced/fmb130",
@@ -4468,10 +4468,10 @@ const TELTONIKA_URL = {
   "FMB209":  "https://www.teltonika-gps.com/products/trackers/advanced/fmb209",
   "FMB150L": "https://www.teltonika-gps.com/ru/products/trackers/can-data/fmb150",
   "FMB150E": "https://www.teltonika-gps.com/ru/products/trackers/can-data/fmb150",
-  "FMB140L": "https://www.teltonika-gps.com/products/trackers/can/fmb140",
-  "FMB140A": "https://www.teltonika-gps.com/products/trackers/can/fmb140",
-  "FMB240L": "https://www.teltonika-gps.com/products/trackers/can/fmb240",
-  "FMB240A": "https://www.teltonika-gps.com/products/trackers/can/fmb240",
+  "FMB140L": "https://www.teltonika-gps.com/products/trackers/can-data/fmb140",
+  "FMB140A": "https://www.teltonika-gps.com/products/trackers/can-data/fmb140",
+  "FMB240L": "https://www.teltonika-gps.com/products/trackers/can-data/fmb240",
+  "FMB240A": "https://www.teltonika-gps.com/products/trackers/can-data/fmb240",
   "FMB125E": "https://www.teltonika-gps.com/products/trackers/professional/fmb125",
   "FMB125I": "https://www.teltonika-gps.com/products/trackers/professional/fmb125",
   "FMB225":  "https://www.teltonika-gps.com/products/trackers/professional/fmb225",
@@ -4480,14 +4480,14 @@ const TELTONIKA_URL = {
   "FMC880":  "https://www.teltonika-gps.com/products/trackers/fast-easy/fmc880",
   "FMC880G": "https://www.teltonika-gps.com/products/trackers/fast-easy/fmc880",
   "FMC800":  "https://www.teltonika-gps.com/products/trackers/fast-easy/fmc800",
-  "FMC003":  "https://www.teltonika-gps.com/products/trackers/obd/fmc003",
+  "FMC003":  "https://www.teltonika-gps.com/products/trackers/obd-data/fmc003",
   "FMC130":  "https://www.teltonika-gps.com/products/trackers/advanced/fmc130",
   "FMC230":  "https://www.teltonika-gps.com/products/trackers/advanced/fmc230",
   "FMC234":  "https://www.teltonika-gps.com/products/trackers/advanced/fmc234",
-  "FMC150":  "https://www.teltonika-gps.com/products/trackers/can/fmc150",
-  "FMC150E": "https://www.teltonika-gps.com/products/trackers/can/fmc150",
-  "FMC250":  "https://www.teltonika-gps.com/products/trackers/can/fmc250",
-  "FMC250E": "https://www.teltonika-gps.com/products/trackers/can/fmc250",
+  "FMC150":  "https://www.teltonika-gps.com/products/trackers/can-data/fmc150",
+  "FMC150E": "https://www.teltonika-gps.com/products/trackers/can-data/fmc150",
+  "FMC250":  "https://www.teltonika-gps.com/products/trackers/can-data/fmc250",
+  "FMC250E": "https://www.teltonika-gps.com/products/trackers/can-data/fmc250",
   "FMC125":  "https://www.teltonika-gps.com/products/trackers/professional/fmc125",
   "FMC225":  "https://www.teltonika-gps.com/products/trackers/professional/fmc225",
   "FMC650":  "https://www.teltonika-gps.com/products/trackers/professional/fmc650",
@@ -4504,10 +4504,10 @@ const TELTONIKA_URL = {
   "FTC305":  "https://wiki.teltonika-gps.com/view/FTC305",
   "FTC305W": "https://wiki.teltonika-gps.com/view/FTC305",
   // Assets
-  "TAT100":  "https://www.teltonika-gps.com/products/trackers/autonomous/tat100",
-  "TAT100B": "https://www.teltonika-gps.com/products/trackers/autonomous/tat100",
-  "TAT140":  "https://www.teltonika-gps.com/products/trackers/autonomous/tat140",
-  "TAT240":  "https://www.teltonika-gps.com/products/trackers/autonomous/tat240",
+  "TAT100":  "https://www.teltonika-gps.com/products/trackers/assets-workforce/tat100",
+  "TAT100B": "https://www.teltonika-gps.com/products/trackers/assets-workforce/tat100",
+  "TAT140":  "https://www.teltonika-gps.com/products/trackers/assets-workforce/tat140",
+  "TAT240":  "https://www.teltonika-gps.com/products/trackers/assets-workforce/tat240",
   "ATC700-P": "https://wiki.teltonika-gps.com/view/ATC700",
   "GH5200":  "https://www.teltonika-gps.com/products/trackers/assets-workforce/gh5200",
   "TFT100C": "https://www.teltonika-gps.com/products/trackers/e-mobility/tft100",
@@ -4519,18 +4519,48 @@ const BITREK_URL = {
   // Контроль транспорту — підтверджені URL з bitrek.ua
   "BI 910 TREK":     "https://bitrek.ua/kontrol-transporta/bi-910-trek",
   "BI 920 TREK":     "https://bitrek.ua/kontrol-transporta/bi-920-trek",
-  "BI 810 TREK":     "https://bitrek.ua/kontrol-transporta/bitrek-1",
+  "BI 810 TREK":     "https://bitrek.ua/products/bi-810-trek-2/",
   "BI 820 TREK":     "https://bitrek.ua/kontrol-transporta/bi-820-trek",
-  "BI 868 TREK":     "https://bitrek.ua/kontrol-transporta/bitrek-15",
-  "BI 420 TREK":     "https://bitrek.ua/kontrol-transporta/bitrek-20",
-  "BI 522 L TREK":   "https://bitrek.ua/kontrol-transporta/bitrek-19",
-  "BI 530 R TREK":   "https://bitrek.ua/kontrol-transporta/bitrek-2",
-  "BI 530 C TREK":   "https://bitrek.ua/kontrol-transporta/bi530ctrek",
-  "BI 450 TREK":     "https://bitrek.ua/kontrol-transporta/bitrek-21",
-  "BI 310 Cicada":   "https://bitrek.ua/kontrol-transporta/bitrek-18",
+  "BI 868 TREK":     "https://bitrek.ua/products/bi-868-trek-v10/",
+  "BI 420 TREK":     "https://bitrek.ua/products/bi-420-trek/",
+  "BI 522 L TREK":   "https://bitrek.ua/products/bi-522-l-trek/",
+  "BI 530 R TREK":   "https://bitrek.ua/products/bi-530-r-trek-v3/",
+  "BI 530 C TREK":   "https://bitrek.ua/products/bi-530-c-trek-v3/",
+  "BI 450 TREK":     "https://bitrek.ua/products/bi-450-trek/",
+  "BI 310 Cicada":   "https://bitrek.ua/products/bi-310-cicada-v-2/",
   // Контроль пального
-  "BI FLB 1000":     "https://bitrek.ua/kontrol-topliva/bitrek-23",
+  "BI FLB 1000":     "https://bitrek.ua/products/bi-flb-1000-ble/",
 };
+
+// Старі адреси виробників, які вже не працюють. У Firestore могли лишитися такі
+// посилання, тому виправляємо їх під час показу.
+const TSEC_SENSOR_URL = {
+  'TSEC-BK4VA':  'https://www.teltonika-sec.com/product-information-and-settings/bk4va',
+  'TSEC-BP2VA':  'https://www.teltonika-sec.com/product-information-and-settings/bp2va',
+  'TSEC-BF1':    'https://www.teltonika-sec.com/product-information-and-settings/bf1',
+  'TSEC-205002': 'https://www.teltonika-sec.com/product-information-and-settings/205',
+};
+const BITREK_URL_MOVED = {
+  'bitrek-15': 'https://bitrek.ua/products/bi-868-trek-v10/',
+  'bitrek-18': 'https://bitrek.ua/products/bi-310-cicada-v-2/',
+  'bitrek-19': 'https://bitrek.ua/products/bi-522-l-trek/',
+  'bitrek-20': 'https://bitrek.ua/products/bi-420-trek/',
+  'bitrek-21': 'https://bitrek.ua/products/bi-450-trek/',
+  'bitrek-1': 'https://bitrek.ua/products/bi-810-trek-2/',
+  'bitrek-2': 'https://bitrek.ua/products/bi-530-r-trek-v3/',
+  'bi530ctrek': 'https://bitrek.ua/products/bi-530-c-trek-v3/',
+  'bitrek-23': 'https://bitrek.ua/products/bi-flb-1000-ble/',
+};
+function fixProductUrl(url, code) {
+  if (!url) return url;
+  if (/teltonika-sec\.com\/products\/wireless-sensors\/?$/.test(url)) return TSEC_SENSOR_URL[code] || 'https://www.teltonika-sec.com/products';
+  const bitrek = url.match(/bitrek\.ua\/(?:kontrol-transporta|kontrol-topliva)\/(bitrek-\d+|bi530ctrek)\/?$/);
+  if (bitrek) return BITREK_URL_MOVED[bitrek[1]] || url;
+  return url
+    .replace(/(teltonika-gps\.com\/products\/trackers)\/autonomous\/(tat\d+)/, '$1/assets-workforce/$2')
+    .replace(/(teltonika-gps\.com\/products\/trackers)\/can\/(fm[bc]\d+)/, '$1/can-data/$2')
+    .replace(/(teltonika-gps\.com\/products\/trackers)\/obd\/(fm[bc]\d+)/, '$1/obd-data/$2');
+}
 
 const PROGRAM_TAG = {
   "BASIC":       "tag-gray",
@@ -4569,7 +4599,9 @@ const PROGRAM_TAG = {
 };
 
 // Товари завантажуються з Firebase через loadFirestoreProducts()
-let products = [];
+// var, а не let: інакше window.products і products — дві різні змінні,
+// і чат та експорт бачать порожній каталог
+var products = [];
 
 // ── Accessories data ────────────────────────────────────────
 const accessories = {
@@ -4598,23 +4630,23 @@ const accessories = {
 // ── Extra equipment data ─────────────────────────────────────
 const extraEquipment = {
   can: [
-    { code:'EXT-CANCTL',    name:"CAN-CONTROL",              program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", cost:62.0,  partnerPrice:68.2,  retailPrice:99.2,  spec:"CAN-адаптер базовий. Зчитування з CAN-шини: рівень палива, одометр, VIN, витрата, оберти, температура двигуна, стан ручного гальма.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
-    { code:'EXT-CANCTL-D',  name:"CAN-CONTROL + DTC*",       program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", cost:72.0,  partnerPrice:79.2,  retailPrice:115.2, spec:"CAN-CONTROL з читанням кодів несправностей DTC. Базові CAN-параметри + OBD-діагностика. * Потребує ліцензії DTC.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
-    { code:'EXT-CANCTL-I',  name:"CAN-CONTROL + IMMO**",     program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", cost:88.0,  partnerPrice:96.8,  retailPrice:140.8, spec:"CAN-CONTROL з функцією іммобілайзера: блокування запуску двигуна через CAN без врізки в проводку. ** Потребує ліцензії IMMO.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
-    { code:'EXT-CANCTL-DI', name:"CAN-CONTROL + DTC + IMMO", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", cost:99.0,  partnerPrice:108.9, retailPrice:158.4, spec:"Повна версія: базові CAN-параметри + діагностика (DTC) + іммобілайзер по CAN. Найбільш функціональна модель.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
-    { code:'EXT-ALC300',    name:"ALL-CAN300",                article:"ALC300RUVS01", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", cost:83.0,  partnerPrice:91.3,  retailPrice:132.8, spec:"Розширений CAN-адаптер для всіх типів ТЗ (легкові, вантажні, автобуси, спецтехніка). Повний набір параметрів CAN-шини.", url:"https://wiki.teltonika-gps.com/view/ALL-CAN300" },
-    { code:'EXT-LVC200',    name:"LV-CAN200",                 article:"LV-CANDTC_01", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", cost:42.0,  partnerPrice:46.2,  retailPrice:67.2,  spec:"Компактний CAN-адаптер для легкових авто. Рівень палива, одометр, VIN, витрата, оберти, температура двигуна, ручне гальмо.", url:"https://wiki.teltonika-gps.com/view/LV-CAN200" },
-    { code:'EXT-LVC200D',   name:"LV-CAN200 + DTC",          program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", cost:48.0,  partnerPrice:52.8,  retailPrice:76.8,  spec:"LV-CAN200 з читанням кодів несправностей (DTC). Базові CAN-параметри + OBD-діагностика для легкових авто.", url:"https://wiki.teltonika-gps.com/view/LV-CAN200" },
-    { code:'EXT-ECAN02',    name:"ECAN02",                    program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", cost:13.0,  partnerPrice:14.3,  retailPrice:20.8,  spec:"Безконтактний CAN-адаптер. Зчитування через ізоляцію проводів без пошкодження штатної проводки. Найпростіше підключення до CAN-шини.", url:"https://wiki.teltonika-gps.com/view/ECAN02" },
+    { code:'EXT-CANCTL',    name:"CAN-CONTROL",              program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:68.2,  retailPrice:99.2,  spec:"CAN-адаптер базовий. Зчитування з CAN-шини: рівень палива, одометр, VIN, витрата, оберти, температура двигуна, стан ручного гальма.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
+    { code:'EXT-CANCTL-D',  name:"CAN-CONTROL + DTC*",       program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:79.2,  retailPrice:115.2, spec:"CAN-CONTROL з читанням кодів несправностей DTC. Базові CAN-параметри + OBD-діагностика. * Потребує ліцензії DTC.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
+    { code:'EXT-CANCTL-I',  name:"CAN-CONTROL + IMMO**",     program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:96.8,  retailPrice:140.8, spec:"CAN-CONTROL з функцією іммобілайзера: блокування запуску двигуна через CAN без врізки в проводку. ** Потребує ліцензії IMMO.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
+    { code:'EXT-CANCTL-DI', name:"CAN-CONTROL + DTC + IMMO", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:108.9, retailPrice:158.4, spec:"Повна версія: базові CAN-параметри + діагностика (DTC) + іммобілайзер по CAN. Найбільш функціональна модель.", url:"https://wiki.teltonika-gps.com/view/CAN-CONTROL" },
+    { code:'EXT-ALC300',    name:"ALL-CAN300",                article:"ALC300RUVS01", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:91.3,  retailPrice:132.8, spec:"Розширений CAN-адаптер для всіх типів ТЗ (легкові, вантажні, автобуси, спецтехніка). Повний набір параметрів CAN-шини.", url:"https://wiki.teltonika-gps.com/view/ALL-CAN300" },
+    { code:'EXT-LVC200',    name:"LV-CAN200",                 article:"LV-CANDTC_01", program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:46.2,  retailPrice:67.2,  spec:"Компактний CAN-адаптер для легкових авто. Рівень палива, одометр, VIN, витрата, оберти, температура двигуна, ручне гальмо.", url:"https://wiki.teltonika-gps.com/view/LV-CAN200" },
+    { code:'EXT-LVC200D',   name:"LV-CAN200 + DTC",          program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:52.8,  retailPrice:76.8,  spec:"LV-CAN200 з читанням кодів несправностей (DTC). Базові CAN-параметри + OBD-діагностика для легкових авто.", url:"https://wiki.teltonika-gps.com/view/LV-CAN200" },
+    { code:'EXT-ECAN02',    name:"ECAN02",                    program:"CAN", series:"CAN", brand:"Teltonika", currency:"EUR", partnerPrice:14.3,  retailPrice:20.8,  spec:"Безконтактний CAN-адаптер. Зчитування через ізоляцію проводів без пошкодження штатної проводки. Найпростіше підключення до CAN-шини.", url:"https://wiki.teltonika-gps.com/view/ECAN02" },
   ],
   sensors: [
-    { code:'EXT-EYEBCN',    name:"EYE Beacon",               program:"SENSORS", series:"EYE Сенсори", brand:"Teltonika", currency:"EUR", cost:14.0,  partnerPrice:15.4,  retailPrice:22.4,  spec:"BLE 4.0+ маяк (iBeacon/Eddystone). Відстеження вантажів, причепів, контейнерів, складська логістика. IP67, до 10+ років від батареї.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/standard" },
-    { code:'EXT-EYESNSR',   name:"EYE Sensor",               program:"SENSORS", series:"EYE Сенсори", brand:"Teltonika", currency:"EUR", cost:17.5,  partnerPrice:19.25, retailPrice:28.0,  spec:"BLE 4.0+ сенсор. Температура, вологість, рух (акселерометр), магнітне поле. Холодова логістика, контроль дверей рефрижераторів. IP67, до 5+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/standard" },
+    { code:'EXT-EYEBCN',    name:"EYE Beacon",               program:"SENSORS", series:"EYE Сенсори", brand:"Teltonika", currency:"EUR", partnerPrice:15.4,  retailPrice:22.4,  spec:"BLE 4.0+ маяк (iBeacon/Eddystone). Відстеження вантажів, причепів, контейнерів, складська логістика. IP67, до 10+ років від батареї.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/standard" },
+    { code:'EXT-EYESNSR',   name:"EYE Sensor",               program:"SENSORS", series:"EYE Сенсори", brand:"Teltonika", currency:"EUR", partnerPrice:19.25, retailPrice:28.0,  spec:"BLE 4.0+ сенсор. Температура, вологість, рух (акселерометр), магнітне поле. Холодова логістика, контроль дверей рефрижераторів. IP67, до 5+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/standard" },
   ],
   eyeSensors: [
-    { code:'EXT-EYEBATX',   name:"EYE Beacon ATEX",          program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", cost:21.0,  partnerPrice:23.1,  retailPrice:33.6,  spec:"BLE 4.0+ маяк ATEX для вибухонебезпечних зон (Ex-зони). iBeacon/Eddystone. Сертифіковано для нафтогазу та хімвиробництв. IP67, до 10+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/atex" },
-    { code:'EXT-EYESATX',   name:"EYE Sensor ATEX",          program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", cost:25.0,  partnerPrice:27.5,  retailPrice:40.0,  spec:"BLE 4.0+ сенсор ATEX. Температура, вологість, рух, магнітне поле. Вибухонебезпечні зони. Сертифіковано для Ex-зон. IP67, до 5+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/atex" },
-    { code:'EXT-EYESE12',   name:"EYE Sensor EN12830",       program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", cost:22.0,  partnerPrice:24.2,  retailPrice:35.2,  spec:"BLE 4.0+ сенсор EN12830. Моніторинг температури за стандартом EN12830 для холодової логістики. Сертифікований для харчових та фарм. вантажів. IP67.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/en12830" },
+    { code:'EXT-EYEBATX',   name:"EYE Beacon ATEX",          program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", partnerPrice:23.1,  retailPrice:33.6,  spec:"BLE 4.0+ маяк ATEX для вибухонебезпечних зон (Ex-зони). iBeacon/Eddystone. Сертифіковано для нафтогазу та хімвиробництв. IP67, до 10+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/atex" },
+    { code:'EXT-EYESATX',   name:"EYE Sensor ATEX",          program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", partnerPrice:27.5,  retailPrice:40.0,  spec:"BLE 4.0+ сенсор ATEX. Температура, вологість, рух, магнітне поле. Вибухонебезпечні зони. Сертифіковано для Ex-зон. IP67, до 5+ років.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/atex" },
+    { code:'EXT-EYESE12',   name:"EYE Sensor EN12830",       program:"EYE SENSORS", series:"EYE Сенсори ATEX", brand:"Teltonika", currency:"EUR", partnerPrice:24.2,  retailPrice:35.2,  spec:"BLE 4.0+ сенсор EN12830. Моніторинг температури за стандартом EN12830 для холодової логістики. Сертифікований для харчових та фарм. вантажів. IP67.", url:"https://www.teltonika-gps.com/ru/products/sensors-beacons/en12830" },
   ],
   rfid: [
     { code:'EXT-IBTN',   name:"Dallas iButton DS1990A",        program:"RFID", series:"RFID", brand:"Extra", currency:"USD", partnerPrice:2.50,  retailPrice:4.00,   spec:"1-Wire RFID ключ ідентифікації водія; сталь нержавіюча; IP67" },
@@ -4640,6 +4672,43 @@ const extraEquipment = {
 // ════════════════════════════════════════════════════════
 //  RATES
 // ════════════════════════════════════════════════════════
+function escHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+// ── Telegram ─────────────────────────────────────────────
+// Єдине місце надсилання. Звичайний текст без розмітки Markdown: символи _ * [
+// в email чи артикулі ламають її, і Telegram відхиляє повідомлення.
+// TODO: перенести в Cloudflare Worker — токен не має бути в коді сторінки.
+window._tgToken  = '8627617844:AAEkSNrdoZlAfCUB8epJHMs2k4JDdsjkdD4';
+window._tgChatId = '69110103';
+
+window.tgSend = async function(text) {
+  // Ліміт Telegram — 4096 символів, довгі замовлення ділимо по рядках
+  const parts = [];
+  let part = '';
+  for (let line of text.split('\n')) {
+    while (line.length > 3900) {
+      if (part) { parts.push(part); part = ''; }
+      parts.push(line.slice(0, 3900));
+      line = line.slice(3900);
+    }
+    if (part.length + line.length + 1 > 3900) { parts.push(part); part = ''; }
+    part += (part ? '\n' : '') + line;
+  }
+  if (part.trim()) parts.push(part);
+  for (const p of parts) {
+    const resp = await fetch(`https://api.telegram.org/bot${window._tgToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: window._tgChatId, text: p }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const d = await resp.json().catch(() => ({}));
+    if (!resp.ok || !d.ok) throw new Error(d.description || ('HTTP ' + resp.status));
+  }
+};
+
 function getRates() {
   return {
     eur: parseFloat(document.getElementById('eurRate').value) || 44.50,
@@ -5015,45 +5084,44 @@ function renderKits() {
 
 
 
-function sendKitOrder(kitName) {
+async function sendKitOrder(kitName) {
   const user = window._fbUser;
-  const name = user ? (user.displayName || user.email) : 'Клієнт';
-  const tgMsg = `🛒 *Запит на комплект — TIPSTER*
+  const text = `🛒 Запит на комплект — TIPSTER
 📦 ${kitName}
-👤 ${name}
+👤 ${user ? (user.displayName || user.email) : 'Клієнт'}
 📧 ${user ? user.email : '—'}
 🕐 ${new Date().toLocaleString('uk-UA')}`;
-  fetch((window._tgToken ? `https://api.telegram.org/bot${window._tgToken}/sendMessage` : 'https://api.telegram.org/bot8627617844:AAEkSNrdoZlAfCUB8epJHMs2k4JDdsjkdD4/sendMessage'), {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ chat_id: window._tgChatId || '69110103', text: tgMsg, parse_mode: 'Markdown' })
-  }).catch(()=>{});
-  alert('✅ Запит надіслано! Наш спеціаліст зв\'яжеться з вами найближчим часом.');
+  try {
+    await tgSend(text);
+    alert('✅ Запит надіслано! Наш спеціаліст зв\'яжеться з вами найближчим часом.');
+  } catch(e) {
+    console.error('sendKitOrder:', e);
+    alert('❌ Запит не надіслано. Спробуйте ще раз або зателефонуйте: 044 451-66-17');
+  }
 }
 
-function sendKitRequest() {
+async function sendKitRequest() {
   const name  = document.getElementById('kit-req-name').value.trim();
   const phone = document.getElementById('kit-req-phone').value.trim();
   const task  = document.getElementById('kit-req-task').value.trim();
   const msg   = document.getElementById('kit-req-msg');
   if (!name || !phone) { alert('Введіть ім\'я та телефон'); return; }
-  const tgMsg = `📋 *Індивідуальний запит — TIPSTER*
+  const text = `📋 Індивідуальний запит — TIPSTER
 👤 ${name}
 📞 ${phone}
 💬 ${task || '—'}
 🕐 ${new Date().toLocaleString('uk-UA')}`;
-  fetch((window._tgToken ? `https://api.telegram.org/bot${window._tgToken}/sendMessage` : 'https://api.telegram.org/bot8627617844:AAEkSNrdoZlAfCUB8epJHMs2k4JDdsjkdD4/sendMessage'), {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ chat_id: window._tgChatId || '69110103', text: tgMsg, parse_mode: 'Markdown' })
-  }).catch(()=>{});
-  msg.textContent = '✅ Запит надіслано! Очікуйте дзвінок.';
   msg.style.display = 'block';
-  document.getElementById('kit-req-name').value = '';
-  document.getElementById('kit-req-phone').value = '';
-  document.getElementById('kit-req-task').value = '';
+  msg.textContent = 'Надсилаємо…';
+  try {
+    await tgSend(text);
+    msg.textContent = '✅ Запит надіслано! Очікуйте дзвінок.';
+    ['kit-req-name','kit-req-phone','kit-req-task'].forEach(id => { document.getElementById(id).value = ''; });
+  } catch(e) {
+    console.error('sendKitRequest:', e);
+    msg.textContent = '❌ Запит не надіслано. Спробуйте ще раз або зателефонуйте: 044 451-66-17';
+  }
 }
-
 
 function showPrivacyModal() {
   const m = document.getElementById('privacy-modal');
@@ -5177,26 +5245,26 @@ const NEW_CODES = new Set(['ATC700-P', 'FTC927', 'BI 410 TREK']);
 //  ФОТО ТОВАРІВ
 // ════════════════════════════════════════════════════════
 const FMB_IMAGES = {
-  "FMB900": "https://wiki.teltonika-gps.com/images/thumb/0/0f/FMB900_device.png/200px-FMB900_device.png",
-  "FMB910": "https://wiki.teltonika-gps.com/images/thumb/0/0d/FMB910_device.png/200px-FMB910_device.png",
-  "FMB920": "https://wiki.teltonika-gps.com/images/thumb/a/a2/FMB920_device.png/200px-FMB920_device.png",
-  "FMB930": "https://wiki.teltonika-gps.com/images/thumb/b/bd/FMB930_device.png/200px-FMB930_device.png",
-  "FMB001": "https://wiki.teltonika-gps.com/images/thumb/a/a7/FMB001.png/200px-FMB001.png",
-  "FMB003": "https://wiki.teltonika-gps.com/images/thumb/8/81/FMB003.png/200px-FMB003.png",
-  "FMB010": "https://wiki.teltonika-gps.com/images/thumb/3/36/FMB010_device.png/200px-FMB010_device.png",
-  "FMB020": "https://wiki.teltonika-gps.com/images/thumb/6/6b/FMB020_device.png/200px-FMB020_device.png",
-  "FMB110": "https://wiki.teltonika-gps.com/images/thumb/5/52/FMB110_device.png/200px-FMB110_device.png",
-  "FMB120": "https://wiki.teltonika-gps.com/images/thumb/b/bd/FMB120_device.png/200px-FMB120_device.png",
-  "FMB122": "https://wiki.teltonika-gps.com/images/thumb/b/bd/FMB122_device.png/200px-FMB122_device.png",
-  "FMB125": "https://wiki.teltonika-gps.com/images/thumb/e/e8/FMB125_device.png/200px-FMB125_device.png",
-  "FMB130": "https://wiki.teltonika-gps.com/images/thumb/4/41/FMB130_device.png/200px-FMB130_device.png",
-  "FMB140": "https://wiki.teltonika-gps.com/images/thumb/3/37/FMB140_device.png/200px-FMB140_device.png",
-  "FMB150": "https://wiki.teltonika-gps.com/images/thumb/4/4f/FMB150_device.png/200px-FMB150_device.png",
-  "FMB204": "https://wiki.teltonika-gps.com/images/thumb/4/43/FMB204_device.png/200px-FMB204_device.png",
-  "FMB209": "https://wiki.teltonika-gps.com/images/thumb/0/0f/FMB209_device.png/200px-FMB209_device.png",
-  "FMB225": "https://wiki.teltonika-gps.com/images/thumb/b/b0/FMB225_device.png/200px-FMB225_device.png",
-  "FMB240": "https://wiki.teltonika-gps.com/images/thumb/d/d5/FMB240_device.png/200px-FMB240_device.png",
-  "FMB965": "https://wiki.teltonika-gps.com/images/thumb/f/f2/FMB965_device.png/200px-FMB965_device.png"
+  "FMB900": "https://wiki.teltonika-gps.com/images/thumb/8/8b/FMB900_4000X4000_1.png/300px-FMB900_4000X4000_1.png",
+  "FMB910": "https://wiki.teltonika-gps.com/images/thumb/c/c8/FMB910_4000X4000_1.png/300px-FMB910_4000X4000_1.png",
+  "FMB920": "https://wiki.teltonika-gps.com/images/thumb/b/bf/FMB920_4000X4000_1.png/300px-FMB920_4000X4000_1.png",
+  "FMB930": "https://wiki.teltonika-gps.com/images/thumb/4/40/FMB930-4000X4000.1.png/300px-FMB930-4000X4000.1.png",
+  "FMB001": "https://wiki.teltonika-gps.com/images/thumb/0/02/FMB001_4000X4000_1.png/300px-FMB001_4000X4000_1.png",
+  "FMB003": "https://wiki.teltonika-gps.com/images/thumb/c/c5/FMB003-4000x4000-1.png/300px-FMB003-4000x4000-1.png",
+  "FMB010": "https://wiki.teltonika-gps.com/images/thumb/3/39/FMB010_4000X4000_2.png/300px-FMB010_4000X4000_2.png",
+  "FMB020": "https://wiki.teltonika-gps.com/images/thumb/c/cc/FMB020-4000x4000-01.png/300px-FMB020-4000x4000-01.png",
+  "FMB110": "https://wiki.teltonika-gps.com/images/thumb/5/51/FMB110_4000x4000.png/300px-FMB110_4000x4000.png",
+  "FMB120": "https://wiki.teltonika-gps.com/images/thumb/f/f5/FMB120_4000X4000_1.png/300px-FMB120_4000X4000_1.png",
+  "FMB122": "https://wiki.teltonika-gps.com/images/thumb/b/b3/FMB122_4000x4000.png/300px-FMB122_4000x4000.png",
+  "FMB125": "https://wiki.teltonika-gps.com/images/thumb/6/69/FMB125_4000X4000_1.png/300px-FMB125_4000X4000_1.png",
+  "FMB130": "https://wiki.teltonika-gps.com/images/thumb/a/ac/FMB130_4000X4000_1.png/300px-FMB130_4000X4000_1.png",
+  "FMB140": "https://wiki.teltonika-gps.com/images/thumb/b/b5/FMB140_4000X4000_01.png/300px-FMB140_4000X4000_01.png",
+  "FMB150": "https://wiki.teltonika-gps.com/images/thumb/5/5f/FMB150_4000X4000_01.png/300px-FMB150_4000X4000_01.png.jpeg",
+  "FMB204": "https://wiki.teltonika-gps.com/images/thumb/8/84/FMB204_4000x4000-New.png/300px-FMB204_4000x4000-New.png",
+  "FMB209": "https://wiki.teltonika-gps.com/images/thumb/f/fb/FMB209_4000X4000_2.png/300px-FMB209_4000X4000_2.png",
+  "FMB225": "https://wiki.teltonika-gps.com/images/thumb/8/80/FMB225_4000X4000_1.png/300px-FMB225_4000X4000_1.png",
+  "FMB240": "https://wiki.teltonika-gps.com/images/thumb/a/a8/FMB240_4000X4000_02.png/300px-FMB240_4000X4000_02.png",
+  "FMB965": "https://wiki.teltonika-gps.com/images/thumb/3/3f/FMB965-4000x4000-Camera_1.png/300px-FMB965-4000x4000-Camera_1.png"
 };
 
 function getProductImageUrl(p) {
@@ -5250,7 +5318,7 @@ function buildTable(items, urlMap, showSpec) {
     <tbody>
       ${items.map(p => {
         const { partner, retail } = calcPrices(p);
-        const url = p.url || (urlMap && urlMap[p.code]) || null;
+        const url = fixProductUrl(p.url || (urlMap && urlMap[p.code]) || null, p.code);
         const tagClass = PROGRAM_TAG[p.program] || 'tag-gray';
         const isPromo = p.promo || PROMO_CODES.has(p.code);
         const isNew   = p.isNew || NEW_CODES.has(p.code);
@@ -5261,7 +5329,7 @@ function buildTable(items, urlMap, showSpec) {
           ? `<a href="${url}" target="_blank">${p.name} <span class="link-icon">↗</span></a>${promoBadge}${inStockBadge}`
           : p.name + promoBadge + inStockBadge;
         const specHtml = (showSpec && p.spec) ? `<div class="cell-spec">${p.spec}</div>` : '';
-        cartRegistry.set(p.code, { article: p.article||p.code, name: p.name, spec: p.spec||'', _uah: retail, note: null });
+        cartRegistry.set(p.code, { article: p.article||p.code, name: p.name, spec: p.spec||'', partnerPrice: p.partnerPrice, retailPrice: p.retailPrice, currency: p.currency, note: null });
         return `<tr class="${isPromo ? 'promo-row' : isNew ? 'new-row' : ''}">
           <td class="cell-name" style="display:flex;align-items:flex-start;gap:8px">
             ${ (() => { const imgUrl = getProductImageUrl(p); return imgUrl ? `<img class="prod-img-thumb" src="${imgUrl}" alt="${p.code}" loading="lazy" onerror="this.style.display='none'" onclick="openPhotoModal('${imgUrl}','${(p.name||'').replace(/'/g,"\\'")}','${(p.spec||'').replace(/'/g,"\\'").substring(0,80)}')">` : ''; })() }
@@ -5535,9 +5603,7 @@ function makeCard(item, currency='USD') {
   // Генеруємо код для кошика якщо є ціна
   if (item.price_usd || item.rrp_usd) {
     const cCode = item.code || ('ACC-' + item.name.replace(/[^a-zA-Z0-9]/g,'').slice(0,10));
-    const { usd } = getRates();
-    const cUAH = item.rrp_usd ? Math.round(item.rrp_usd * usd) : (item.price_usd ? Math.round(item.price_usd * usd) : 0);
-    cartRegistry.set(cCode, { article: cCode, name: item.name, spec: item.spec||'', _uah: cUAH, note: null });
+    cartRegistry.set(cCode, { article: cCode, name: item.name, spec: item.spec||'', price_usd: item.price_usd, rrp_usd: item.rrp_usd, note: null });
     return `<div class="card">
       <div class="card-title">${nameHtml}</div>
       <div class="card-spec">${item.spec}</div>
@@ -6101,6 +6167,7 @@ async function fetchNBURates() {
   }
 }
 function onRateChange() {
+  if (typeof cartRender === 'function') cartRender();
   const active = document.querySelector('.page-section.active');
   if (!active) return;
   const id = active.id.replace('sec-', '');
@@ -6198,7 +6265,8 @@ let cart = {};
 const cartRegistry = new Map();
 
 // ── localStorage ─────────────────────────────────────
-const CART_LS_KEY = 'tipster_cart_v2';
+// v3: у v2 для товарів зберігалась роздрібна ціна навіть у партнерів
+const CART_LS_KEY = 'tipster_cart_v3';
 
 function cartSaveLS() {
   try {
@@ -6234,19 +6302,25 @@ function cartId(item) {
   return (item.article || item.code || item.name || '').replace(/\s+/g, '_');
 }
 
+function isPartnerRole() {
+  return window._fbRole === 'partner' || window._fbRole === 'admin';
+}
+
+// Ціна за одиницю в гривнях: за роллю користувача і поточним курсом
 function cartItemPrice(item) {
   const { eur, usd } = getRates();
-  if (item._uah !== undefined && item._uah > 0) {
-    return { uahVal: item._uah, label: item._uah.toLocaleString('uk-UA') + ' ₴' };
+  const partner = isPartnerRole();
+  let uah = 0;
+  if (item._uah > 0) {
+    uah = item._uah; // тарифи, монтаж, SIM — фіксовано в гривнях
+  } else if (item.partnerPrice !== undefined || item.retailPrice !== undefined) {
+    const price = partner ? (item.partnerPrice || item.retailPrice) : item.retailPrice;
+    uah = (price || 0) * (item.currency === 'EUR' ? eur : usd);
+  } else if (item.price_usd || item.rrp_usd) {
+    uah = (partner ? (item.price_usd || item.rrp_usd) : (item.rrp_usd || item.price_usd)) * usd;
   }
-  if (item.partnerPrice !== undefined) {
-    const rate = item.currency === 'EUR' ? eur : usd;
-    return { uahVal: item.partnerPrice * rate, label: fmt(item.partnerPrice * rate) + ' ₴' };
-  }
-  if (item.price_usd) {
-    return { uahVal: item.price_usd * usd, label: fmt(item.price_usd * usd) + ' ₴' };
-  }
-  return { uahVal: 0, label: item.note || '—' };
+  uah = Math.round(uah);
+  return uah > 0 ? { uahVal: uah, label: fmt(uah) + ' ₴' } : { uahVal: 0, label: item.note || '—' };
 }
 
 function registerCartItem(item) {
@@ -6426,24 +6500,24 @@ async function sendOrder() {
     const art = item.article && item.article !== '—' ? `Арт: ${item.article} | ` : '';
     const price = uahVal > 0 ? `${uahVal.toLocaleString('uk-UA')} ₴` : (item.note || '—');
     const lineTotal = uahVal > 0 ? `${(uahVal * qty).toLocaleString('uk-UA')} ₴` : '';
-    itemLines.push(`• *${item.name}*\n  ${art}${price} × ${qty} шт.${lineTotal ? ' = ' + lineTotal : ''}`);
+    itemLines.push(`• ${item.name}\n  ${art}${price} × ${qty} шт.${lineTotal ? ' = ' + lineTotal : ''}`);
     totalUAH += uahVal * qty;
   });
 
   const lines = [
-    '🛒 *Нове замовлення TIPSTER*', '',
+    '🛒 Нове замовлення TIPSTER', '',
     '━━━━━━━━━━━━━━━━━━━━━',
-    '👤 *Деталі замовника:*',
+    '👤 Деталі замовника:',
     `Замовник: ${buyerName}`,
     `📱 Телефон: ${buyerPhone}`,
     buyerEmail ? `📧 Email: ${buyerEmail}` : null,
     buyerComment ? `💬 Коментар: ${buyerComment}` : null,
     `📅 Дата: ${now}`,
     '━━━━━━━━━━━━━━━━━━━━━',
-    '📦 *Перелік обладнання:*',
+    '📦 Перелік обладнання:',
     ...itemLines,
     '━━━━━━━━━━━━━━━━━━━━━',
-    totalUAH > 0 ? `💰 *РАЗОМ (${role === 'partner' || role === 'admin' ? 'партнер з ПДВ' : 'РРЦ з ПДВ'}): ${totalUAH.toLocaleString('uk-UA')} ₴*` : '',
+    totalUAH > 0 ? `💰 РАЗОМ (${role === 'partner' || role === 'admin' ? 'партнер з ПДВ' : 'РРЦ з ПДВ'}): ${totalUAH.toLocaleString('uk-UA')} ₴` : '',
     '',
     `💱 EUR: ${eur} ₴ | USD: ${usd} ₴`,
     `👤 Акаунт: ${user?.email || 'анонім'} (${role})`,
@@ -6456,24 +6530,17 @@ async function sendOrder() {
   const text = lines.join('\n');
 
   try {
-    const resp = await fetch(
-      (window._tgToken ? `https://api.telegram.org/bot${window._tgToken}/sendMessage` : 'https://api.telegram.org/bot8627617844:AAEkSNrdoZlAfCUB8epJHMs2k4JDdsjkdD4/sendMessage'),
-      { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: window._tgChatId || '69110103', text, parse_mode: 'Markdown' }) }
-    );
-    if (resp.ok) {
-      cartClear();
-      cartClose();
-      ['cart-buyer-name','cart-buyer-phone','cart-buyer-email','cart-buyer-comment'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      cartShowToast('✅ Замовлення відправлено!');
-    } else {
-      throw new Error('HTTP ' + resp.status);
-    }
+    await tgSend(text);
+    cartClear();
+    cartClose();
+    ['cart-buyer-name','cart-buyer-phone','cart-buyer-email','cart-buyer-comment'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    cartShowToast('✅ Замовлення відправлено!');
   } catch(e) {
-    cartShowToast('❌ Помилка: ' + e.message);
+    console.error('sendOrder:', e);
+    cartShowToast('❌ Замовлення не надіслано. Спробуйте ще раз або зателефонуйте: 044 451-66-17');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '📩 Надіслати замовлення'; }
   }
@@ -7243,8 +7310,11 @@ async function loadFirestoreProducts() {
   try {
     const snap = await getDocs(collection(db, 'tenants/tipster/products'));
     window.products = [];
+    let lastUpdate = 0;
     snap.forEach(d => {
       const p = d.data();
+      const ts = (p.updatedAt || p.createdAt)?.toMillis?.() || 0;
+      if (ts > lastUpdate) lastUpdate = ts;
       if (p.active === false) return;
       window.products.push({
         mode:         'fixed',
@@ -7266,6 +7336,13 @@ async function loadFirestoreProducts() {
         imageUrl:     p.imageUrl || null,
       });
     });
+
+    // Дата останньої зміни товару в адмінці
+    const updEl = document.getElementById('catalog-updated');
+    if (updEl && lastUpdate) {
+      updEl.textContent = '🗓 Оновлено: ' + new Date(lastUpdate).toLocaleDateString('uk-UA');
+      updEl.style.display = '';
+    }
 
     // Лічильники sidebar
     const knownBrands = new Set(['Teltonika','Bitrek','CARGO','Ігла','Igla','ІГЛА','igla','Teltonika Security']);
@@ -7501,9 +7578,6 @@ function renderContactsSection(d) {
 // ── Глобальний стан ───────────────────────────────────────
 window._fbUser = null;
 window._fbRole   = null;
-window._tgToken  = '8627617844:AAEkSNrdoZlAfCUB8epJHMs2k4JDdsjkdD4';
-window._tgChatId = '-1002674415575'; // груповий чат — для всіх реєстрацій
-window._tgChatId = '69110103'; // 'partner' | 'client' | 'admin' | 'pending'
 
 // Показати login overlay до перевірки сесії
 showOverlay('login-overlay');
@@ -7582,6 +7656,7 @@ function applyRole(role) {
   hideOverlays();
   updateAuthHeader();
   if (typeof renderAll === 'function') renderAll();
+  if (typeof cartRender === 'function') cartRender(); // ціни в кошику залежать від ролі
 }
 
 window.updateAuthHeader = function updateAuthHeader() {
@@ -7787,7 +7862,7 @@ window.fbRegister = async function() {
     });
     // Сповіщення в Telegram
     const roleLabel = role === 'partner' ? '🤝 Партнер' : '👤 Клієнт';
-    const tgMsg = `🆕 *Нова реєстрація — TIPSTER*
+    const tgMsg = `🆕 Нова реєстрація — TIPSTER
 👤 ${name}
 🏢 ${company || '—'}
 📞 ${phone}
@@ -7795,17 +7870,8 @@ window.fbRegister = async function() {
 ${roleLabel}
 🕐 ${new Date().toLocaleString('uk-UA')}
 
-✅ Підтвердіть: Firebase → Firestore → users`;
-    // Надсилаємо Telegram — з логуванням помилок
-    const tgToken  = window._tgToken  || '8627617844:AAEkSNrdoZlAfCUB8epJHMs2k4JDdsjkdD4';
-    const tgChatId = window._tgChatId || '69110103';
-    fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ chat_id: tgChatId, text: tgMsg, parse_mode: 'Markdown' })
-    }).then(r => r.json()).then(d => {
-      if (!d.ok) console.warn('TG registration error:', d.description);
-    }).catch(e => console.warn('TG registration fetch error:', e.message));
+✅ Підтвердіть: hub.tipster.ua/admin → Користувачі`;
+    tgSend(tgMsg).catch(e => console.warn('TG registration error:', e.message));
     // Email підтвердження реєстрації
     try {
       await sendEmailVerification(cred.user);
@@ -7842,22 +7908,14 @@ window.fbGoogleLogin = async function() {
         requestedRole: 'partner',
         createdAt: serverTimestamp()
       });
-      const tgMsg = `🆕 *Google реєстрація — TIPSTER*
+      const tgMsg = `🆕 Google реєстрація — TIPSTER
 👤 ${user.displayName || '—'}
 📧 ${user.email}
 🤝 Партнер (запит)
 🕐 ${new Date().toLocaleString('uk-UA')}
 
-✅ Підтвердіть: Firebase → Firestore → users`;
-      const _gt = window._tgToken || '8627617844:AAEkSNrdoZlAfCUB8epJHMs2k4JDdsjkdD4';
-      const _gc = window._tgChatId || '-1002674415575';
-      fetch(`https://api.telegram.org/bot${_gt}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: _gc, text: tgMsg, parse_mode: 'Markdown' })
-      }).then(r => r.json()).then(d => {
-        if (!d.ok) console.warn('TG Google reg error:', d.description);
-      }).catch(e => console.warn('TG Google fetch error:', e.message));
+✅ Підтвердіть: hub.tipster.ua/admin → Користувачі`;
+      tgSend(tgMsg).catch(e => console.warn('TG Google reg error:', e.message));
       // Явно показуємо pending — не чекаємо onAuthStateChanged
       window._fbUser = user;
       window._fbRole = 'pending';
@@ -7971,7 +8029,7 @@ window.fbGoogleLogin = async function() {
         </ul>
         <p style="margin:0 0 8px">6.2. Для реалізації своїх прав звертайтесь:</p>
         <div style="background:var(--bg-card);border-radius:6px;padding:10px 14px;margin-bottom:8px;line-height:2">
-          <div>📧 <strong>Email:</strong> <a data-u="office" data-d="trackauto.com.ua" href="#" onclick="var e=this.dataset.u+'@'+this.dataset.d;this.href='mailto:'+e;return true;" style="color:var(--accent)"><span class="__cf_email__" data-cfemail="600f060609030520141201030b0115140f4e030f0d4e1501">[email&#160;protected]</span></a></div>
+          <div>📧 <strong>Email:</strong> <a data-u="office" data-d="trackauto.com.ua" href="#" onclick="var e=this.dataset.u+'@'+this.dataset.d;this.href='mailto:'+e;return true;" style="color:var(--accent)">office@trackauto.com.ua</a></div>
           <div>📞 <strong>Телефон:</strong> +38 (044) 451-66-17</div>
         </div>
         <p style="margin:0">6.3. Запит розглядається протягом 10 робочих днів з дати отримання.</p>
@@ -7994,7 +8052,7 @@ window.fbGoogleLogin = async function() {
         <div style="font-weight:600;font-size:13px;margin-bottom:10px">9. Контактна інформація</div>
         <div style="font-size:12.5px;line-height:2;color:var(--text-2)">
           <div>ТОВ «ТРЕКАВТО» · ЄДРПОУ 38872343</div>
-          <div>Email: <a data-u="office" data-d="trackauto.com.ua" href="#" onclick="var e=this.dataset.u+'@'+this.dataset.d;this.href='mailto:'+e;return true;" style="color:var(--accent)"><span class="__cf_email__" data-cfemail="83ece5e5eae0e6c3f7f1e2e0e8e2f6f7ecade0eceeadf6e2">[email&#160;protected]</span></a></div>
+          <div>Email: <a data-u="office" data-d="trackauto.com.ua" href="#" onclick="var e=this.dataset.u+'@'+this.dataset.d;this.href='mailto:'+e;return true;" style="color:var(--accent)">office@trackauto.com.ua</a></div>
           <div>Телефон: <a href="tel:+380444516617" style="color:var(--accent)">+38 (044) 451-66-17</a></div>
           <div>Вебсайт: <a href="https://tipster.ua" target="_blank" style="color:var(--accent)">tipster.ua</a></div>
       
@@ -8053,13 +8111,17 @@ window.chatSend   = window.chatSend   || function() {};
     let catalogText = '';
     if (typeof products !== 'undefined' && products.length) {
       const byBrand = {};
+      const partner = isPartnerRole();
+      // Без підтвердженої ролі цін не показуємо, партнерську бачить лише партнер
+      const showPrices = partner || window._fbRole === 'client';
       products.forEach(function(p) {
         const brand = p.brand || 'Інше';
         if (!byBrand[brand]) byBrand[brand] = [];
-        const partnerUah = p.currency === 'USD' ? Math.round(p.partnerPrice * usd) : Math.round(p.partnerPrice);
-        const retailUah  = p.currency === 'USD' ? Math.round(p.retailPrice  * usd) : Math.round(p.retailPrice);
+        const uah = calcPrices(p);
+        const prices = !showPrices ? ''
+          : (partner ? ' | партнер ' + Math.round(uah.partner) + '₴' : '') + ' | РРЦ ' + Math.round(uah.retail) + '₴';
         byBrand[brand].push(
-          '  ' + p.code + ' | ' + p.name + ' | партнер ' + partnerUah + '₴ | РРЦ ' + retailUah + '₴' + (p.spec ? ' | ' + p.spec.substring(0,60) : '')
+          '  ' + p.code + ' | ' + p.name + prices + (p.inStock === false ? ' | немає в наявності' : '') + (p.spec ? ' | ' + p.spec.substring(0,60) : '')
         );
       });
       Object.keys(byBrand).forEach(function(brand) {
@@ -8070,27 +8132,29 @@ window.chatSend   = window.chatSend   || function() {};
     // Динамічні тарифи
     let tariffsText = '';
     if (typeof TARIFFS_DATA !== 'undefined') {
-      tariffsText = TARIFFS_DATA.map(function(t) {
+      tariffsText = TARIFFS_DATA.filter(t => t.active !== false).map(function(t) {
         return '  ' + t.name + ': ' + t.price + ' ₴/міс — ' + (t.spec || '');
       }).join('\n');
     }
 
     // Динамічні SIM-карти
     let simText = '';
-    if (typeof extraEquipment !== 'undefined' && extraEquipment.sim) {
-      simText = extraEquipment.sim.map(function(s) {
+    if (typeof accessories !== 'undefined' && accessories.sim) {
+      simText = accessories.sim.map(function(s) {
         return '  ' + s.code + ' | ' + s.name + ' | ' + s.price_uah + '₴ | ' + (s.spec || '');
       }).join('\n');
     }
 
     return 'Ти — AI-помічник компанії TIPSTER (ТОВ ТРЕКАВТО), експерт з GPS-моніторингу та телематики. Відповідай лише українською мовою. Будь конкретним, корисним, дружнім.\n\n'
       + 'Поточний курс: USD = ' + usd.toFixed(2) + ' грн, EUR = ' + eur.toFixed(2) + ' грн (ПриватБанк). Використовуй ці точні курси.\n\n'
-      + 'КАТАЛОГ ОБЛАДНАННЯ (код | назва | партнерська ціна | РРЦ | опис):\n' + catalogText + '\n\n'
+      + 'КАТАЛОГ ОБЛАДНАННЯ (код | назва | ціни, якщо доступні | опис):\n' + catalogText + '\n\n'
       + 'ТАРИФИ GPS-СЕРВІСУ:\n' + tariffsText + '\n\n'
       + 'SIM-КАРТИ:\n' + simText + '\n\n'
       + 'ПОСЛУГИ МОНТАЖУ: базовий монтаж від 400 ₴, складний з CAN від 1200 ₴.\n\n'
       + 'КОНТАКТИ: +38(095)654-66-44, office@trackauto.com.ua, tipster.ua\n\n'
-      + 'Якщо питають ціну — вказуй РРЦ в гривнях. Партнерські ціни — тільки для зареєстрованих партнерів.\n'
+      + (isPartnerRole()
+          ? 'Користувач — партнер. Якщо питає ціну, вказуй партнерську і РРЦ в гривнях.\n'
+          : 'Якщо питають ціну — вказуй РРЦ в гривнях. Якщо цін у каталозі вище немає, скажи, що вони доступні після входу і підтвердження акаунта. Партнерські ціни — тільки для зареєстрованих партнерів.\n')
       + 'Якщо питають підібрати трекер — уточни задачу: легкове авто / вантажівка / спецтехніка / маяк / особистий трекер.\n'
       + 'Не вигадуй характеристики — якщо не знаєш, рекомендуй звернутись до менеджера.\n\n'
       + 'ТЕХНІЧНИЙ СЛОВНИК (пояснюй простими словами):\n'
@@ -8152,7 +8216,7 @@ window.chatSend   = window.chatSend   || function() {};
       + '  — Reference price: $2.99/юніт/міс (Premium GIS)\n'
       + '  — Мінімальний місячний рахунок: $500/міс\n'
       + '  — Ціна за юніт: від $2.79 до $2.99/міс залежно від кількості активних юнітів\n'
-      + '  — Квотація дійсна до 13.04.2026\n'
+      + '  — Ціни орієнтовні, актуальні умови підтверджує менеджер TIPSTER\n'
       + '  — Підходить для партнерів що хочуть власний сервер: держструктури, ISP, великі корпорації\n\n'
       + '  МОДУЛІ ПЛАТФОРМИ:\n'
       + '  — IoT Logic: підключення пристроїв, обробка даних в реальному часі\n'
@@ -8227,7 +8291,7 @@ window.chatSend   = window.chatSend   || function() {};
     const sugg = document.getElementById('ai-chat-suggestions');
     if (sugg) sugg.style.display = 'none';
 
-    chatAddMessage('user', text);
+    chatAddMessage('user', escHtml(text));
     chatHistory.push({ role: 'user', content: text });
 
     isTyping = true;
@@ -8249,7 +8313,7 @@ window.chatSend   = window.chatSend   || function() {};
       if (typingEl) typingEl.remove();
 
       if (data.content && data.content[0]) {
-        const reply = data.content[0].text
+        const reply = escHtml(data.content[0].text)
           .replace(/\n\n/g, '<br><br>')
           .replace(/\n/g, '<br>')
           .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
