@@ -1598,7 +1598,7 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
 import { initializeApp }       from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
                                 from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, doc, collection, getDocs, getDoc, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy }
+import { getFirestore, doc, collection, getDocs, getDoc, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, deleteField, serverTimestamp, query, orderBy }
                                 from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 // ── Firebase config ──────────────────────────────────
@@ -1891,10 +1891,42 @@ window.syncColorHex = (colorId, hexId, prevId) => {
 // ════════════════════════════════════════════════════
 // PRODUCTS
 // ════════════════════════════════════════════════════
+// Закриті ціни лежать окремо від товарів, бо товар читає кожен, хто увійшов:
+//   pricing/partner — партнерські ціни (партнери й адмін)
+//   pricing/cost    — собівартість (лише адмін)
+// Формат: { prices: { <id товару>: число } }
+const pricingRef = (name) => doc(db, tenantRef('pricing/' + name));
+
+// Товар і його закриті ціни записуються разом: або все, або нічого.
+// id = null створює новий товар. Повертає id.
+async function writeProduct(id, { cost, ...data }) {
+  const ref   = id ? doc(db, tenantRef('products'), id) : doc(collection(db, tenantRef('products')));
+  const batch = writeBatch(db);
+  // partnerPrice поки лишається і в товарі: сайт ще читає його звідти
+  if (id) batch.update(ref, { ...data, cost: deleteField() });
+  else    batch.set(ref, data);
+  batch.set(pricingRef('partner'), { prices: { [ref.id]: data.partnerPrice }, updatedAt: serverTimestamp() }, { merge: true });
+  batch.set(pricingRef('cost'), { prices: { [ref.id]: cost > 0 ? cost : deleteField() }, updatedAt: serverTimestamp() }, { merge: true });
+  await batch.commit();
+  return ref.id;
+}
+
 async function loadProducts() {
   try {
-    const snap = await getDocs(collection(db, tenantRef('products')));
-    _products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const [snap, partnerSnap, costSnap] = await Promise.all([
+      getDocs(collection(db, tenantRef('products'))),
+      getDoc(pricingRef('partner')),
+      getDoc(pricingRef('cost')),
+    ]);
+    const partner = partnerSnap.data()?.prices || {};
+    const cost    = costSnap.data()?.prices || {};
+    // Поки перенесення не завершене, у записі товару ще можуть бути старі ціни
+    _products = snap.docs.map(d => {
+      const p = { id: d.id, ...d.data() };
+      p.partnerPrice = partner[d.id] ?? p.partnerPrice;
+      p.cost         = cost[d.id] ?? p.cost;
+      return p;
+    });
     renderProducts();
     populateBrandFilter();
   } catch(e) {
@@ -2074,20 +2106,18 @@ window.saveProduct = async () => {
     inStock:      document.getElementById('p-instock').checked,
     imageUrl:     document.getElementById('p-image-url').value.trim() || null,
     updatedAt:    serverTimestamp(),
-    ...(window._currentUserRole === 'admin' && document.getElementById('p-cost').value
-      ? { cost: parseFloat(document.getElementById('p-cost').value) || 0 }
-      : {}),
+    cost:         parseFloat(document.getElementById('p-cost').value) || 0,
   };
   try {
     if (_editingProduct) {
-      await updateDoc(doc(db, tenantRef('products'), _editingProduct), data);
+      await writeProduct(_editingProduct, data);
       const idx = _products.findIndex(p => p.id === _editingProduct);
       if (idx >= 0) _products[idx] = { id: _editingProduct, ...data };
       toast('Товар оновлено ✓');
     } else {
       data.createdAt = serverTimestamp();
-      const ref = await addDoc(collection(db, tenantRef('products')), data);
-      _products.push({ id: ref.id, ...data });
+      const id = await writeProduct(null, data);
+      _products.push({ id, ...data });
       toast('Товар додано ✓');
     }
     renderProducts();
@@ -2100,7 +2130,12 @@ window.deleteProduct = async () => {
   if (!_editingProduct) return;
   if (!confirm('Видалити цей товар?')) return;
   try {
-    await deleteDoc(doc(db, tenantRef('products'), _editingProduct));
+    const batch = writeBatch(db);
+    batch.delete(doc(db, tenantRef('products'), _editingProduct));
+    for (const name of ['partner', 'cost']) {
+      batch.set(pricingRef(name), { prices: { [_editingProduct]: deleteField() } }, { merge: true });
+    }
+    await batch.commit();
     _products = _products.filter(p => p.id !== _editingProduct);
     renderProducts(); updateStats();
     closeModal('modal-product');
@@ -2921,37 +2956,37 @@ window.applyPricingBoth = function() {
 window.adminImportTSEC = async function() {
   if (!confirm('Імпортувати 31 товар Teltonika Security Systems у Firebase?\nДублі пропускаються.')) return;
   const DATA = [
-    {code:'TSEC-S32GE',article:'S32GE',name:'S32GE Контрольна панель 32 зони LTE 4G',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:123.2,retailPrice:160.0,cost:112.0,spec:'Контрольна панель на 32 дротові/бездротові зони з LTE 4G, 10 років безкоштовного 4G (ESIM)',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
-    {code:'TSEC-S32GM',article:'S32GM',name:'S32GM Контрольна панель 32 зони 2G/LTE',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:77.0,retailPrice:100.0,cost:70.0,spec:'Контрольна панель на 32 дротові/бездротові зони з 2G/LTE CAT-1, SMS, Voice',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
-    {code:'TSEC-P64',article:'P64',name:'P64 Контрольна панель 64 зони',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:65.45,retailPrice:85.0,cost:59.5,spec:'Контрольна панель на 64 дротові/бездротові зони — розширена версія',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
-    {code:'TSEC-EXM800',article:'EXM800',name:'EXM800 Модуль розширення 8 зон',brand:'Teltonika Security',series:'Панелі керування',program:'Expansion Module',currency:'EUR',partnerPrice:21.56,retailPrice:28.0,cost:19.6,spec:'Програмований модуль розширення на 8 зон або 1+n зона + 7-n PGM',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
-    {code:'TSEC-BK4VA',article:'BK4VA',name:'BK4VA Магнітоконтактний датчик бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,cost:25.2,spec:'Бездротовий магнітоконтактний детектор (датчик відкриття) з батареєю',url:'https://www.teltonika-sec.com/product-information-and-settings/bk4va',active:true},
-    {code:'TSEC-BP2VA',article:'BP2VA',name:'BP2VA PIR-датчик руху бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:30.8,retailPrice:40.0,cost:28.0,spec:'Бездротовий PIR-детектор руху з імунітетом до тварин, з батареєю',url:'https://www.teltonika-sec.com/product-information-and-settings/bp2va',active:true},
-    {code:'TSEC-BF1',article:'BF1',name:'BF1 Датчик затоплення бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,cost:25.2,spec:'Бездротовий детектор затоплення (води), батарея CR2',url:'https://www.teltonika-sec.com/product-information-and-settings/bf1',active:true},
-    {code:'TSEC-205002',article:'205-002',name:'205-002 Датчик диму бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:41.58,retailPrice:54.0,cost:37.8,spec:'Бездротовий детектор диму, батарея CR123A, термін служби >5 років',url:'https://www.teltonika-sec.com/product-information-and-settings/205',active:true},
-    {code:'TSEC-LT4',article:'LT4',name:'LT4 Пульт дистанційного керування',brand:'Teltonika Security',series:'Датчики',program:'Remote Control',currency:'EUR',partnerPrice:19.25,retailPrice:25.0,cost:17.5,spec:'Пульт дистанційного керування в білому пластиковому корпусі',url:'https://www.teltonika-sec.com/products',active:true},
-    {code:'TSEC-GSV0G',article:'GSV0G',name:'GSV0G Комунікатор 4G CAT-1',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:90.86,retailPrice:118.0,cost:82.6,spec:'Комунікатор 4G CAT-1 для CMS та кінцевого користувача / дані+дзвінок+SMS',url:'https://www.teltonika-sec.com/products/communicators',active:true},
-    {code:'TSEC-GSV1PGE',article:'GSV1pgE',name:'GSV1pgE Комунікатор 4G + ESIM 10 років',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:110.88,retailPrice:144.0,cost:100.8,spec:'Комунікатор 4G CAT1 + Telco інтерфейс, 10 років безкоштовного 4G (ESIM)',url:'https://www.teltonika-sec.com/products/communicators',active:true},
-    {code:'TSEC-GSVPG',article:'GSVPg',name:'GSVPg Комунікатор 4G для панелей P',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:69.3,retailPrice:90.0,cost:63.0,spec:'Комунікатор 4G CAT1 для панелей серії P',url:'https://www.teltonika-sec.com/products/communicators',active:true},
-    {code:'TSEC-WLANP',article:'WLANP',name:'WLANP Комунікатор LAN+Wi-Fi',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:43.12,retailPrice:56.0,cost:39.2,spec:'Комунікатор LAN+Wi-Fi для серії P',url:'https://www.teltonika-sec.com/products/communicators',active:true},
-    {code:'TSEC-KM24G',article:'KM24G',name:'KM24G Графічна клавіатура',brand:'Teltonika Security',series:'Клавіатури',program:'Keypad',currency:'EUR',partnerPrice:53.9,retailPrice:70.0,cost:49.0,spec:'Графічна клавіатура з високою роздільною здатністю та датчиком температури',url:'https://www.teltonika-sec.com/products/keypads',active:true},
-    {code:'TSEC-CAS6',article:'CAS6',name:'CAS6 Пластиковий корпус з трансформатором',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:30.8,retailPrice:40.0,cost:28.0,spec:'Пластиковий корпус із вбудованим трансформатором та тампером',url:'https://www.teltonika-sec.com/products/accessories',active:true},
-    {code:'TSEC-DJAM2',article:'d-JAM2',name:'d-JAM2 Датчик виявлення GSM глушіння',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:20.02,retailPrice:26.0,cost:18.2,spec:'Датчик виявлення глушіння GSM сигналу (GSM jamming detection)',url:'https://www.teltonika-sec.com/products/accessories',active:true},
-    {code:'TSEC-TRF30',article:'ME.TRE-30',name:'ME.TRE-30 Трансформатор для CAS6',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:12.32,retailPrice:16.0,cost:11.2,spec:'Трансформатор, сумісний із корпусом CAS6',url:'https://www.teltonika-sec.com/products/accessories',active:true},
-    {code:'TSEC-ANT4G',article:'SW-4G-GD5',name:'SW-4G-GD5 Кабель SMA 4G антена',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:3.85,retailPrice:5.0,cost:3.5,spec:'Кабель 3М SMA, 4G біла антена',url:'https://www.teltonika-sec.com/products/accessories',active:true},
-    {code:'TSEC-GN8-PREM',article:'GN8-PREMIUM',name:'GN8 Premium — CAN/GSM/GPS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:373.24,retailPrice:570.88,cost:339.31,spec:'CAN-BUS/GSM/GPS. Ультразвукові датчики + 2 мітки водія. Моніторинг, датчик удару/нахилу, 6 режимів Anti HiJack, блокування по CAN, дистанційний запуск, Android/iOS. Інтеграція SECOLINK.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN8-STD',article:'GN8-STANDARD',name:'GN8 Standard — CAN/GSM/GPS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:336.16,retailPrice:513.84,cost:305.6,spec:'CAN-BUS/GSM/GPS. 2 мітки водія, ультразвук опція. Моніторинг, датчик удару/нахилу, 6 режимів Anti HiJack, блокування по CAN, дистанційний запуск, Android/iOS. Інтеграція SECOLINK.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN8-BASE',article:'GN8-BASE',name:'GN8 Base — CAN/GSM/GPS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:274.44,retailPrice:419.46,cost:249.49,spec:'CAN-BUS/GSM/GPS. Без міток. Моніторинг, датчик удару/нахилу, 6 режимів Anti HiJack, блокування по CAN, дистанційний запуск, Android/iOS. Інтеграція SECOLINK.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN7C-HP',article:'GN7C-HP',name:'GN7C HP — CAN-BUS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:89.66,retailPrice:136.99,cost:81.51,spec:'CAN-BUS. Датчик удару/нахилу, 3 режими Anti HiJack, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN7C-HUPS',article:'GN7C-HUPS',name:'GN7C HUPS — CAN-BUS автосигналізація з ультразвуком',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:170.3,retailPrice:260.22,cost:154.82,spec:'CAN-BUS. Датчик удару/нахилу, 6 режимів Anti HiJack, 2 мітки 2.4 ГГц, ультразвукові датчики салону, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN7C-HUPS2',article:'GN7C-HUPS2',name:'GN7C HUPS v2 — CAN-BUS з брелоками',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:170.3,retailPrice:260.22,cost:154.82,spec:'CAN-BUS. Датчик удару/нахилу, 6 режимів Anti HiJack, 2 брелоки-мітки 2.4 ГГц, комплект ультразвукових датчиків сканування салону, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-GN7C-PLUS',article:'GN7C-PLUS',name:'GN7C HUPS Plus — CAN-BUS розширена',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:206.75,retailPrice:316.04,cost:187.95,spec:'CAN-BUS розширена. Датчик удару/нахилу, 6 режимів Anti HiJack, 2 брелоки-мітки 2.4 ГГц, ультразвукові датчики сканування салону, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-IMB6',article:'IMB6',name:'IMB6 Радіореле дистанційного блокування',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:78.23,retailPrice:119.73,cost:71.12,spec:'Дистанційне блокування (радіореле) для EUROSEC GN8',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-TEMP',article:'TEMP-GN8',name:'Датчик температури для GN8',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:28.7,retailPrice:43.82,cost:26.09,spec:'Датчик температури для EUROSEC GN8',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-US2',article:'US2',name:'US2 Ультразвукові датчики руху в салоні',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:53.72,retailPrice:81.84,cost:48.84,spec:'Ультразвукові датчики руху в салоні для EUROSEC GN8/GN7C',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-DJAM2V',article:'D-JAM2-V',name:'D-JAM2 Датчик виявлення GSM глушіння (авто)',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:69.34,retailPrice:105.98,cost:63.04,spec:'Датчик виявлення глушіння GSM для автосигналізацій',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-TAG',article:'TAG-GN8',name:'Мітка-ідентифікатор GN8/GN7C HUPS',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:38.99,retailPrice:59.73,cost:35.44,spec:'Додаткова мітка-ідентифікатор водія для EUROSEC GN8, GN7C HUPS',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
-    {code:'TSEC-IMB5',article:'IMB5',name:'IMB5 Іммобілайзер / Ідентифікатор водія',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:94.49,retailPrice:144.67,cost:85.9,spec:'Іммобілайзер або ідентифікатор водія для роботи з GSW-CAN_GP',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true}
+    {code:'TSEC-S32GE',article:'S32GE',name:'S32GE Контрольна панель 32 зони LTE 4G',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:123.2,retailPrice:160.0,spec:'Контрольна панель на 32 дротові/бездротові зони з LTE 4G, 10 років безкоштовного 4G (ESIM)',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
+    {code:'TSEC-S32GM',article:'S32GM',name:'S32GM Контрольна панель 32 зони 2G/LTE',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:77.0,retailPrice:100.0,spec:'Контрольна панель на 32 дротові/бездротові зони з 2G/LTE CAT-1, SMS, Voice',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
+    {code:'TSEC-P64',article:'P64',name:'P64 Контрольна панель 64 зони',brand:'Teltonika Security',series:'Панелі керування',program:'Control Panel',currency:'EUR',partnerPrice:65.45,retailPrice:85.0,spec:'Контрольна панель на 64 дротові/бездротові зони — розширена версія',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
+    {code:'TSEC-EXM800',article:'EXM800',name:'EXM800 Модуль розширення 8 зон',brand:'Teltonika Security',series:'Панелі керування',program:'Expansion Module',currency:'EUR',partnerPrice:21.56,retailPrice:28.0,spec:'Програмований модуль розширення на 8 зон або 1+n зона + 7-n PGM',url:'https://www.teltonika-sec.com/products/control-panels',active:true},
+    {code:'TSEC-BK4VA',article:'BK4VA',name:'BK4VA Магнітоконтактний датчик бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,spec:'Бездротовий магнітоконтактний детектор (датчик відкриття) з батареєю',url:'https://www.teltonika-sec.com/product-information-and-settings/bk4va',active:true},
+    {code:'TSEC-BP2VA',article:'BP2VA',name:'BP2VA PIR-датчик руху бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:30.8,retailPrice:40.0,spec:'Бездротовий PIR-детектор руху з імунітетом до тварин, з батареєю',url:'https://www.teltonika-sec.com/product-information-and-settings/bp2va',active:true},
+    {code:'TSEC-BF1',article:'BF1',name:'BF1 Датчик затоплення бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:27.72,retailPrice:36.0,spec:'Бездротовий детектор затоплення (води), батарея CR2',url:'https://www.teltonika-sec.com/product-information-and-settings/bf1',active:true},
+    {code:'TSEC-205002',article:'205-002',name:'205-002 Датчик диму бездротовий',brand:'Teltonika Security',series:'Датчики',program:'Wireless Sensor',currency:'EUR',partnerPrice:41.58,retailPrice:54.0,spec:'Бездротовий детектор диму, батарея CR123A, термін служби >5 років',url:'https://www.teltonika-sec.com/product-information-and-settings/205',active:true},
+    {code:'TSEC-LT4',article:'LT4',name:'LT4 Пульт дистанційного керування',brand:'Teltonika Security',series:'Датчики',program:'Remote Control',currency:'EUR',partnerPrice:19.25,retailPrice:25.0,spec:'Пульт дистанційного керування в білому пластиковому корпусі',url:'https://www.teltonika-sec.com/products',active:true},
+    {code:'TSEC-GSV0G',article:'GSV0G',name:'GSV0G Комунікатор 4G CAT-1',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:90.86,retailPrice:118.0,spec:'Комунікатор 4G CAT-1 для CMS та кінцевого користувача / дані+дзвінок+SMS',url:'https://www.teltonika-sec.com/products/communicators',active:true},
+    {code:'TSEC-GSV1PGE',article:'GSV1pgE',name:'GSV1pgE Комунікатор 4G + ESIM 10 років',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:110.88,retailPrice:144.0,spec:'Комунікатор 4G CAT1 + Telco інтерфейс, 10 років безкоштовного 4G (ESIM)',url:'https://www.teltonika-sec.com/products/communicators',active:true},
+    {code:'TSEC-GSVPG',article:'GSVPg',name:'GSVPg Комунікатор 4G для панелей P',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:69.3,retailPrice:90.0,spec:'Комунікатор 4G CAT1 для панелей серії P',url:'https://www.teltonika-sec.com/products/communicators',active:true},
+    {code:'TSEC-WLANP',article:'WLANP',name:'WLANP Комунікатор LAN+Wi-Fi',brand:'Teltonika Security',series:'Комунікатори',program:'Communicator',currency:'EUR',partnerPrice:43.12,retailPrice:56.0,spec:'Комунікатор LAN+Wi-Fi для серії P',url:'https://www.teltonika-sec.com/products/communicators',active:true},
+    {code:'TSEC-KM24G',article:'KM24G',name:'KM24G Графічна клавіатура',brand:'Teltonika Security',series:'Клавіатури',program:'Keypad',currency:'EUR',partnerPrice:53.9,retailPrice:70.0,spec:'Графічна клавіатура з високою роздільною здатністю та датчиком температури',url:'https://www.teltonika-sec.com/products/keypads',active:true},
+    {code:'TSEC-CAS6',article:'CAS6',name:'CAS6 Пластиковий корпус з трансформатором',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:30.8,retailPrice:40.0,spec:'Пластиковий корпус із вбудованим трансформатором та тампером',url:'https://www.teltonika-sec.com/products/accessories',active:true},
+    {code:'TSEC-DJAM2',article:'d-JAM2',name:'d-JAM2 Датчик виявлення GSM глушіння',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:20.02,retailPrice:26.0,spec:'Датчик виявлення глушіння GSM сигналу (GSM jamming detection)',url:'https://www.teltonika-sec.com/products/accessories',active:true},
+    {code:'TSEC-TRF30',article:'ME.TRE-30',name:'ME.TRE-30 Трансформатор для CAS6',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:12.32,retailPrice:16.0,spec:'Трансформатор, сумісний із корпусом CAS6',url:'https://www.teltonika-sec.com/products/accessories',active:true},
+    {code:'TSEC-ANT4G',article:'SW-4G-GD5',name:'SW-4G-GD5 Кабель SMA 4G антена',brand:'Teltonika Security',series:'Аксесуари',program:'Accessory',currency:'EUR',partnerPrice:3.85,retailPrice:5.0,spec:'Кабель 3М SMA, 4G біла антена',url:'https://www.teltonika-sec.com/products/accessories',active:true},
+    {code:'TSEC-GN8-PREM',article:'GN8-PREMIUM',name:'GN8 Premium — CAN/GSM/GPS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:373.24,retailPrice:570.88,spec:'CAN-BUS/GSM/GPS. Ультразвукові датчики + 2 мітки водія. Моніторинг, датчик удару/нахилу, 6 режимів Anti HiJack, блокування по CAN, дистанційний запуск, Android/iOS. Інтеграція SECOLINK.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-GN8-STD',article:'GN8-STANDARD',name:'GN8 Standard — CAN/GSM/GPS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:336.16,retailPrice:513.84,spec:'CAN-BUS/GSM/GPS. 2 мітки водія, ультразвук опція. Моніторинг, датчик удару/нахилу, 6 режимів Anti HiJack, блокування по CAN, дистанційний запуск, Android/iOS. Інтеграція SECOLINK.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-GN8-BASE',article:'GN8-BASE',name:'GN8 Base — CAN/GSM/GPS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:274.44,retailPrice:419.46,spec:'CAN-BUS/GSM/GPS. Без міток. Моніторинг, датчик удару/нахилу, 6 режимів Anti HiJack, блокування по CAN, дистанційний запуск, Android/iOS. Інтеграція SECOLINK.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-GN7C-HP',article:'GN7C-HP',name:'GN7C HP — CAN-BUS автосигналізація',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:89.66,retailPrice:136.99,spec:'CAN-BUS. Датчик удару/нахилу, 3 режими Anti HiJack, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-GN7C-HUPS',article:'GN7C-HUPS',name:'GN7C HUPS — CAN-BUS автосигналізація з ультразвуком',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:170.3,retailPrice:260.22,spec:'CAN-BUS. Датчик удару/нахилу, 6 режимів Anti HiJack, 2 мітки 2.4 ГГц, ультразвукові датчики салону, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-GN7C-HUPS2',article:'GN7C-HUPS2',name:'GN7C HUPS v2 — CAN-BUS з брелоками',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:170.3,retailPrice:260.22,spec:'CAN-BUS. Датчик удару/нахилу, 6 режимів Anti HiJack, 2 брелоки-мітки 2.4 ГГц, комплект ультразвукових датчиків сканування салону, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-GN7C-PLUS',article:'GN7C-PLUS',name:'GN7C HUPS Plus — CAN-BUS розширена',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:206.75,retailPrice:316.04,spec:'CAN-BUS розширена. Датчик удару/нахилу, 6 режимів Anti HiJack, 2 брелоки-мітки 2.4 ГГц, ультразвукові датчики сканування салону, 2 канали управління, сирена залита компаундом.',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-IMB6',article:'IMB6',name:'IMB6 Радіореле дистанційного блокування',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:78.23,retailPrice:119.73,spec:'Дистанційне блокування (радіореле) для EUROSEC GN8',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-TEMP',article:'TEMP-GN8',name:'Датчик температури для GN8',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:28.7,retailPrice:43.82,spec:'Датчик температури для EUROSEC GN8',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-US2',article:'US2',name:'US2 Ультразвукові датчики руху в салоні',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:53.72,retailPrice:81.84,spec:'Ультразвукові датчики руху в салоні для EUROSEC GN8/GN7C',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-DJAM2V',article:'D-JAM2-V',name:'D-JAM2 Датчик виявлення GSM глушіння (авто)',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:69.34,retailPrice:105.98,spec:'Датчик виявлення глушіння GSM для автосигналізацій',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-TAG',article:'TAG-GN8',name:'Мітка-ідентифікатор GN8/GN7C HUPS',brand:'Teltonika Security',series:'Аксесуари авто',program:'Vehicle Accessory',currency:'EUR',partnerPrice:38.99,retailPrice:59.73,spec:'Додаткова мітка-ідентифікатор водія для EUROSEC GN8, GN7C HUPS',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true},
+    {code:'TSEC-IMB5',article:'IMB5',name:'IMB5 Іммобілайзер / Ідентифікатор водія',brand:'Teltonika Security',series:'Автосигналізації',program:'Vehicle Alarm',currency:'EUR',partnerPrice:94.49,retailPrice:144.67,spec:'Іммобілайзер або ідентифікатор водія для роботи з GSW-CAN_GP',url:'https://www.teltonika-sec.com/products/vehicle-alarm-systems',active:true}
   ];
   try {
     const snap = await getDocs(collection(db, tenantRef('products')));
@@ -2959,7 +2994,7 @@ window.adminImportTSEC = async function() {
     let added = 0;
     for (const p of DATA) {
       if (!existingCodes.has(p.code.toLowerCase())) {
-        await addDoc(collection(db, tenantRef('products')), { ...p, createdAt: serverTimestamp() });
+        await writeProduct(null, { ...p, createdAt: serverTimestamp() });
         added++;
       }
     }
@@ -2976,21 +3011,21 @@ window.adminImportTeltonikaAccessories = async function() {
   if (!confirm('Імпортувати 13 аксесуарів Teltonika (CAN-адаптери, EYE-сенсори) у Firebase?\nДублі пропускаються.')) return;
   const DATA = [
     // ── CAN-адаптери ──
-    { code:'CAN-CTRL',    article:'CAN-CONTROL',      name:'CAN-CONTROL — CAN-адаптер базовий',          brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', cost:62.0,  partnerPrice:68.2,  retailPrice:99.2,  spec:'CAN-адаптер для зчитування базових параметрів CAN-шини: рівень палива, одометр, VIN, витрата, оберти, температура двигуна, стан ручного гальма.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
-    { code:'CAN-CTRL-D',  article:'CAN-CONTROL-DTC',  name:'CAN-CONTROL + DTC — з діагностикою',         brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', cost:72.0,  partnerPrice:79.2,  retailPrice:115.2, spec:'CAN-CONTROL з читанням кодів несправностей DTC. Базові CAN-параметри + OBD-діагностика. * Потребує ліцензії DTC.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
-    { code:'CAN-CTRL-I',  article:'CAN-CONTROL-IMMO', name:'CAN-CONTROL + IMMO — з іммобілайзером',      brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', cost:88.0,  partnerPrice:96.8,  retailPrice:140.8, spec:'CAN-CONTROL з функцією іммобілайзера: блокування запуску двигуна через CAN без врізки в проводку. ** Потребує ліцензії IMMO.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
-    { code:'CAN-CTRL-DI', article:'CAN-CONTROL-DI',   name:'CAN-CONTROL + DTC + IMMO — повна версія',    brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', cost:99.0,  partnerPrice:108.9, retailPrice:158.4, spec:'Повна версія: CAN-параметри + діагностика DTC + іммобілайзер по CAN. Найбільш функціональна модель.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
-    { code:'ALLCAN300',   article:'ALC300RUVS01',      name:'ALL-CAN300 — розширений CAN-адаптер',        brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', cost:83.0,  partnerPrice:91.3,  retailPrice:132.8, spec:'Розширений CAN-адаптер для всіх типів ТЗ (легкові, вантажні, автобуси, спецтехніка). Повний набір параметрів CAN-шини.', url:'https://wiki.teltonika-gps.com/view/ALL-CAN300', active:true },
-    { code:'LVCAN200',    article:'LV-CANDTC_01',      name:'LV-CAN200 — CAN-адаптер для легкових авто',  brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', cost:42.0,  partnerPrice:46.2,  retailPrice:67.2,  spec:'Компактний CAN-адаптер для легкових авто. Рівень палива, одометр, VIN, витрата, оберти, температура двигуна, ручне гальмо.', url:'https://wiki.teltonika-gps.com/view/LV-CAN200', active:true },
-    { code:'LVCAN200-D',  article:'LV-CAN200-DTC',     name:'LV-CAN200 + DTC — з діагностикою',           brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', cost:48.0,  partnerPrice:52.8,  retailPrice:76.8,  spec:'LV-CAN200 з читанням кодів несправностей (DTC). Базові CAN-параметри + OBD-діагностика для легкових авто.', url:'https://wiki.teltonika-gps.com/view/LV-CAN200', active:true },
-    { code:'ECAN02',      article:'ECAN02',             name:'ECAN02 — безконтактний CAN-адаптер',         brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', cost:13.0,  partnerPrice:14.3,  retailPrice:20.8,  spec:'Безконтактний CAN-адаптер. Зчитування через ізоляцію проводів без пошкодження штатної проводки.', url:'https://wiki.teltonika-gps.com/view/ECAN02', active:true },
+    { code:'CAN-CTRL',    article:'CAN-CONTROL',      name:'CAN-CONTROL — CAN-адаптер базовий',          brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:68.2,  retailPrice:99.2,  spec:'CAN-адаптер для зчитування базових параметрів CAN-шини: рівень палива, одометр, VIN, витрата, оберти, температура двигуна, стан ручного гальма.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
+    { code:'CAN-CTRL-D',  article:'CAN-CONTROL-DTC',  name:'CAN-CONTROL + DTC — з діагностикою',         brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:79.2,  retailPrice:115.2, spec:'CAN-CONTROL з читанням кодів несправностей DTC. Базові CAN-параметри + OBD-діагностика. * Потребує ліцензії DTC.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
+    { code:'CAN-CTRL-I',  article:'CAN-CONTROL-IMMO', name:'CAN-CONTROL + IMMO — з іммобілайзером',      brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:96.8,  retailPrice:140.8, spec:'CAN-CONTROL з функцією іммобілайзера: блокування запуску двигуна через CAN без врізки в проводку. ** Потребує ліцензії IMMO.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
+    { code:'CAN-CTRL-DI', article:'CAN-CONTROL-DI',   name:'CAN-CONTROL + DTC + IMMO — повна версія',    brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:108.9, retailPrice:158.4, spec:'Повна версія: CAN-параметри + діагностика DTC + іммобілайзер по CAN. Найбільш функціональна модель.', url:'https://wiki.teltonika-gps.com/view/CAN-CONTROL', active:true },
+    { code:'ALLCAN300',   article:'ALC300RUVS01',      name:'ALL-CAN300 — розширений CAN-адаптер',        brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:91.3,  retailPrice:132.8, spec:'Розширений CAN-адаптер для всіх типів ТЗ (легкові, вантажні, автобуси, спецтехніка). Повний набір параметрів CAN-шини.', url:'https://wiki.teltonika-gps.com/view/ALL-CAN300', active:true },
+    { code:'LVCAN200',    article:'LV-CANDTC_01',      name:'LV-CAN200 — CAN-адаптер для легкових авто',  brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:46.2,  retailPrice:67.2,  spec:'Компактний CAN-адаптер для легкових авто. Рівень палива, одометр, VIN, витрата, оберти, температура двигуна, ручне гальмо.', url:'https://wiki.teltonika-gps.com/view/LV-CAN200', active:true },
+    { code:'LVCAN200-D',  article:'LV-CAN200-DTC',     name:'LV-CAN200 + DTC — з діагностикою',           brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:52.8,  retailPrice:76.8,  spec:'LV-CAN200 з читанням кодів несправностей (DTC). Базові CAN-параметри + OBD-діагностика для легкових авто.', url:'https://wiki.teltonika-gps.com/view/LV-CAN200', active:true },
+    { code:'ECAN02',      article:'ECAN02',             name:'ECAN02 — безконтактний CAN-адаптер',         brand:'Teltonika', series:'CAN-адаптери', program:'CAN Adapter', currency:'EUR', partnerPrice:14.3,  retailPrice:20.8,  spec:'Безконтактний CAN-адаптер. Зчитування через ізоляцію проводів без пошкодження штатної проводки.', url:'https://wiki.teltonika-gps.com/view/ECAN02', active:true },
     // ── EYE Сенсори ──
-    { code:'EYE-BCN',     article:'EYE-BEACON',        name:'EYE Beacon — BLE маяк',                      brand:'Teltonika', series:'EYE Сенсори', program:'Sensors & Beacons', currency:'EUR', cost:14.0,  partnerPrice:15.4,  retailPrice:22.4,  spec:'BLE 4.0+ маяк (iBeacon/Eddystone). Відстеження вантажів, причепів, контейнерів. IP67, до 10+ років від батареї.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/standard', active:true },
-    { code:'EYE-SNS',     article:'EYE-SENSOR',        name:'EYE Sensor — BLE сенсор температури/вологості', brand:'Teltonika', series:'EYE Сенсори', program:'Sensors & Beacons', currency:'EUR', cost:17.5,  partnerPrice:19.25, retailPrice:28.0,  spec:'BLE 4.0+ сенсор. Температура, вологість, рух (акселерометр), магнітне поле. Холодова логістика, контроль рефрижераторів. IP67.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/standard', active:true },
+    { code:'EYE-BCN',     article:'EYE-BEACON',        name:'EYE Beacon — BLE маяк',                      brand:'Teltonika', series:'EYE Сенсори', program:'Sensors & Beacons', currency:'EUR', partnerPrice:15.4,  retailPrice:22.4,  spec:'BLE 4.0+ маяк (iBeacon/Eddystone). Відстеження вантажів, причепів, контейнерів. IP67, до 10+ років від батареї.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/standard', active:true },
+    { code:'EYE-SNS',     article:'EYE-SENSOR',        name:'EYE Sensor — BLE сенсор температури/вологості', brand:'Teltonika', series:'EYE Сенсори', program:'Sensors & Beacons', currency:'EUR', partnerPrice:19.25, retailPrice:28.0,  spec:'BLE 4.0+ сенсор. Температура, вологість, рух (акселерометр), магнітне поле. Холодова логістика, контроль рефрижераторів. IP67.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/standard', active:true },
     // ── EYE ATEX / EN12830 ──
-    { code:'EYE-BCN-ATX', article:'EYE-BEACON-ATEX',   name:'EYE Beacon ATEX — для вибухонебезпечних зон', brand:'Teltonika', series:'EYE Сенсори ATEX', program:'Sensors & Beacons', currency:'EUR', cost:21.0,  partnerPrice:23.1,  retailPrice:33.6,  spec:'BLE 4.0+ маяк ATEX для вибухонебезпечних зон (Ex). iBeacon/Eddystone. Сертифіковано для нафтогазу та хімвиробництв. IP67.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/atex', active:true },
-    { code:'EYE-SNS-ATX', article:'EYE-SENSOR-ATEX',   name:'EYE Sensor ATEX — для вибухонебезпечних зон', brand:'Teltonika', series:'EYE Сенсори ATEX', program:'Sensors & Beacons', currency:'EUR', cost:25.0,  partnerPrice:27.5,  retailPrice:40.0,  spec:'BLE 4.0+ сенсор ATEX. Температура, вологість, рух, магнітне поле. Сертифіковано для Ex-зон. IP67, до 5+ років.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/atex', active:true },
-    { code:'EYE-SNS-EN',  article:'EYE-SENSOR-EN12830', name:'EYE Sensor EN12830 — стандарт холодової логістики', brand:'Teltonika', series:'EYE Сенсори ATEX', program:'Sensors & Beacons', currency:'EUR', cost:22.0,  partnerPrice:24.2,  retailPrice:35.2,  spec:'BLE 4.0+ сенсор EN12830. Моніторинг температури за стандартом EN12830 для харчових та фармацевтичних вантажів. IP67.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/en12830', active:true },
+    { code:'EYE-BCN-ATX', article:'EYE-BEACON-ATEX',   name:'EYE Beacon ATEX — для вибухонебезпечних зон', brand:'Teltonika', series:'EYE Сенсори ATEX', program:'Sensors & Beacons', currency:'EUR', partnerPrice:23.1,  retailPrice:33.6,  spec:'BLE 4.0+ маяк ATEX для вибухонебезпечних зон (Ex). iBeacon/Eddystone. Сертифіковано для нафтогазу та хімвиробництв. IP67.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/atex', active:true },
+    { code:'EYE-SNS-ATX', article:'EYE-SENSOR-ATEX',   name:'EYE Sensor ATEX — для вибухонебезпечних зон', brand:'Teltonika', series:'EYE Сенсори ATEX', program:'Sensors & Beacons', currency:'EUR', partnerPrice:27.5,  retailPrice:40.0,  spec:'BLE 4.0+ сенсор ATEX. Температура, вологість, рух, магнітне поле. Сертифіковано для Ex-зон. IP67, до 5+ років.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/atex', active:true },
+    { code:'EYE-SNS-EN',  article:'EYE-SENSOR-EN12830', name:'EYE Sensor EN12830 — стандарт холодової логістики', brand:'Teltonika', series:'EYE Сенсори ATEX', program:'Sensors & Beacons', currency:'EUR', partnerPrice:24.2,  retailPrice:35.2,  spec:'BLE 4.0+ сенсор EN12830. Моніторинг температури за стандартом EN12830 для харчових та фармацевтичних вантажів. IP67.', url:'https://www.teltonika-gps.com/ru/products/sensors-beacons/en12830', active:true },
   ];
   try {
     const snap = await getDocs(collection(db, tenantRef('products')));
@@ -2998,7 +3033,7 @@ window.adminImportTeltonikaAccessories = async function() {
     let added = 0;
     for (const p of DATA) {
       if (!existingCodes.has(p.code.toLowerCase())) {
-        await addDoc(collection(db, tenantRef('products')), { ...p, createdAt: serverTimestamp() });
+        await writeProduct(null, { ...p, createdAt: serverTimestamp() });
         added++;
       }
     }
