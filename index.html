@@ -2764,6 +2764,9 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
       
         <div class="sidebar-section">
             <div class="sidebar-section-label">Компанія</div>
+            <div class="nav-item" onclick="showSection('partner')">
+              Умови для партнерів
+            </div>
             <div class="nav-item" onclick="showSection('contacts')">
               Контакти
             </div>
@@ -3832,6 +3835,7 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
       <div class="page-section" id="sec-obd"></div>
       <div class="page-section" id="sec-plug"></div>
       <div class="page-section" id="sec-rent"></div>
+      <div class="page-section" id="sec-partner"></div>
 
       <!-- ══ TARIFFS ══ -->
       <div class="page-section" id="sec-tariffs">
@@ -4777,7 +4781,7 @@ const SECTION_LABELS = {
   drp:'ДРП — Датчики палива', configurator:'Конфігуратор',
   navixy:'Navixy Platform',
   wiki:'Wiki / База знань', contacts:'Контакти', privacy:'Політика конфіденційності',
-  electro:'Електротранспорт', obd:'OBD-трекери з даними авто', plug:'Базові трекери без монтажу', rent:'Оренда обладнання',
+  electro:'Електротранспорт', obd:'OBD-трекери з даними авто', plug:'Базові трекери без монтажу', rent:'Оренда обладнання', partner:'Умови для партнерів',
   kits:'Готові рішення', cargo:'Cargo', 'other-brands':'Ігла', tsec:'Teltonika Security'
 };
 
@@ -4986,7 +4990,7 @@ function goToProduct(brand, code) {
 }
 
 // ══════════════════════════════════════════════
-// СТОРІНКИ РІШЕНЬ: #electro, #obd, #plug, #rent
+// СТОРІНКИ РІШЕНЬ: #electro, #obd, #plug, #rent і сторінка для партнерів #partner
 // Ціни беруться з каталогу й тарифів, тут лише тексти
 // ══════════════════════════════════════════════
 const SOLUTIONS = {
@@ -4994,6 +4998,8 @@ const SOLUTIONS = {
   obd:     { icon: 'bolt', title: 'OBD-трекери з даними авто', text: 'Пробіг, паливо й діагностика з бортового комп’ютера', render: solutionObd },
   plug:    { icon: 'battery', title: 'Базові трекери без монтажу', text: 'Прикурювач, клеми акумулятора або роз’єм OBD. Показують місце й поїздки', render: solutionPlug },
   rent:    { icon: 'box', title: 'Оренда обладнання', text: 'Базовий трекер без купівлі. Датчики й аксесуари додаються окремо', render: solutionRent },
+  // Окрема сторінка: не показуємо її серед готових рішень
+  partner: { title: 'Умови для партнерів', render: partnerPage, standalone: true },
 };
 // Читаємо одразу: showSection нижче перепише адресу
 const LINKED_SOLUTION = SOLUTIONS[location.hash.slice(1)] ? location.hash.slice(1) : null;
@@ -5025,7 +5031,9 @@ const solMonthly = code => {
 function solutionPage(id, title, lead, body, cta) {
   const guest = document.body.classList.contains('guest');
   return `
-    <button class="sol-back" onclick="showSection('kits')">← Готові рішення</button>
+    ${SOLUTIONS[id].standalone
+      ? (guest ? '' : `<button class="sol-back" onclick="showSection('overview')">← Головна</button>`)
+      : `<button class="sol-back" onclick="showSection('kits')">← Готові рішення</button>`}
     <div class="page-header"><h1 class="page-title">${title}</h1><p class="sol-lead">${lead}</p></div>
     ${body}
     <div class="sol-cta">
@@ -5193,6 +5201,32 @@ function solutionRent() {
       label: 'Які авто й скільки', placeholder: '10 легкових авто, потрібні місце й поїздки' });
 }
 
+function partnerPage() {
+  const link = (id, text) => `<button class="sol-link" onclick="showSection('${id}')">${text}</button>`;
+  const cards = [
+    ['Партнерська ціна', 'Діє від однієї штуки. У каталозі бачите дві ціни: свою й роздрібну, обидві з ПДВ.'],
+    ['Партія обладнання', 'Для великого замовлення рахуємо ціну окремо. Напишіть модель і кількість.'],
+    ['Моніторинг під вашим брендом', `Платформу Navixy можна продавати своїм клієнтам під власною назвою. Тарифи є в розділі ${link('navixy', 'Navixy')}.`],
+    ['Підбір моделі', 'Опишіть авто й задачу клієнта. Підкажемо трекер, датчики й адаптер, які працюють разом.'],
+    ['Монтаж і налаштування', `Немає свого монтажника? Встановлення, налаштування й діагностику можна замовити в нас: ${link('install', 'ціни на роботи')}.`],
+    ['Оренда', `Клієнт не хоче купувати трекер? Є ${link('rent', 'оренда обладнання')}.`],
+    ['Гарантія', 'На трекери Teltonika 24 місяці. Для інших брендів термін підкаже менеджер.'],
+    ['Оплата й доставка', 'Рахунок для компаній і ФОП. Відправляємо Новою поштою по Україні.'],
+  ];
+  return solutionPage('partner', 'Умови для партнерів',
+    'Для компаній і ФОП, які продають, встановлюють або обслуговують GPS-моніторинг.',
+    `<h2 class="home-title">Що ви отримуєте</h2>
+     <div class="sol-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">${cards.map(([t, x]) => `<div class="sol-card"><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
+     <h2 class="home-title">Як почати</h2>
+     <ol class="sol-steps">
+       <li>Зареєструйтеся на хабі й виберіть роль «Партнер».</li>
+       <li>Менеджер перевірить дані компанії та відкриє доступ.</li>
+       <li>У каталозі з’являться партнерські ціни. Додайте товари в кошик і надішліть замовлення.</li>
+     </ol>`,
+    { title: 'Запитати про умови', text: 'Напишіть, чим займаєтеся і що плануєте замовляти. Менеджер вам зателефонує.',
+      label: 'Ваш запит', placeholder: '20 трекерів FMC130, монтуємо самі' });
+}
+
 async function sendSolutionRequest(e, id) {
   e.preventDefault();
   const form = e.target, msg = form.parentElement.querySelector('.sol-msg'), btn = form.querySelector('button');
@@ -5236,7 +5270,7 @@ function renderKits() {
 
   const rate = parseFloat(document.getElementById('usdRate')?.value) || 41.20;
 
-  document.getElementById('kits-solutions').innerHTML = Object.entries(SOLUTIONS).map(([id, x]) =>
+  document.getElementById('kits-solutions').innerHTML = Object.entries(SOLUTIONS).filter(([, x]) => !x.standalone).map(([id, x]) =>
     `<button class="home-tile accent" onclick="showSection('${id}')">${homeIcon(x.icon)}<b>${x.title}</b><span>${x.text}</span></button>`).join('');
 
   // Отримати продукти з глобального масиву
@@ -5404,7 +5438,7 @@ function showSection(id) {
   if (!sec.classList.contains('active')) document.getElementById('page').scrollTop = 0;
   sec.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n =>
-    n.classList.toggle('active', (n.getAttribute('onclick') || '').endsWith(`showSection('${SOLUTIONS[id] ? 'kits' : id}')`)));
+    n.classList.toggle('active', (n.getAttribute('onclick') || '').endsWith(`showSection('${SOLUTIONS[id] && !SOLUTIONS[id].standalone ? 'kits' : id}')`)));
   history.replaceState(null, '', SOLUTIONS[id] ? '#' + id : location.pathname + location.search);
   if (id !== 'search') { _searchQ = ''; _searchCat = null; document.getElementById('global-search-input').value = ''; }
   const bc = document.getElementById('breadcrumb-current');
