@@ -4760,13 +4760,20 @@ function getRates() {
 
   };
 }
-function calcPrices(p) {
+// Скільки гривень в одиниці валюти прайсу. Ціни в гривні від курсу не залежать
+function rateOf(currency) {
+  if (currency === 'UAH') return 1;
   const { eur, usd } = getRates();
-  const rate = p.currency === 'EUR' ? eur : usd;
+  return currency === 'EUR' ? eur : usd;
+}
+function calcPrices(p) {
+  const rate = rateOf(p.currency);
   // Партнерської ціни може не бути: клієнтам її не завантажуємо. Тоді null, а не 0
   return { partner: p.partnerPrice ? p.partnerPrice * rate : null, retail: p.retailPrice * rate };
 }
 const partnerCur = (p) => p.partnerPrice ? p.partnerPrice.toFixed(2) + ' ' + p.currency : '—';
+// Підпис під гривневою ціною. Для цін у гривні він зайвий
+const priceCur = (p, text) => p.currency === 'UAH' ? '' : `<span class="price-cur">${text}</span>`;
 const partnerUah = (n) => n ? fmt(n) + ' ₴' : '—';
 function fmt(n) { return new Intl.NumberFormat('uk-UA').format(Math.round(n)); }
 
@@ -5268,8 +5275,6 @@ function renderKits() {
   const grid = document.getElementById('kits-grid');
   if (!grid) return;
 
-  const rate = parseFloat(document.getElementById('usdRate')?.value) || 41.20;
-
   document.getElementById('kits-solutions').innerHTML = Object.entries(SOLUTIONS).filter(([, x]) => !x.standalone).map(([id, x]) =>
     `<button class="home-tile accent" onclick="showSection('${id}')">${homeIcon(x.icon)}<b>${x.title}</b><span>${x.text}</span></button>`).join('');
 
@@ -5336,7 +5341,7 @@ function renderKits() {
             <div style="font-size:10px;color:var(--text-3);font-family:'IBM Plex Mono',monospace;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em">Моделі</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               ${models.map(p => {
-                const uah = Math.round((p.retailPrice || 0) * rate);
+                const uah = Math.round(calcPrices(p).retail || 0);
                 return `<div onclick="showSection('${p.brand === 'Teltonika' ? 'teltonika' : 'bitrek'}')"
                   style="padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:5px;font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;white-space:nowrap;transition:border-color 0.15s"
                   onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
@@ -5349,7 +5354,7 @@ function renderKits() {
 
     const priceRange = models.length > 0
       ? (() => {
-          const prices = models.map(p => Math.round((p.retailPrice || 0) * rate)).filter(x => x > 0);
+          const prices = models.map(p => Math.round(calcPrices(p).retail || 0)).filter(x => x > 0);
           const min = Math.min(...prices);
           const max = Math.max(...prices);
           return `<div style="font-size:11px;color:var(--text-3);font-family:'IBM Plex Mono',monospace">
@@ -5781,8 +5786,8 @@ const PRICE_HEAD = `<th class="cell-partner">Партнер з ПДВ</th>
       <th class="cell-retail"></th>`;
 function priceCells(p) {
   const { partner, retail } = calcPrices(p);
-  return `<td class="cell-partner c-pu" data-l="Партнер з ПДВ">${partnerUah(partner)}<span class="price-cur">${partnerCur(p)}</span></td>
-          <td class="cell-retail c-ru" data-l="РРЦ з ПДВ">${fmt(retail)} ₴<span class="price-cur">${p.retailPrice.toFixed(2)} ${p.currency}</span></td>
+  return `<td class="cell-partner c-pu" data-l="Партнер з ПДВ">${partnerUah(partner)}${priceCur(p, partnerCur(p))}</td>
+          <td class="cell-retail c-ru" data-l="РРЦ з ПДВ">${fmt(retail)} ₴${priceCur(p, p.retailPrice.toFixed(2) + ' ' + p.currency)}</td>
           <td class="cell-retail c-btn">${cartButton(p.code, cartId(p))}</td>`;
 }
 
@@ -6783,7 +6788,6 @@ function isPartnerRole() {
 
 // Ціна за одиницю в гривнях: за роллю користувача і поточним курсом
 function cartItemPrice(item) {
-  const { eur, usd } = getRates();
   const partner = isPartnerRole();
   let uah = 0;
   if (item._uah > 0) {
@@ -6792,9 +6796,9 @@ function cartItemPrice(item) {
     // Не підставляємо партнеру роздрібну ціну замість його власної
     if (partner && !item.partnerPrice) return { uahVal: 0, label: 'ціну уточнюйте' };
     const price = partner ? item.partnerPrice : item.retailPrice;
-    uah = (price || 0) * (item.currency === 'EUR' ? eur : usd);
+    uah = (price || 0) * rateOf(item.currency);
   } else if (item.price_usd || item.rrp_usd) {
-    uah = (partner ? (item.price_usd || item.rrp_usd) : (item.rrp_usd || item.price_usd)) * usd;
+    uah = (partner ? (item.price_usd || item.rrp_usd) : (item.rrp_usd || item.price_usd)) * rateOf('USD');
   }
   uah = Math.round(uah);
   return uah > 0 ? { uahVal: uah, label: fmt(uah) + ' ₴' } : { uahVal: 0, label: item.note || '—' };

@@ -1116,6 +1116,9 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:6px 14px;border:1px solid var(--border);border-radius:6px;font-size:13px" id="cur-eur-lbl">
               <input type="radio" name="p-currency" id="p-cur-eur" value="EUR" onchange="onCurrencyChange()" style="accent-color:#10b981"> EUR
             </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:6px 14px;border:1px solid var(--border);border-radius:6px;font-size:13px" id="cur-uah-lbl">
+              <input type="radio" name="p-currency" id="p-cur-uah" value="UAH" onchange="onCurrencyChange()" style="accent-color:var(--accent)"> UAH
+            </label>
             <span id="cur-rate-hint" style="font-size:11px;color:var(--text-3)"></span>
           </div>
         </div>
@@ -1128,7 +1131,7 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
           <input type="number" id="p-price-retail" placeholder="64.00" step="0.01" min="0" oninput="calcProductMargin()">
         </div>
         <div class="form-group span-2" id="cost-block" style="display:none">
-          <label>🔒 Вхідна ціна (cost, USD) — тільки для адміна</label>
+          <label id="lbl-cost">🔒 Вхідна ціна (cost, USD) — тільки для адміна</label>
           <input type="number" id="p-cost" placeholder="32.00" step="0.01" min="0" oninput="calcProductMargin()" style="font-family:'IBM Plex Mono',monospace">
         </div>
 
@@ -1928,8 +1931,8 @@ function renderProducts(items) {
       <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${esc(p.article || '—')}</td>
       <td style="font-weight:500">${esc(p.name || '—')}</td>
       <td><span class="badge badge-blue">${esc(p.brand || '—')}</span></td>
-      <td style="font-family:'IBM Plex Mono',monospace">${p.currency==='EUR'?'€':'$'}${(Number(p.partnerPrice)||0).toFixed(2)}</td>
-      <td style="font-family:'IBM Plex Mono',monospace">${p.currency==='EUR'?'€':'$'}${(Number(p.retailPrice)||0).toFixed(2)}</td>
+      <td style="font-family:'IBM Plex Mono',monospace">${money(Number(p.partnerPrice)||0, p.currency)}</td>
+      <td style="font-family:'IBM Plex Mono',monospace">${money(Number(p.retailPrice)||0, p.currency)}</td>
       <td><span class="badge ${p.active !== false ? 'badge-green' : 'badge-red'}">${p.active !== false ? 'Активний' : 'Неактивний'}</span>
               ${p.active !== false ? `<span class="badge" style="background:${p.inStock!==false?'#dcfce7':'#fef3c7'};color:${p.inStock!==false?'#166534':'#92400e'};margin-top:2px;display:block">${p.inStock!==false?'✓ В наявності':'⏳ Під замовлення'}</span>` : ''}</td>
       <td>
@@ -2014,6 +2017,7 @@ window.openProductModal = (id) => {
     const cur = p.currency || 'USD';
     document.getElementById('p-cur-usd').checked = cur === 'USD';
     document.getElementById('p-cur-eur').checked = cur === 'EUR';
+    document.getElementById('p-cur-uah').checked = cur === 'UAH';
     onCurrencyChange();
     document.getElementById('p-series').value        = p.series || '';
     document.getElementById('p-url').value           = p.url || '';
@@ -2028,6 +2032,7 @@ window.openProductModal = (id) => {
     });
     document.getElementById('p-cur-usd').checked = true;
     document.getElementById('p-cur-eur').checked = false;
+    document.getElementById('p-cur-uah').checked = false;
     onCurrencyChange();
     document.getElementById('p-brand').value   = '';
     document.getElementById('p-active').checked   = true;
@@ -2828,7 +2833,7 @@ function renderAccForm() {
     .map(([code, a]) => `<tr>
       <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-2)">${esc(code)}</td>
       <td>${esc(a.name)}</td>
-      <td style="white-space:nowrap">${a.currency === 'EUR' ? '€' : '$'} <input type="number" min="0" step="0.01" data-code="${esc(code)}" aria-label="Ціна ${esc(a.name)}" value="${Number(a.price) || ''}" style="${NVX_INPUT};width:100px"></td>
+      <td style="white-space:nowrap">${curSign(a.currency)} <input type="number" min="0" step="0.01" data-code="${esc(code)}" aria-label="Ціна ${esc(a.name)}" value="${Number(a.price) || ''}" style="${NVX_INPUT};width:100px"></td>
     </tr>`).join('');
 }
 
@@ -2888,6 +2893,15 @@ window.admNvxPDF = function() {
 // ════════════════════════════════════════════════════
 window._currentUserRole = 'admin'; // буде оновлено після логіну
 
+const curSign = (cur) => cur === 'EUR' ? '€' : cur === 'UAH' ? '₴' : '$';
+const money = (n, cur) => cur === 'UAH' ? n.toFixed(2) + ' ₴' : curSign(cur) + n.toFixed(2);
+const formCurrency = () => document.querySelector('input[name="p-currency"]:checked')?.value || 'USD';
+// Скільки гривень в одиниці валюти: курс ПБ з кешу сайту + 1,5 %
+function rateToUah(cur) {
+  if (cur === 'UAH') return 1;
+  return parseFloat(localStorage.getItem(cur === 'EUR' ? 'nbu_eur' : 'nbu_usd') || (cur === 'EUR' ? '44.5' : '41.2')) * 1.015;
+}
+
 window.calcProductMargin = function(overridePartner, overrideRetail) {
   const costRaw = parseFloat(document.getElementById('p-cost')?.value) || 0;
   // Якщо калькулятор активний — враховуємо ПДВ у базі
@@ -2897,22 +2911,22 @@ window.calcProductMargin = function(overridePartner, overrideRetail) {
   const partner = overridePartner || parseFloat(document.getElementById('p-price-partner')?.value) || 0;
   const retail  = overrideRetail  || parseFloat(document.getElementById('p-price-retail')?.value)  || 0;
 
-  // Поточний курс USD — беремо з localStorage або дефолт
-  const usdRate = parseFloat(localStorage.getItem('nbu_usd') || '41.2') * 1.015 || 41.2;
+  const cur  = formCurrency();
+  const rate = rateToUah(cur);
 
-  const fmt  = (n) => n > 0 ? '$' + n.toFixed(2) : '—';
+  const fmt  = (n) => n > 0 ? money(n, cur) : '—';
   const fmtP = (n) => n > 0 ? '+' + n.toFixed(1) + '%' : '—';
   const fmtH = (n) => n > 0 ? Math.round(n).toLocaleString('uk-UA') + ' ₴' : '—';
 
   // Маржа партнер
   const marginP     = partner - cost;
   const markupP_pct = cost > 0 ? (marginP / cost * 100) : 0;
-  const marginP_uah = marginP * usdRate;
+  const marginP_uah = marginP * rate;
 
   // Маржа РРЦ
   const marginR     = retail - cost;
   const markupR_pct = cost > 0 ? (marginR / cost * 100) : 0;
-  const marginR_uah = marginR * usdRate;
+  const marginR_uah = marginR * rate;
 
   // Оновлюємо UI
   const set = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
@@ -2926,7 +2940,7 @@ window.calcProductMargin = function(overridePartner, overrideRetail) {
   set('m-margin-retail-uah', cost > 0 ? fmtH(marginR_uah) : '');
 
   set('m-cost-usd', costRaw > 0 ? fmt(cost) + (useVat ? ' (з ПДВ)' : '') : '—');
-  set('m-cost-uah', costRaw > 0 ? fmtH(cost * usdRate) : '');
+  set('m-cost-uah', costRaw > 0 ? fmtH(cost * rate) : '');
 
   // Колір націнки партнера — якщо менше 10% — червоний
   const mpEl = document.getElementById('m-markup-partner');
@@ -2957,7 +2971,7 @@ window.calcPricing = function() {
   const pricePartner = Math.ceil(costVat * kP * 100) / 100;
   const priceRetail  = Math.ceil(costVat * kR * 100) / 100;
 
-  const fmt = (n) => '$' + n.toFixed(2);
+  const fmt = (n) => money(n, formCurrency());
 
   const setTxt = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
   setTxt('calc-cost-vat',      fmt(costVat) + (useVat ? ' (з ПДВ)' : ' (без ПДВ)'));
@@ -2969,16 +2983,16 @@ window.calcPricing = function() {
 };
 
 window.applyPricingPartner = function() {
-  const val = document.getElementById('calc-price-partner')?.textContent?.replace('$','');
-  if (val && val !== '—') {
+  const val = document.getElementById('calc-price-partner')?.textContent?.replace(/[^\d.]/g, '');
+  if (val) {
     document.getElementById('p-price-partner').value = parseFloat(val).toFixed(2);
     calcProductMargin();
   }
 };
 
 window.applyPricingRetail = function() {
-  const val = document.getElementById('calc-price-retail')?.textContent?.replace('$','');
-  if (val && val !== '—') {
+  const val = document.getElementById('calc-price-retail')?.textContent?.replace(/[^\d.]/g, '');
+  if (val) {
     document.getElementById('p-price-retail').value = parseFloat(val).toFixed(2);
     calcProductMargin();
   }
@@ -3006,34 +3020,30 @@ document.addEventListener('input', function(e) {
 });
 
 window.onCurrencyChange = function() {
-  const cur = document.querySelector('input[name="p-currency"]:checked')?.value || 'USD';
-  const isEur = cur === 'EUR';
+  const cur = formCurrency();
 
   // Оновлюємо підписи полів
   const lblP = document.getElementById('lbl-price-partner');
   const lblR = document.getElementById('lbl-price-retail');
   if (lblP) lblP.textContent = 'Ціна партнер (' + cur + ') *';
   if (lblR) lblR.textContent = 'Ціна РРЦ (' + cur + ') *';
+  document.getElementById('lbl-cost').textContent = '🔒 Вхідна ціна (cost, ' + cur + ') — тільки для адміна';
 
   // Підказка з курсом
   const hint = document.getElementById('cur-rate-hint');
   if (hint) {
-    if (isEur) {
-      const eurRate = parseFloat(localStorage.getItem('nbu_eur') || '44.5') * 1.015;
-      hint.textContent = '1 EUR ≈ ' + eurRate.toFixed(2) + ' ₴ (курс ПБ)';
-    } else {
-      const usdRate = parseFloat(localStorage.getItem('nbu_usd') || '41.2') * 1.015;
-      hint.textContent = '1 USD ≈ ' + usdRate.toFixed(2) + ' ₴ (курс ПБ)';
-    }
+    hint.textContent = cur === 'UAH'
+      ? 'Ціна не залежить від курсу'
+      : '1 ' + cur + ' ≈ ' + rateToUah(cur).toFixed(2) + ' ₴ (курс ПБ)';
   }
 
   // Підсвічуємо активну валюту
-  const usdLbl = document.getElementById('cur-usd-lbl');
-  const eurLbl = document.getElementById('cur-eur-lbl');
-  if (usdLbl) usdLbl.style.borderColor = !isEur ? 'var(--accent)' : 'var(--border)';
-  if (eurLbl) eurLbl.style.borderColor = isEur ? '#10b981' : 'var(--border)';
+  ['USD', 'EUR', 'UAH'].forEach(c => {
+    document.getElementById('cur-' + c.toLowerCase() + '-lbl').style.borderColor = c === cur ? 'var(--accent)' : 'var(--border)';
+  });
 
   // Оновлюємо калькулятор маржі
+  if (typeof calcPricing === 'function') calcPricing();
   if (typeof calcProductMargin === 'function') calcProductMargin();
 };
 
