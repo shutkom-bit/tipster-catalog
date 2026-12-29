@@ -834,33 +834,44 @@ body {
   margin: 28px 0;
 }
 
-/* inline price badges */
-.stat-row {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin: 10px 0 20px;
+/* ── Пошук по каталогу ── */
+#global-search {
+  flex: 0 1 440px; min-width: 0; display: flex; align-items: center; gap: 8px;
+  height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--sidebar-bg); color: var(--text-2);
 }
-.stat-box {
-  background: var(--sidebar-bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 10px 16px;
-  min-width: 120px;
+#global-search:focus-within { border-color: var(--accent); background: var(--bg); box-shadow: 0 0 0 3px var(--accent-bg); }
+#global-search svg { flex-shrink: 0; }
+#global-search input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent;
+  font-family: inherit; font-size: 14px; color: var(--text);
 }
-.stat-box-label {
-  font-size: 11px;
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 2px;
-}
-.stat-box-val {
-  font-size: 18px;
-  font-weight: 700;
-  font-family: 'IBM Plex Mono', monospace;
-}
+#global-search input::placeholder { color: var(--text-2); opacity: 1; }
 
+/* ── Головна ── */
+.home-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; color: var(--text-2); }
+.home-chips button {
+  min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 16px;
+  background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer;
+}
+.home-chips button:hover { border-color: var(--accent); color: var(--accent); }
+.home-title { margin: 32px 0 12px; font-size: 17px; font-weight: 700; color: var(--text); }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.home-two { grid-template-columns: 1fr 1fr; }
+.home-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; text-align: left;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); color: var(--text);
+  font-family: inherit; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.home-tile:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.home-tile:focus-visible, .home-chips button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.home-tile svg { color: var(--accent); margin-bottom: 6px; }
+.home-tile b { font-size: 15px; font-weight: 600; }
+.home-tile span { font-size: 12.5px; line-height: 1.4; color: var(--text-2); }
+.home-tile .home-count { margin-top: auto; padding-top: 6px; color: var(--text-2); font-size: 12px; }
+.home-tile.accent { background: var(--accent-bg); border-color: #c3d9f7; }
+
+/* inline price badges */
 
 /* ═══════════════════════════════════════════
    КОШИК — Cart
@@ -2189,10 +2200,13 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
 
   /* ── Topbar ── */
   #topbar {
-    padding: 0 10px;
+    padding: 6px 10px 8px;
     gap: 6px;
-    height: 52px;
+    height: auto;
+    flex-wrap: wrap;
   }
+  #global-search { order: 5; flex: 1 0 100%; height: 42px; }
+  #global-search input { font-size: 16px; } /* iOS no-zoom */
   #toggleSidebar {
     font-size: 22px;
     padding: 4px 8px;
@@ -2330,13 +2344,12 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
   .nvx-plan-grid { grid-template-columns: 1fr !important; }
   .nvx-vol-table-wrap { overflow-x: auto; }
 
-  /* ── Overview stats ── */
-  #overview-stats {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8px !important;
-  }
-  .stat-box     { padding: 12px !important; }
-  .stat-box-val { font-size: 20px !important; }
+  /* ── Головна ── */
+  .home-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .home-tile { padding: 12px; }
+  .home-tile b { font-size: 14px; }
+  .home-chips button { min-height: 40px; border-radius: 20px; }
+  .home-title { margin: 24px 0 10px; }
 
   /* ── Cart ── */
   #cart-panel {
@@ -2659,7 +2672,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
     <div class="sidebar-section">
       <div class="sidebar-section-label">Навігація</div>
       <div class="nav-item active" onclick="showSection('overview')">
-        Огляд
+        Головна
       </div>
       <div class="nav-item" onclick="showSection('kits')" style="color:var(--accent);font-weight:600">Готові рішення</div>
       <div class="nav-item" onclick="showSection('teltonika')">
@@ -2790,8 +2803,13 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
     <button id="toggleSidebar" onclick="toggleSidebar()" title="Приховати/показати меню">☰</button>
   <div class="topbar-breadcrumb">
   
-  <span class="current" id="breadcrumb-current">Огляд</span>
+  <span class="current" id="breadcrumb-current">Головна</span>
 </div>
+    <label id="global-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="global-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="Модель, код або «датчик палива»" aria-label="Пошук по каталогу"
+        oninput="searchInput(this.value)" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){this.value='';searchInput('')}">
+    </label>
     <div class="topbar-actions">
 
       <button class="tb-btn" onclick="cartOpen()" style="position:relative;padding:6px 10px" title="Кошик">
@@ -2809,64 +2827,26 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <!-- ══════════ OVERVIEW ══════════ -->
       <div class="page-section active" id="sec-overview">
         <div class="page-header">
-
-       <div class="page-title" style="color: var(--accent); font-weight: 800;">Прайс-каталог</div>
-          <div class="page-subtitle">Ознайомтеся з актуальним прайс-листом обладнання для GPS-моніторингу транспорту. У каталозі представлені сучасні GPS-трекери, аксесуари та рішення для телематики, які дозволяють ефективно контролювати транспорт, персонал та рухоме майно.</div>
+          <h1 class="page-title">Каталог GPS-обладнання</h1>
+          <div class="page-subtitle">Трекери, датчики палива, CAN-адаптери й відео від Teltonika, Bitrek, CARGO та Ігла. Ціни в гривні рахуються за поточним курсом.</div>
           <div class="page-props">
+            <span class="prop-chip" id="home-rates"></span>
             <span class="prop-chip" id="catalog-updated" style="display:none"></span>
-            <span class="prop-chip">💶 Ціни: EUR / USD</span>
-            <span class="prop-chip">🏷 4 бренди</span>
           </div>
+          <div class="home-chips" id="home-chips"></div>
         </div>
 
-        <div class="stat-row" id="overview-stats"></div>
+        <h2 class="home-title">Що шукаєте?</h2>
+        <div class="home-grid" id="home-cats"></div>
 
-        <div class="callout callout-blue">
-          <span class="callout-icon">💡</span>
-          <div>Оберіть бренд у бічному меню або скористайтеся пошуком для фільтрації. Курс валют змінюється в панелі знизу ліворуч — всі ціни оновлюються миттєво.</div>
-        </div>
+        <h2 class="home-title">Не знаєте, яка модель підійде?</h2>
+        <div class="home-grid home-two" id="home-help"></div>
 
-        <div class="section">
-          <div class="section-title">Ігла - Датчики рівня палива</div>
-          <div class="section-desc">Українські ємнісні датчики ДРП «Ігла-ІІІ» для GPS-моніторингу. RS-485 інтерфейс, точність ±0.7%, гарантія 36 місяців. Довжини від 400 до 3000 мм.</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('drp')">Переглянути в ДРП →</button>
-          </div>
-        </div>
+        <h2 class="home-title">Аксесуари й послуги</h2>
+        <div class="home-grid" id="home-services"></div>
 
-        <div class="section">
-          <div class="section-title">Teltonika</div>
-          <div class="section-desc">Литовський виробник GPS-трекерів для транспорту та IoT-рішень. Понад 30 моделей у 4 серіях: 2G, 4G, FTC та Assets.</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('teltonika')">Переглянути всі →</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('teltonika'); filterBySeries('2G')">2G серія</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('teltonika'); filterBySeries('4G')">4G серія</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('teltonika'); filterBySeries('FTC')">FTC серія</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('teltonika'); filterBySeries('Assets')">Assets</button>
-          </div>
-        </div>
-
-        <div class="section">
-          <div class="section-title">Bitrek</div>
-          <div class="section-desc">Український виробник GPS-трекерів, датчиків палива, BLE-міток та відеосистем. Широкий вибір від бюджетних до топових моделей з CAN-шиною.</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('bitrek')">Переглянути всі →</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('bitrek'); filterBitrekSeries('Трекери')">Трекери 2G</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('bitrek'); filterBitrekSeries('4G Трекери')">Трекери 4G</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('bitrek'); filterBitrekSeries('Датчики')">Датчики</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('bitrek'); filterBitrekSeries('Відео')">Відео</button>
-          </div>
-        </div>
-
-        <div class="section">
-          <div class="section-title">CARGO</div>
-          <div class="section-desc">Український виробник M2M-пристроїв з 2012 року. GPS-маяки та трекери власного виробництва: серії Spy (автономні маяки) та Unit (трекери з підключенням до живлення). Гарантія 12 місяців.</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('cargo')">Переглянути всі →</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('cargo'); document.getElementById('cargo-series').value='Spy'; renderCargo()">Spy — маяки</button>
-            <button class="tb-btn" style="border:1px solid var(--border)" onclick="showSection('cargo'); document.getElementById('cargo-series').value='Unit'; renderCargo()">Unit — трекери</button>
-          </div>
-        </div>
+        <h2 class="home-title">Виробники</h2>
+        <div class="home-grid" id="home-brands" style="margin-bottom:32px"></div>
 
         <!-- ══ СЕРТИФІКАТИ ══ -->
         <div class="section">
@@ -2975,6 +2955,15 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
           </div>
         </div>
 
+      </div>
+
+      <!-- ══════════ ПОШУК І КАТЕГОРІЇ ══════════ -->
+      <div class="page-section" id="sec-search">
+        <div class="page-header">
+          <h1 class="page-title" id="search-title"></h1>
+          <div class="page-subtitle" id="search-count" role="status"></div>
+        </div>
+        <div id="search-results"></div>
       </div>
 
       <!-- ══════════ TELTONIKA ══════════ -->
@@ -4802,7 +4791,7 @@ function fmt(n) { return new Intl.NumberFormat('uk-UA').format(Math.round(n)); }
 //  NAVIGATION
 // ════════════════════════════════════════════════════════
 const SECTION_LABELS = {
-  overview:'Огляд', teltonika:'Teltonika', bitrek:'Bitrek',
+  overview:'Головна', search:'Пошук', teltonika:'Teltonika', bitrek:'Bitrek',
   accessories:'Аксесуари та обладнання', extra:'Додаткове обладнання',
   'tel-acc':'Аксесуари Teltonika',
   tariffs:'Тарифи', install:'Монтаж та сервіс',
@@ -5208,17 +5197,14 @@ function closePrivacyModal() {
 }
 
 function showSection(id) {
-  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
   const sec = document.getElementById('sec-' + id);
   if (!sec) { console.warn('showSection: section not found:', id); return; }
+  document.querySelectorAll('.page-section').forEach(s => { if (s !== sec) s.classList.remove('active'); });
+  if (!sec.classList.contains('active')) document.getElementById('page').scrollTop = 0;
   sec.classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => {
-    const label = SECTION_LABELS[id] || '';
-    if (label && n.textContent.trim().toLowerCase().includes(label.toLowerCase().slice(0, 6))) {
-      n.classList.add('active');
-    }
-  });
+  document.querySelectorAll('.nav-item').forEach(n =>
+    n.classList.toggle('active', (n.getAttribute('onclick') || '').endsWith(`showSection('${id}')`)));
+  if (id !== 'search') { _searchQ = ''; _searchCat = null; document.getElementById('global-search-input').value = ''; }
   const bc = document.getElementById('breadcrumb-current');
   if (bc) bc.textContent = SECTION_LABELS[id] || id;
   // Render on demand
@@ -5233,6 +5219,7 @@ function showSection(id) {
   if (id === 'drp')          renderDRP();
   if (id === 'configurator') renderConfigurator();
   if (id === 'overview')     renderOverview();
+  if (id === 'search')       renderSearch();
   if (id === 'install')      renderInstall();
   if (id === 'tariffs')      renderTariffs();
   if (id === 'navixy')       renderNavixy();
@@ -5278,6 +5265,145 @@ function filterBitrekSeries(s) {
 }
 
 // ════════════════════════════════════════════════════════
+//  ПОШУК І КАТЕГОРІЇ
+// ════════════════════════════════════════════════════════
+const TRACKER_SERIES = ['2G', '4G', 'FTC', 'Трекери', '4G Трекери'];
+const isTracker = p => TRACKER_SERIES.includes(p.series) && !['Оновлення', 'Автономний маяк'].includes(p.program);
+const is4G = p => ['4G', 'FTC', '4G Трекери'].includes(p.series);
+const HOME_CATS = {
+  t4g:    { icon: 'signal',  title: 'Трекери 4G',        text: 'Легкові, вантажівки, електротранспорт', test: p => (isTracker(p) && is4G(p)) || p.program === 'E-MOBILITY' },
+  t2g:    { icon: 'signal2', title: 'Трекери 2G',        text: 'Базові моделі, OBD і CAN',               test: p => isTracker(p) && !is4G(p) },
+  beacon: { icon: 'battery', title: 'Автономні маяки',   text: 'Працюють від власної батареї',           test: p => ['AUTONOMOUS', 'Автономний маяк'].includes(p.program) || (p.brand === 'CARGO' && !/чохол/i.test(p.name)) },
+  fuel:   { icon: 'drop',    title: 'Датчики палива',    text: 'Рівень палива в баку, дротові й BLE',    test: p => p.series === 'ДРП' },
+  can:    { icon: 'chip',    title: 'CAN-адаптери',      text: 'Дані з бортової шини авто',              test: p => p.series === 'CAN адаптери' || (p.series === 'Аксесуари' && p.program === 'CAN') },
+  sensor: { icon: 'temp',    title: 'Датчики й мітки',   text: 'Температура, вологість, рух, BLE',       test: p => ['EYE сенсори', 'BLE'].includes(p.series) || (p.brand === 'Bitrek' && p.series === 'Датчики') || p.program === 'Температура' },
+  video:  { icon: 'camera',  title: 'Відеоспостереження', text: 'Реєстратори й камери для транспорту',   test: p => p.series === 'Відео' },
+};
+const HOME_ICONS = {
+  signal:  '<path d="M4 20v-4M9 20v-8M14 20V8M19 20V4"/>',
+  signal2: '<path d="M4 20v-4M9 20v-8"/><path d="M14 20v-1M19 20v-1"/>',
+  battery: '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M22 11v3M7 11v3M11 11v3"/>',
+  drop:    '<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>',
+  chip:    '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+  temp:    '<path d="M10 13.5V5a2 2 0 014 0v8.5a4 4 0 11-4 0z"/>',
+  camera:  '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/>',
+  shield:  '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+  box:     '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+};
+const homeIcon = id => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOME_ICONS[id]}</svg>`;
+function plural(n, one, few, many) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return one;
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+}
+
+let _searchQ = '';      // що шукаємо
+let _searchCat = null;  // або яку категорію відкрито
+let _searchFrom = 'overview'; // куди повернутися, коли пошук очистили
+
+function openCategory(id) {
+  _searchCat = id;
+  _searchQ = '';
+  document.getElementById('global-search-input').value = '';
+  showSection('search');
+}
+function searchFor(q) {
+  document.getElementById('global-search-input').value = q;
+  searchInput(q);
+}
+function searchInput(value) {
+  const wasQ = _searchQ;
+  _searchQ = value.trim();
+  const active = document.querySelector('.page-section.active')?.id.replace('sec-', '');
+  if (!_searchQ) {
+    if (active === 'search' && wasQ && !_searchCat) showSection(_searchFrom);
+    return;
+  }
+  if (active !== 'search') _searchFrom = active || 'overview';
+  else if (_searchCat) _searchFrom = 'overview';
+  _searchCat = null;
+  if (active === 'search') renderSearch(); else showSection('search');
+  document.getElementById('page').scrollTop = 0;
+}
+
+// «FMC-920» і «fmc 920» знаходять FMC920; «датчики палива» знаходить «Датчик … Паливо»
+const searchNorm = v => String(v || '').toLowerCase().replace(/[’'`ʼ"«»]/g, '');
+const searchTight = v => searchNorm(v).replace(/[^a-zа-яіїєґ0-9]/g, '');
+const searchStem = w => /^[а-яіїєґ]{5,}$/.test(w) ? w.slice(0, w.length > 7 ? -2 : -1) : w;
+const SEARCH_WORDS = [
+  [p => HOME_CATS.fuel.test(p),   'датчик рівня палива пального дрп'],
+  [p => HOME_CATS.beacon.test(p), 'автономний маяк трекер'],
+  [p => isTracker(p),             'gps трекер'],
+  [p => HOME_CATS.video.test(p),  'відео реєстратор камера'],
+  [p => HOME_CATS.can.test(p),    'can адаптер'],
+  [p => p.brand === 'Teltonika Security', 'сигналізація охорона'],
+];
+// 0 = не підходить, більше = вище у списку
+function searchScore(q, p, extra) {
+  const tight = searchTight(q);
+  const ids = [p.code, p.article, p.name].map(searchTight);
+  if (tight && ids.some(v => v === tight)) return 4;
+  if (tight && ids.some(v => v.startsWith(tight))) return 3;
+  if (tight.length > 1 && ids.some(v => v.includes(tight))) return 2;
+  const words = searchNorm(q).split(/[\s,]+/).filter(Boolean).map(searchStem);
+  const has = text => words.length > 0 && words.every(w => text.includes(w));
+  const main = searchNorm([p.code, p.article, p.name, p.brand, p.series, p.program, extra].join(' ')) + ' ' + ids.join(' ');
+  if (has(main)) return 1.5;
+  return has(main + ' ' + searchNorm(p.spec)) ? 1 : 0; // збіг лише в описі: наприкінці списку
+}
+
+function renderSearch() {
+  const box = document.getElementById('search-results');
+  const byName = (a, b) => a.name.localeCompare(b.name, 'uk', { numeric: true });
+  const urls = { ...TELTONIKA_URL, ...BITREK_URL };
+  const title = document.getElementById('search-title');
+  const count = document.getElementById('search-count');
+  const total = n => `${n} ${plural(n, 'позиція', 'позиції', 'позицій')}`;
+  if (_searchCat) {
+    const cat = HOME_CATS[_searchCat];
+    const found = products.filter(cat.test).sort(byName);
+    title.textContent = cat.title;
+    count.textContent = `${cat.text}. ${total(found.length)}.`;
+    box.innerHTML = buildTable(found, urls, true);
+    return;
+  }
+  if (!_searchQ) { title.textContent = 'Пошук'; count.textContent = ''; box.innerHTML = ''; return; }
+
+  const rank = (list, extra) => list
+    .map(p => ({ p, score: searchScore(_searchQ, p, extra(p)) }))
+    .filter(x => x.score)
+    .sort((a, b) => b.score - a.score || byName(a.p, b.p))
+    .map(x => ({ ...x.p, _score: x.score }));
+  // Частина аксесуарів повторює товари каталогу: показуємо товар
+  const names = new Set(products.map(p => searchTight(p.name)));
+  const goods = rank([...products, ...accessoryItems().filter(p => !names.has(searchTight(p.name)))],
+    p => (PROD_META[p.code] || []).join(' ') + ' ' + SEARCH_WORDS.filter(([test]) => test(p)).map(([, w]) => w).join(' '));
+  const services = [
+    ...rank(TARIFFS_DATA.filter(t => t.active !== false).map(t => ({ ...t, name: 'Тариф ' + t.name })), () => 'моніторинг абонплата'),
+    ...rank(accessories.sim.map(m => ({ ...m, price: m.price_uah })), () => 'sim сім карта'),
+    ...rank(INSTALL_SERVICES.filter(x => x.active !== false), () => 'монтаж встановлення послуга сервіс'),
+  ];
+
+  title.textContent = 'Пошук: ' + _searchQ;
+  const n = goods.length + services.length;
+  count.textContent = n ? 'Знайдено: ' + total(n) + '.' : '';
+  if (!n) {
+    box.innerHTML = `<div class="no-results">Нічого не знайдено. Перевірте код моделі або підберіть трекер за характеристиками.<br>
+      <button class="btn-add-cart" style="margin-top:14px;min-height:40px;padding:0 16px;font-size:13px" onclick="showSection('configurator')">Відкрити конфігуратор</button></div>`;
+    return;
+  }
+  const blocks = [];
+  if (goods.length) blocks.push({ score: goods[0]._score, html: '<h2 class="home-title">Обладнання</h2>' + buildTable(goods, urls, true) });
+  if (services.length) {
+    services.sort((a, b) => b._score - a._score);
+    blocks.push({ score: services[0]._score, html: '<h2 class="home-title">Послуги, тарифи та SIM</h2>' + serviceTable(services) });
+  }
+  blocks.sort((a, b) => b.score - a.score); // «sim» починається з SIM-карт, «реле» з реле
+  box.innerHTML = blocks.length === 1 && goods.length ? buildTable(goods, urls, true) : blocks.map(b => b.html).join('');
+}
+
+// ════════════════════════════════════════════════════════
 //  RENDER OVERVIEW
 // ════════════════════════════════════════════════════════
 function isIgla(brand) {
@@ -5297,14 +5423,32 @@ function renderOverview() {
   if(cntIglaOv) cntIglaOv.textContent = igla.length;
   const cntIgla = document.getElementById('cnt-igla');
   if (cntIgla) cntIgla.textContent = igla.length;
-  document.getElementById('overview-stats').innerHTML = `
-    <div class="stat-box"><div class="stat-box-label">Всього позицій</div><div class="stat-box-val">${(window.products||[]).length}</div></div>
-    <div class="stat-box"><div class="stat-box-label">Teltonika</div><div class="stat-box-val">${tlt.length}</div></div>
-    <div class="stat-box"><div class="stat-box-label">Bitrek</div><div class="stat-box-val">${bit.length}</div></div>
-    <div class="stat-box"><div class="stat-box-label">Ігла (ДРП)</div><div class="stat-box-val">${igla.length}</div></div>
-    <div class="stat-box"><div class="stat-box-label">Курс EUR</div><div class="stat-box-val">${getRates().eur.toFixed(2)} ₴</div></div>
-    <div class="stat-box"><div class="stat-box-label">Курс USD</div><div class="stat-box-val">${getRates().usd.toFixed(2)} ₴</div></div>
-  `;
+  const { eur, usd } = getRates();
+  document.getElementById('home-rates').textContent = `Курс: EUR ${eur.toFixed(2)} ₴, USD ${usd.toFixed(2)} ₴`;
+  document.getElementById('home-chips').innerHTML = 'Швидкий пошук: ' +
+    ['OBD', 'RS485', 'IP67', 'BLE', 'Температура'].map(q => `<button onclick="searchFor('${q}')">${q}</button>`).join('');
+
+  // count = null: лічильник не показуємо
+  const tile = (go, icon, title, text, count, cls) => `<button class="home-tile ${cls || ''}" onclick="${go}">
+    ${icon ? homeIcon(icon) : ''}<b>${title}</b><span>${text}</span>
+    ${count && _p.length ? `<span class="home-count">${count} ${plural(count, 'товар', 'товари', 'товарів')}</span>` : ''}</button>`;
+  document.getElementById('home-cats').innerHTML =
+    Object.entries(HOME_CATS).map(([id, c]) => tile(`openCategory('${id}')`, c.icon, c.title, c.text, _p.filter(c.test).length)).join('') +
+    tile("showSection('tsec')", 'shield', 'Сигналізації', 'Teltonika Security для авто й дому', _p.filter(p => p.brand === 'Teltonika Security').length);
+  document.getElementById('home-help').innerHTML =
+    tile("showSection('kits')", 'box', 'Готові рішення', 'Комплекти під задачу: трекер, SIM і перший місяць платформи', null, 'accent') +
+    tile("showSection('configurator')", 'sliders', 'Конфігуратор', 'Підбір за інтерфейсами, захистом і зв’язком', null, 'accent');
+  document.getElementById('home-services').innerHTML =
+    tile("showSection('accessories')", '', 'Аксесуари', 'Антени, кабелі, реле, RFID') +
+    tile("showSection('tariffs')", '', 'Тарифи та SIM', 'Моніторинг і зв’язок') +
+    tile("showSection('install')", '', 'Монтаж і сервіс', 'Встановлення, налаштування, діагностика') +
+    tile("showSection('navixy')", '', 'Navixy', 'Платформа GPS-моніторингу');
+  const brand = b => _p.filter(p => p.brand === b).length;
+  document.getElementById('home-brands').innerHTML =
+    tile("showSection('teltonika')", '', 'Teltonika', 'Трекери для транспорту й вантажів', tlt.length) +
+    tile("showSection('bitrek')", '', 'Bitrek', 'Трекери, датчики палива, відео', brand('Bitrek')) +
+    tile("showSection('cargo')", '', 'CARGO', 'Автономні маяки й трекери', brand('CARGO')) +
+    tile("showSection('other-brands')", '', 'Ігла', 'Датчики рівня палива', igla.length);
 }
 
 // ════════════════════════════════════════════════════════
@@ -5379,13 +5523,14 @@ document.addEventListener('keydown', e => {
 
 function buildTable(items, urlMap, showSpec) {
   if (!items.length) return `<div class="no-results">Нічого не знайдено</div>`;
+  const cur = [...new Set(items.map(p => p.currency))].join(' / ');
   return `<table class="db-table db-cards">
     <thead><tr>
       <th>Назва${showSpec ? ' / Характеристики':''}</th>
       <th>Код / Артикул</th>
       <th>Серія</th>
-      <th class="cell-partner">ПАРТНЕР (${items[0].currency}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
-      <th class="cell-price-eur">РРЦ (${items[0].currency}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
+      <th class="cell-partner">ПАРТНЕР (${cur}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
+      <th class="cell-price-eur">РРЦ (${cur}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
       <th class="cell-partner">ПАРТНЕР (₴) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
       <th class="cell-retail">РРЦ (₴) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
       <th class="cell-retail"></th>
@@ -6250,6 +6395,7 @@ function onRateChange() {
   if (!active) return;
   const id = active.id.replace('sec-', '');
   if (id === 'overview')     renderOverview();
+  if (id === 'search')       renderSearch();
   if (id === 'teltonika')    renderTeltonika();
   if (id === 'bitrek')       renderBitrek();
   if (id === 'cargo')        { if(typeof renderCargo==='function') renderCargo(); }
@@ -6694,25 +6840,15 @@ function cartShowToast(msg) {
 // Послуги завантажуються виключно з Firebase (admin panel)
 let INSTALL_SERVICES = [];
 
-function renderInstall() {
-  const container = document.getElementById('install-container');
-  if (!container) return;
-  if (!INSTALL_SERVICES.length) {
-    container.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-3);font-size:13px">⏳ Завантаження послуг…</div>';
-    return;
-  }
-  const active = INSTALL_SERVICES.filter(s => s.active !== false);
-  container.innerHTML = `
-    <div class="section">
-      <div class="section-title">Послуги встановлення та налаштування</div>
-      <div class="db-table-wrap">
+function serviceTable(list) {
+  return `<div class="db-table-wrap">
         <table class="db-table db-cards">
           <thead><tr>
             <th>Код</th><th>Послуга</th><th>Опис</th>
             <th class="cell-retail">Вартість, ₴</th><th class="cell-retail"></th>
           </tr></thead>
           <tbody>
-            ${active.map(s => {
+            ${list.map(s => {
               const id = s.code;
               cartRegistry.set(id, { article:id, name:s.name, spec:s.spec||'', _uah:s.price||0, note:(s.price||0)+' ₴' });
               return '<tr data-code="'+id+'">' +
@@ -6725,7 +6861,21 @@ function renderInstall() {
             }).join('')}
           </tbody>
         </table>
-      </div>
+      </div>`;
+}
+
+function renderInstall() {
+  const container = document.getElementById('install-container');
+  if (!container) return;
+  if (!INSTALL_SERVICES.length) {
+    container.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-3);font-size:13px">⏳ Завантаження послуг…</div>';
+    return;
+  }
+  const active = INSTALL_SERVICES.filter(s => s.active !== false);
+  container.innerHTML = `
+    <div class="section">
+      <div class="section-title">Послуги встановлення та налаштування</div>
+      ${serviceTable(active)}
     </div>`;
 }
 
@@ -7489,6 +7639,7 @@ async function loadFirestoreProducts() {
     const active = document.querySelector('.page-section.active');
     if (active) {
       const id = active.id.replace('sec-','');
+      if (id==='search')       renderSearch();
       if (id==='teltonika')    renderTeltonika();
       if (id==='bitrek')       renderBitrek();
       if (id==='cargo')        renderCargo();
@@ -7513,7 +7664,7 @@ function clearCatalog() {
   cartSyncPrices();
   renderAll();
   // Решта розділів могла лишитися на сторінці з цінами попереднього користувача
-  [renderCargo, renderOtherBrands, renderTsec, renderDRP].forEach(f => { try { f(); } catch(e) {} });
+  [renderSearch, renderCargo, renderOtherBrands, renderTsec, renderDRP].forEach(f => { try { f(); } catch(e) {} });
 }
 
 function showCatalogError(on) {
@@ -7899,6 +8050,7 @@ onAuthStateChanged(auth, async (user) => {
     window._fbUser = null;
     window._fbRole = null;
     cartUseUser(null);
+    showSection('overview');
     clearCatalog();
     showCatalogError(false);
     localStorage.removeItem('navixy_partner_access');
