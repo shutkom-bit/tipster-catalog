@@ -5661,7 +5661,8 @@ const NEW_CODES = new Set(['ATC700-P', 'FTC927', 'BI 410 TREK']);
 // ════════════════════════════════════════════════════════
 //  ФОТО ТОВАРІВ
 // ════════════════════════════════════════════════════════
-const FMB_IMAGES = {
+// Ключ — початок коду товару; якщо підходять кілька, перемагає найдовший
+const TLT_IMAGES = {
   "FMB900": "https://wiki.teltonika-gps.com/images/thumb/8/8b/FMB900_4000X4000_1.png/300px-FMB900_4000X4000_1.png",
   "FMB910": "https://wiki.teltonika-gps.com/images/thumb/c/c8/FMB910_4000X4000_1.png/300px-FMB910_4000X4000_1.png",
   "FMB920": "https://wiki.teltonika-gps.com/images/thumb/b/bf/FMB920_4000X4000_1.png/300px-FMB920_4000X4000_1.png",
@@ -5681,18 +5682,69 @@ const FMB_IMAGES = {
   "FMB209": "https://wiki.teltonika-gps.com/images/thumb/f/fb/FMB209_4000X4000_2.png/300px-FMB209_4000X4000_2.png",
   "FMB225": "https://wiki.teltonika-gps.com/images/thumb/8/80/FMB225_4000X4000_1.png/300px-FMB225_4000X4000_1.png",
   "FMB240": "https://wiki.teltonika-gps.com/images/thumb/a/a8/FMB240_4000X4000_02.png/300px-FMB240_4000X4000_02.png",
-  "FMB965": "https://wiki.teltonika-gps.com/images/thumb/3/3f/FMB965-4000x4000-Camera_1.png/300px-FMB965-4000x4000-Camera_1.png"
+  "FMB965": "https://wiki.teltonika-gps.com/images/thumb/3/3f/FMB965-4000x4000-Camera_1.png/300px-FMB965-4000x4000-Camera_1.png",
+  "FMC003": "https://wiki.teltonika-gps.com/images/thumb/5/53/FMC003-MCIBO-side-2025-02-21_v2.png/300px-FMC003-MCIBO-side-2025-02-21_v2.png",
+  "FMC125": "https://wiki.teltonika-gps.com/images/thumb/4/46/FMC125-MBIBO-side-2023-12-28.png/300px-FMC125-MBIBO-side-2023-12-28.png",
+  "FMC130": "https://wiki.teltonika-gps.com/images/thumb/a/a8/FMC130-2022-09-29_4000x4000-1.png/300px-FMC130-2022-09-29_4000x4000-1.png",
+  "FMC150": "https://wiki.teltonika-gps.com/images/thumb/5/58/FMC150-QJIBO-2022-10-05_4000x4000-1.png/300px-FMC150-QJIBO-2022-10-05_4000x4000-1.png",
+  "FMC225": "https://wiki.teltonika-gps.com/images/thumb/7/71/FMC225-MBIBO-side-2023-12-28.png/300px-FMC225-MBIBO-side-2023-12-28.png",
+  "FMC230": "https://wiki.teltonika-gps.com/images/thumb/9/95/FMC230-4000x4000-2022-09-29.png/300px-FMC230-4000x4000-2022-09-29.png",
+  "FMC234": "https://wiki.teltonika-gps.com/images/thumb/4/4c/FMC234_MBIBO-side-2024-02-26.png/300px-FMC234_MBIBO-side-2024-02-26.png",
+  "FMC250": "https://wiki.teltonika-gps.com/images/thumb/b/ba/FMC250-QJIBO-side-2024-01-11.png/300px-FMC250-QJIBO-side-2024-01-11.png",
+  "FMC650": "https://wiki.teltonika-gps.com/images/thumb/4/47/FMC650-MBX50-side-2023-12-29.png/300px-FMC650-MBX50-side-2023-12-29.png",
+  "FMC800": "https://wiki.teltonika-gps.com/images/thumb/4/44/FMC800_2022-07-20_4000x4000.2.png/300px-FMC800_2022-07-20_4000x4000.2.png",
+  "FMC880": "https://wiki.teltonika-gps.com/images/thumb/9/93/FMC880-QJABO-side-2023-11-29.png/300px-FMC880-QJABO-side-2023-11-29.png",
+  "FMC920": "https://wiki.teltonika-gps.com/images/thumb/5/56/FMC920-QJIBO-2022-09-28-4000x4000-1.png/300px-FMC920-QJIBO-2022-09-28-4000x4000-1.png",
+  "FMP100": "https://wiki.teltonika-gps.com/images/thumb/8/82/FMP100_demo.png/300px-FMP100_demo.png",
+  "FMT100": "https://wiki.teltonika-gps.com/images/thumb/4/46/FMT100-01.png/300px-FMT100-01.png",
+  "FTC134": "https://wiki.teltonika-gps.com/images/thumb/5/57/FTC134_side.png/300px-FTC134_side.png",
+  "FTC305": "https://wiki.teltonika-gps.com/images/thumb/c/cb/FTC305_casing_side.png/300px-FTC305_casing_side.png",
+  "FTC305W": "https://wiki.teltonika-gps.com/images/thumb/3/30/FTC305_no-casing_side.png/300px-FTC305_no-casing_side.png",
+  "FTC880": "https://wiki.teltonika-gps.com/images/thumb/c/cd/FTC880_side.png/300px-FTC880_side.png",
+  "FTC887": "https://wiki.teltonika-gps.com/images/thumb/9/9b/FTC887_side.png/300px-FTC887_side.png",
+  "FTC920": "https://wiki.teltonika-gps.com/images/thumb/f/fc/FTC920_side.png/300px-FTC920_side.png",
+  "FTC921": "https://wiki.teltonika-gps.com/images/thumb/b/b2/FTC921_side.png/300px-FTC921_side.png",
+  "FTC924": "https://wiki.teltonika-gps.com/images/thumb/8/83/FTC924_side.png/300px-FTC924_side.png",
+  "FTC927": "https://wiki.teltonika-gps.com/images/thumb/a/ad/FTC927_side.png/300px-FTC927_side.png",
+  "FTC961": "https://wiki.teltonika-gps.com/images/thumb/1/17/FTC961_side.png/300px-FTC961_side.png",
+  "FTC965": "https://wiki.teltonika-gps.com/images/thumb/e/ee/FTC965_side.png/300px-FTC965_side.png",
+  "ATC700": "https://wiki.teltonika-gps.com/images/thumb/0/0a/ATC700_front.png/300px-ATC700_front.png",
+  "GH5200": "https://wiki.teltonika-gps.com/images/thumb/5/5a/GH5200_tr.png/300px-GH5200_tr.png",
+  "TAT100": "https://wiki.teltonika-gps.com/images/thumb/b/bb/TAT100_BT_SIG.jpg/300px-TAT100_BT_SIG.jpg",
+  "TAT140": "https://wiki.teltonika-gps.com/images/thumb/5/53/TAT140_BT_SIG.jpg/300px-TAT140_BT_SIG.jpg",
+  "TAT240": "https://wiki.teltonika-gps.com/images/thumb/b/bd/TAT240_BT_SIG.jpg/300px-TAT240_BT_SIG.jpg",
+  "TFT100": "https://wiki.teltonika-gps.com/images/thumb/a/a0/TFT100-CAN-side-2023-11-20.png/300px-TFT100-CAN-side-2023-11-20.png",
+  "CAN-CTRL": "https://wiki.teltonika-gps.com/images/thumb/b/bf/CAN-CONTROL_00.png/300px-CAN-CONTROL_00.png",
+  "EXT-CANCTL": "https://wiki.teltonika-gps.com/images/thumb/b/bf/CAN-CONTROL_00.png/300px-CAN-CONTROL_00.png",
+  "ALLCAN300": "https://wiki.teltonika-gps.com/images/thumb/d/dc/ALL-CAN300_07.png/300px-ALL-CAN300_07.png",
+  "EXT-ALC300": "https://wiki.teltonika-gps.com/images/thumb/d/dc/ALL-CAN300_07.png/300px-ALL-CAN300_07.png",
+  "LVCAN200": "https://wiki.teltonika-gps.com/images/thumb/e/ea/LV-CAN200-side-2024-01-08.png/300px-LV-CAN200-side-2024-01-08.png",
+  "EXT-LVC200": "https://wiki.teltonika-gps.com/images/thumb/e/ea/LV-CAN200-side-2024-01-08.png/300px-LV-CAN200-side-2024-01-08.png",
+  "ECAN02": "https://wiki.teltonika-gps.com/images/thumb/6/6b/ECAN02-side-2024-01-09.png/300px-ECAN02-side-2024-01-09.png",
+  "EXT-ECAN02": "https://wiki.teltonika-gps.com/images/thumb/6/6b/ECAN02-side-2024-01-09.png/300px-ECAN02-side-2024-01-09.png",
+  "EYE-BCN": "https://wiki.teltonika-gps.com/images/thumb/5/5a/EYE_Beacon_%281%29.png/300px-EYE_Beacon_%281%29.png",
+  "EXT-EYEBCN": "https://wiki.teltonika-gps.com/images/thumb/5/5a/EYE_Beacon_%281%29.png/300px-EYE_Beacon_%281%29.png",
+  "EYE-BCN-ATX": "https://wiki.teltonika-gps.com/images/thumb/8/8b/BTSID1-ATEX-front-new-2026.png/300px-BTSID1-ATEX-front-new-2026.png",
+  "EXT-EYEBATX": "https://wiki.teltonika-gps.com/images/thumb/8/8b/BTSID1-ATEX-front-new-2026.png/300px-BTSID1-ATEX-front-new-2026.png",
+  "EYE-SNS": "https://wiki.teltonika-gps.com/images/thumb/9/97/BTSMP1-side-2023-12-19.png/300px-BTSMP1-side-2023-12-19.png",
+  "EXT-EYESNSR": "https://wiki.teltonika-gps.com/images/thumb/9/97/BTSMP1-side-2023-12-19.png/300px-BTSMP1-side-2023-12-19.png",
+  "EYE-SNS-ATX": "https://wiki.teltonika-gps.com/images/thumb/1/14/BTSMP1-ATEX-front-new-2026.png/300px-BTSMP1-ATEX-front-new-2026.png",
+  "EXT-EYESATX": "https://wiki.teltonika-gps.com/images/thumb/1/14/BTSMP1-ATEX-front-new-2026.png/300px-BTSMP1-ATEX-front-new-2026.png",
+  "EYE-SNS-EN": "https://wiki.teltonika-gps.com/images/thumb/8/8b/BTSMP1-EN12830-front-new.png/300px-BTSMP1-EN12830-front-new.png",
+  "EXT-EYESE12": "https://wiki.teltonika-gps.com/images/thumb/8/8b/BTSMP1-EN12830-front-new.png/300px-BTSMP1-EN12830-front-new.png",
+  "TSEC-GN8": "https://wiki.teltonika-gps.com/images/thumb/8/81/GN8_render_side_1.png/500px-GN8_render_side_1.png",
+  "TSEC-IMB5": "https://wiki.teltonika-gps.com/images/thumb/8/8f/IM5_render_side_1.png/500px-IM5_render_side_1.png"
 };
 
 function getProductImageUrl(p) {
-  // 1. Власний imageUrl в Firebase
-  if (p.imageUrl) return p.imageUrl;
-  // 2. FMB серія — підтягуємо з wiki
+  // 1. Власний imageUrl в Firebase. У кількох товарів там адреса сторінки, а не картинки
+  if (p.imageUrl && !/teltonika-gps\.com\/(?:\w+\/)?products\//.test(p.imageUrl)) return p.imageUrl;
+  // 2. Teltonika — фото з wiki
   const code = (p.code || '').toUpperCase();
-  for (const [model, url] of Object.entries(FMB_IMAGES)) {
-    if (code.startsWith(model) || code === model) return url;
-  }
-  return null;
+  const model = Object.keys(TLT_IMAGES)
+    .filter(m => code.startsWith(m))
+    .sort((a, b) => b.length - a.length)[0];
+  return model ? TLT_IMAGES[model] : null;
 }
 
 const shortSpec = (t) => (t || '').length > 80 ? t.slice(0, 80).trimEnd() + '…' : (t || '');
