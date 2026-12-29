@@ -4565,6 +4565,20 @@ const BITREK_URL = {
   "BI 310 Cicada":   "https://bitrek.ua/products/bi-310-cicada-v-2/",
   // Контроль пального
   "BI FLB 1000":     "https://bitrek.ua/products/bi-flb-1000-ble/",
+  "BI FLS 700": "https://bitrek.ua/products/bi-flsensor-v-8-2/",
+  "BI FLS 1500": "https://bitrek.ua/products/bi-flsensor-v-8-2/",
+  "BI FLS 3000": "https://bitrek.ua/products/bi-flsensor-v-8-2/",
+  // Трекери, датчики й аксесуари
+  "BI 410 TREK": "https://bitrek.ua/products/bi-410-trek-2/",
+  "BI-BLTCIM": "https://bitrek.ua/products/datchik-bi-bltcim/",
+  "BI-BLTHIM": "https://bitrek.ua/products/datchik-bi-blthim/",
+  "DS18B20": "https://bitrek.ua/products/datchik-temperaturi-ds18b20/",
+  "BLE-TAG": "https://bitrek.ua/products/mitka-ble/",
+  "BLE-TAG-BTN": "https://bitrek.ua/products/mitka-ble-z-knopkoyu/",
+  "CAM-DAHUA": "https://bitrek.ua/products/kamera-dahua-ip/",
+  "CAN-READER": "https://bitrek.ua/products/can-reader-bitrek/",
+  "CAN-READER-L": "https://bitrek.ua/products/can-reader-light-bitrek/",
+  "NOZZLE": "https://bitrek.ua/products/zchituvach-nozzle-bitrek/",
 };
 
 // Старі адреси виробників, які вже не працюють. У Firestore могли лишитися такі
@@ -5736,15 +5750,42 @@ const TLT_IMAGES = {
   "TSEC-IMB5": "https://wiki.teltonika-gps.com/images/thumb/8/8f/IM5_render_side_1.png/500px-IM5_render_side_1.png"
 };
 
+// Фото Bitrek із bitrek.ua, ключі великими літерами
+const BITREK_IMAGES = {
+  "BI 310 CICADA": "https://bitrek.ua/wp-content/uploads/2026/08/img_8290-300x300.png",
+  "BI 410 TREK": "https://bitrek.ua/wp-content/uploads/2026/07/410-300x225.png",
+  "BI 420 TREK": "https://bitrek.ua/wp-content/uploads/2026/07/420-1-300x248.png",
+  "BI 450 TREK": "https://bitrek.ua/wp-content/uploads/2026/06/450-4-300x225.png",
+  "BI 480 CONNECT": "https://bitrek.ua/wp-content/uploads/2026/07/480_3-300x225.png",
+  "BI 522 L TREK": "https://bitrek.ua/wp-content/uploads/2026/07/mg_8507-300x225.png",
+  "BI 530 C TREK": "https://bitrek.ua/wp-content/uploads/2026/07/530-2-300x225.png",
+  "BI 530 R TREK": "https://bitrek.ua/wp-content/uploads/2026/07/530-2-300x225.png",
+  "BI 868 TREK": "https://bitrek.ua/wp-content/uploads/2026/07/kopiya-dsc_1850_-300x248.png",
+  "BI 910 TREK": "https://bitrek.ua/wp-content/uploads/2026/07/910-300x225.png",
+  "BI FLB 1000": "https://bitrek.ua/wp-content/uploads/2026/07/dut-4-2-300x225.png",
+  "BI FLS": "https://bitrek.ua/wp-content/uploads/2026/07/dut-4-1-300x225.png",
+  "BI-BLTCIM": "https://bitrek.ua/wp-content/uploads/2026/08/mg_9977-1-300x225.png",
+  "BI-BLTHIM": "https://bitrek.ua/wp-content/uploads/2026/08/mg_9976-300x225.png",
+  "BLE-TAG": "https://bitrek.ua/wp-content/uploads/2026/07/mitka-ble--300x200.png",
+  "BLE-TAG-BTN": "https://bitrek.ua/wp-content/uploads/2026/07/ble-z-knopkoyu-1-300x209.png",
+  "CAM-DAHUA": "https://bitrek.ua/wp-content/uploads/2026/08/mg_9855-300x225.png",
+  "CAN-READER": "https://bitrek.ua/wp-content/uploads/2026/07/b3-300x300.png",
+  "CAN-READER-L": "https://bitrek.ua/wp-content/uploads/2026/08/tiv_8251-300x225.png",
+  "DS18B20": "https://bitrek.ua/wp-content/uploads/2026/08/datchik-temperaturi-ds18b20-300x269.png",
+  "MNVR S360": "https://bitrek.ua/wp-content/uploads/2026/07/dsc_2592-300x200.png",
+  "NOZZLE": "https://bitrek.ua/wp-content/uploads/2026/07/b3-300x300.png"
+};
+const PRODUCT_IMAGES = { ...TLT_IMAGES, ...BITREK_IMAGES };
+
 function getProductImageUrl(p) {
   // 1. Власний imageUrl в Firebase. У кількох товарів там адреса сторінки, а не картинки
   if (p.imageUrl && !/teltonika-gps\.com\/(?:\w+\/)?products\//.test(p.imageUrl)) return p.imageUrl;
-  // 2. Teltonika — фото з wiki
+  // 2. Фото виробника за кодом товару
   const code = (p.code || '').toUpperCase();
-  const model = Object.keys(TLT_IMAGES)
+  const model = Object.keys(PRODUCT_IMAGES)
     .filter(m => code.startsWith(m))
     .sort((a, b) => b.length - a.length)[0];
-  return model ? TLT_IMAGES[model] : null;
+  return model ? PRODUCT_IMAGES[model] : null;
 }
 
 const shortSpec = (t) => (t || '').length > 80 ? t.slice(0, 80).trimEnd() + '…' : (t || '');
