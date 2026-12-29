@@ -877,8 +877,9 @@ body[data-role="client"] .price-cur { display: none; }
 .sol-card ul { margin: 4px 0 10px; padding-left: 18px; font-size: 13px; line-height: 1.55; color: var(--text-2); }
 .sol-price { margin-top: auto; font-size: 20px; font-weight: 700; color: var(--text); }
 .sol-price small { display: block; font-size: 12px; font-weight: 400; color: var(--text-2); }
-#sec-obd [id^=plug-] { scroll-margin-top: 70px; }
+#sec-plug [id^=plug-] { scroll-margin-top: 70px; }
 @media (min-width: 769px) { .sol-one { max-width: max(244px, calc((100% - 24px) / 3)); } }
+.sol-link { padding: 0; border: 0; background: none; font: inherit; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sol-wide { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .sol-card .btn-add-cart { width: 100%; min-height: 42px; margin-top: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--accent-strong); border: 1px solid #c3d9f7; border-radius: 8px; }
 .sol-card .btn-add-cart:hover { background: var(--accent-bg); }
@@ -3829,6 +3830,8 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
       <!-- ══ СТОРІНКИ РІШЕНЬ ══ -->
       <div class="page-section" id="sec-electro"></div>
       <div class="page-section" id="sec-obd"></div>
+      <div class="page-section" id="sec-plug"></div>
+      <div class="page-section" id="sec-rent"></div>
 
       <!-- ══ TARIFFS ══ -->
       <div class="page-section" id="sec-tariffs">
@@ -4774,7 +4777,7 @@ const SECTION_LABELS = {
   drp:'ДРП — Датчики палива', configurator:'Конфігуратор',
   navixy:'Navixy Platform',
   wiki:'Wiki / База знань', contacts:'Контакти', privacy:'Політика конфіденційності',
-  electro:'Електротранспорт', obd:'Трекери без монтажу',
+  electro:'Електротранспорт', obd:'OBD-трекери з даними авто', plug:'Базові трекери без монтажу', rent:'Оренда обладнання',
   kits:'Готові рішення', cargo:'Cargo', 'other-brands':'Ігла', tsec:'Teltonika Security'
 };
 
@@ -4983,17 +4986,17 @@ function goToProduct(brand, code) {
 }
 
 // ══════════════════════════════════════════════
-// СТОРІНКИ РІШЕНЬ: #electro і #obd
+// СТОРІНКИ РІШЕНЬ: #electro, #obd, #plug, #rent
 // Ціни беруться з каталогу й тарифів, тут лише тексти
 // ══════════════════════════════════════════════
 const SOLUTIONS = {
   electro: { icon: 'plug', title: 'Електротранспорт', text: 'Скутери, велосипеди, навантажувачі: трекери Teltonika E-Mobility і дані батареї', render: solutionElectro },
-  obd:     { icon: 'bolt', title: 'Трекери без монтажу', text: 'Роз’єм OBD, прикурювач або клеми акумулятора. Розрахунок: купити чи орендувати', render: solutionObd },
+  obd:     { icon: 'bolt', title: 'OBD-трекери з даними авто', text: 'Пробіг, паливо й діагностика з бортового комп’ютера', render: solutionObd },
+  plug:    { icon: 'battery', title: 'Базові трекери без монтажу', text: 'Прикурювач, клеми акумулятора або роз’єм OBD. Показують місце й поїздки', render: solutionPlug },
+  rent:    { icon: 'box', title: 'Оренда обладнання', text: 'Базовий трекер без купівлі. Датчики й аксесуари додаються окремо', render: solutionRent },
 };
 // Читаємо одразу: showSection нижче перепише адресу
 const LINKED_SOLUTION = SOLUTIONS[location.hash.slice(1)] ? location.hash.slice(1) : null;
-// Разовий платіж за підключення орендованого трекера, ₴ з ПДВ
-const RENT_FEE = { FMB003: 1650, FMC003: 2200 };
 
 const solProduct = code => (window.products || []).find(p => p.code === code);
 const solTariff  = code => TARIFFS_DATA.find(t => t.code === code && t.active !== false);
@@ -5049,7 +5052,6 @@ function renderSolution(id) {
   typed.forEach(([name, value]) => { const e = sec.querySelector(`[name="${name}"]`); if (e) e.value = value; });
   if (msg) sec.querySelector('.sol-msg').textContent = msg;
   if (focus) sec.querySelector(`[name="${focus}"]`)?.focus();
-  if (id === 'obd') renderObdCalc();
 }
 function renderActiveSolution() {
   const id = document.querySelector('.page-section.active')?.id.replace('sec-', '');
@@ -5118,6 +5120,36 @@ function solutionObd() {
     ['FMB003', 'FMB003', '2G', ['Пробіг з одометра й рівень палива', 'Найменший OBD-трекер Teltonika']],
     ['FMB001', 'FMB001', '2G', ['Дані діагностики авто']],
   ];
+  return solutionPage('obd', 'OBD-трекери з даними авто',
+    'Трекер вставляється в діагностичний роз’єм, проводку авто не чіпаємо. Із сумісних машин приходять справжній пробіг з одометра й рівень палива.',
+    `<h2 class="home-title">Трекери, що читають дані авто</h2>
+     <p class="sol-text" style="margin:0 0 12px">Пробіг з одометра й рівень палива передають FMC003 і FMB003. Якщо потрібні лише місце й поїздки, подивіться <button class="sol-link" onclick="showSection('plug')">базові трекери без монтажу</button>.</p>
+     ${solCards(obdData)}
+     <h2 class="home-title">FMB003 чи FMC003</h2>
+     <div class="sol-scroll"><table class="sol-table">
+       <thead><tr><th></th><th>FMB003</th><th>FMC003</th></tr></thead><tbody>
+       ${row('Зв’язок', '2G', '4G LTE Cat 1 і 2G')}
+       ${row('Розмір, мм', '52,6 × 29,1 × 26', '67,2 × 49,6 × 25')}
+       ${row('Вага', '30 г', '63 г')}
+       ${row('Параметри OBD', 'до 32', 'до 32')}
+     </tbody></table></div>
+     <p class="sol-text">FMC003 помітно більший. Біля педалей його легко зачепити ногою, тому ми ставимо його через подовжувач OBD і ховаємо за панель. Подовжувач продається окремо, ціну уточнюємо під замовлення.</p>
+     <h2 class="home-title">Що видно з FMB003 і FMC003</h2>
+     <div class="sol-grid sol-wide">${data.map(([t, x]) => `<div class="sol-card"><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
+     <h2 class="home-title">Починаємо з 2–3 авто</h2>
+     <ol class="sol-steps">
+       <li>Ви надсилаєте список авто: марка, модель, рік. Ми звіряємо його з переліком сумісності Teltonika.</li>
+       <li>Ставимо трекери на 2–3 машини різних марок.</li>
+       <li>Ви отримуєте звіт, які дані передає кожна з них.</li>
+       <li>Після цього вирішуєте щодо решти парку.</li>
+     </ol>
+     <p class="sol-text">Точний набір даних видно лише після встановлення: він залежить від марки, року й комплектації.</p>`,
+    { title: 'Перевірити ваші авто', text: 'Залиште телефон і перелічіть марки. Скажемо, з яких машин прийдуть пробіг і паливо.',
+      label: 'Які авто й скільки', placeholder: '12 Skoda Octavia 2019, 5 Renault Master 2021' });
+}
+
+// Трекери, які показують лише місце й поїздки
+function solutionPlug() {
   const obdPlace = [
     ['FMC800', 'FMC800', '4G', ['Місце й поїздки', 'Акумулятор 170 мА·год']],
     ['FMB010', 'FMB010', '2G', ['Місце й поїздки', 'Акумулятор 170 мА·год, Bluetooth']],
@@ -5133,82 +5165,32 @@ function solutionObd() {
     ['FMT100G', 'FMT100 з гіроскопом', '2G', ['Живлення 10–30 В', 'Корпус захищений від води']],
   ];
   const jump = (id, name) => `<button onclick="document.getElementById('${id}').scrollIntoView({ block: 'start' })">${name}</button>`;
-  return solutionPage('obd', 'Трекери без монтажу',
-    'Вставляються в роз’єм OBD чи прикурювач або кріпляться на клеми акумулятора. Проводку авто не чіпаємо.',
-    `<div class="home-chips">${jump('plug-obd', 'Роз’єм OBD')}${jump('plug-lighter', 'Прикурювач')}${jump('plug-battery', 'Клеми акумулятора')}${jump('plug-rent', 'Купити чи орендувати')}</div>
-     <h2 class="home-title" id="plug-obd">Роз’єм OBD: читають дані авто</h2>
-     <p class="sol-text" style="margin:0 0 12px">FMC003 і FMB003 беруть із сумісних машин справжній пробіг з одометра й рівень палива.</p>
-     ${solCards(obdData)}
-     <h2 class="home-title">Роз’єм OBD: лише місце й поїздки</h2>
-     <p class="sol-text" style="margin:0 0 12px">Від роз’єму беруть тільки живлення. Пробіг рахують за GPS, рівня палива не бачать.</p>
-     ${solCards(obdPlace)}
+  return solutionPage('plug', 'Базові трекери без монтажу',
+    'Вмикаються в прикурювач, кріпляться на клеми акумулятора або вставляються в роз’єм OBD. Показують, де авто і куди їздило.',
+    `<div class="home-chips">${jump('plug-lighter', 'Прикурювач')}${jump('plug-battery', 'Клеми акумулятора')}${jump('plug-obd', 'Роз’єм OBD')}</div>
+     <p class="sol-text" style="margin-top:14px">Пробіг ці трекери рахують за GPS, рівня палива й кодів помилок не бачать. Для цього є <button class="sol-link" onclick="showSection('obd')">OBD-трекери з даними авто</button>.</p>
      <h2 class="home-title" id="plug-lighter">Прикурювач</h2>
      <div class="sol-one">${solCards(lighter)}</div>
      <h2 class="home-title" id="plug-battery">Клеми акумулятора</h2>
-     <p class="sol-text" style="margin:0 0 12px">Зазвичай стоять під капотом, у салоні їх не видно. Показують місце й поїздки, даних діагностики не читають.</p>
+     <p class="sol-text" style="margin:0 0 12px">Зазвичай стоять під капотом, у салоні їх не видно.</p>
      ${solCards(battery)}
-     <h2 class="home-title">FMB003 чи FMC003</h2>
-     <div class="sol-scroll"><table class="sol-table">
-       <thead><tr><th></th><th>FMB003</th><th>FMC003</th></tr></thead><tbody>
-       ${row('Зв’язок', '2G', '4G LTE Cat 1 і 2G')}
-       ${row('Розмір, мм', '52,6 × 29,1 × 26', '67,2 × 49,6 × 25')}
-       ${row('Вага', '30 г', '63 г')}
-       ${row('Параметри OBD', 'до 32', 'до 32')}
-     </tbody></table></div>
-     <p class="sol-text">FMC003 помітно більший. Біля педалей його легко зачепити ногою, тому ми ставимо його через подовжувач OBD і ховаємо за панель. Подовжувач продається окремо, ціну уточнюємо під замовлення.</p>
-     <h2 class="home-title">Що видно з FMB003 і FMC003</h2>
-     <div class="sol-grid sol-wide">${data.map(([t, x]) => `<div class="sol-card"><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
-     <h2 class="home-title" id="plug-rent">Купити чи орендувати</h2>
-     <p class="sol-text" style="margin:0 0 12px">В оренду даємо FMB003 і FMC003.</p>
-     <div id="obd-calc"></div>
-     <h2 class="home-title">Починаємо з 2–3 авто</h2>
-     <ol class="sol-steps">
-       <li>Ви надсилаєте список авто: марка, модель, рік. Ми звіряємо його з переліком сумісності Teltonika.</li>
-       <li>Ставимо трекери на 2–3 машини різних марок.</li>
-       <li>Ви отримуєте звіт, які дані передає кожна з них.</li>
-       <li>Після цього вирішуєте щодо решти парку.</li>
-     </ol>
-     <p class="sol-text">Точний набір даних видно лише після встановлення: він залежить від марки, року й комплектації.</p>`,
-    { title: 'Перевірити ваші авто', text: 'Залиште телефон і перелічіть марки. Скажемо, з яких машин прийдуть пробіг і паливо.',
-      label: 'Які авто й скільки', placeholder: '12 Skoda Octavia 2019, 5 Renault Master 2021' });
+     <h2 class="home-title" id="plug-obd">Роз’єм OBD</h2>
+     <p class="sol-text" style="margin:0 0 12px">Від роз’єму беруть тільки живлення, даних авто не читають.</p>
+     ${solCards(obdPlace)}
+     <p class="sol-text">Не хочете купувати трекер? Є <button class="sol-link" onclick="showSection('rent')">оренда обладнання</button>.</p>`,
+    { title: 'Підібрати трекер', text: 'Напишіть, які у вас авто і що хочете бачити. Підкажемо модель.',
+      label: 'Які авто й скільки', placeholder: '3 легкові авто, потрібні місце й поїздки' });
 }
 
-let _obdCars = 10, _obdMonths = 24;
-function renderObdCalc() {
-  const box = document.getElementById('obd-calc');
-  const buyFee = solTariff('TAR-FUEL')?.price, rentFee = solTariff('TAR-RENT')?.price;
-  const rows = Object.keys(RENT_FEE).map(code => ({ code, price: solPrice(code) })).filter(r => r.price);
-  if (!solSeesPrices() || !buyFee || !rentFee || !rows.length) {
-    box.innerHTML = `<p class="sol-text" style="margin-top:0">Якщо купити трекер, старт дорожчий, а абонплата нижча. Оренда навпаки: невеликий разовий платіж і вища абонплата. ${document.body.classList.contains('guest') ? 'Розрахунок для вашого парку відкриється після входу.' : ''}</p>`;
-    return;
-  }
-  const buyAt  = (r, m) => (r.price + buyFee * m) * _obdCars;
-  const rentAt = (r, m) => (RENT_FEE[r.code] + rentFee * m) * _obdCars;
-  const line = (name, cell) => `<tr><th>${name}</th>${rows.map(r => `<td class="num">${cell(r)}</td>`).join('')}</tr>`;
-  const pair = (r, mine, other) => `<span class="${mine <= other ? 'best' : ''}">${fmt(mine)} ₴</span>`;
-  const even = r => Math.ceil((r.price - RENT_FEE[r.code]) / (rentFee - buyFee));
-  if (!box.querySelector('form')) {
-    box.innerHTML = `<form class="sol-form" onsubmit="return false">
-        <label>Скільки авто<input name="cars" type="number" inputmode="numeric" min="1" max="999" value="${_obdCars}" oninput="obdCalcInput(this.form)"></label>
-        <label>На який строк<select name="months" onchange="obdCalcInput(this.form)">
-          ${[12, 24, 36].map(m => `<option value="${m}" ${m === _obdMonths ? 'selected' : ''}>${m} ${plural(m, 'місяць', 'місяці', 'місяців')}</option>`).join('')}</select></label>
-      </form><div class="sol-scroll" id="obd-calc-table"></div>`;
-  }
-  document.getElementById('obd-calc-table').innerHTML = `<table class="sol-table">
-      <thead><tr><th></th>${rows.map(r => `<th class="num">${r.code}</th>`).join('')}</tr></thead><tbody>
-      ${line('Купівля, на старті', r => fmt(buyAt(r, 0)) + ' ₴')}
-      ${line('Оренда, на старті', r => fmt(rentAt(r, 0)) + ' ₴')}
-      ${line(`Купівля за ${_obdMonths} міс`, r => pair(r, buyAt(r, _obdMonths), rentAt(r, _obdMonths)))}
-      ${line(`Оренда за ${_obdMonths} міс`, r => pair(r, rentAt(r, _obdMonths), buyAt(r, _obdMonths)))}
-      ${rentFee > buyFee ? line('Купівля вигідніша', r => even(r) > 0 ? `з ${even(r)}-го місяця` : 'одразу') : ''}
-      </tbody></table>
-    <p class="sol-text">Суми на весь парк, з ПДВ, за сьогоднішнім курсом. Абонплата за авто: ${fmt(buyFee)} ₴ на місяць зі своїм трекером, ${fmt(rentFee)} ₴ з орендованим. SIM-карта й зв’язок входять в абонплату. Подовжувач OBD сюди не враховано.</p>
-    <p class="sol-text">Орендований трекер лишається власністю ТОВ «ТРЕКАВТО», разовий платіж не повертається. Несправний міняємо за свій рахунок, за втрачений або розбитий треба відшкодувати вартість.</p>`;
-}
-function obdCalcInput(form) {
-  _obdCars = Math.min(999, Math.max(1, parseInt(form.cars.value, 10) || 1));
-  _obdMonths = Number(form.months.value);
-  renderObdCalc();
+function solutionRent() {
+  return solutionPage('rent', 'Оренда обладнання',
+    'GPS-трекер можна не купувати, а взяти в оренду.',
+    `<div class="sol-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
+       <div class="sol-card"><h3>Що даємо в оренду</h3><p>Зазвичай це базові трекери: показують, де авто, поїздки й стоянки.</p></div>
+       <div class="sol-card"><h3>Датчики й аксесуари</h3><p>Додаються окремо, якщо орендований трекер їх підтримує. Перевіримо сумісність до встановлення.</p></div>
+     </div>`,
+    { title: 'Дізнатися про оренду', text: 'Напишіть, скільки у вас авто і що хочете контролювати. Підберемо трекер і назвемо вартість.',
+      label: 'Які авто й скільки', placeholder: '10 легкових авто, потрібні місце й поїздки' });
 }
 
 async function sendSolutionRequest(e, id) {
