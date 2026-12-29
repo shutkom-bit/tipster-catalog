@@ -2294,7 +2294,7 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
   #acc-antennas, #acc-power, #acc-mount,
   #extra-can, #extra-rfid, #extra-sos,
   #extra-sensors, #extra-eye,
-  #drp-bitrek-table, #drp-igla-table, #drp-teltonika-table,
+  #fuel-wired, #fuel-ble, #fuel-parts, #fuel-trackers,
   #cfg-table-wrap {
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
@@ -2321,6 +2321,7 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
   .db-cards td.c-tag  { order: 3; justify-self: end; align-self: center; margin-top: 10px; }
   .db-cards td.c-wide { grid-column: 1 / -1; order: 4; margin-top: 8px; }
   .db-cards td.c-wide:empty { display: none; }
+  .db-cards td.c-col { display: none; }
   .db-cards td.c-pu { order: 5; }
   .db-cards td.c-ru { order: 6; }
   .db-cards td.c-btn { order: 9; grid-column: 1 / -1; position: static; background: none !important; box-shadow: none; }
@@ -2700,10 +2701,6 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
         Cargo
         <span class="count" id="cnt-cargo">0</span>
       </div>
-      <div class="nav-item" id="nav-other-brands" onclick="showSection('other-brands')" style="display:none">
-        Ігла
-        <span class="count" id="cnt-other-brands">0</span>
-      </div>
       <div class="nav-item" id="nav-tsec" onclick="showSection('tsec')" style="display:none">
         Teltonika Security
         <span class="count" id="cnt-tsec">0</span>
@@ -2712,6 +2709,10 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
 
     <div class="sidebar-section">
       <div class="sidebar-section-label">Каталог</div>
+      <div class="nav-item" onclick="showSection('fuel')">
+        Датчики палива
+        <span class="count" id="cnt-fuel">0</span>
+      </div>
       <div class="nav-item" onclick="showSection('accessories')">
         Аксесуари та обладнання
       </div>
@@ -2723,9 +2724,6 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
       </div>
       <div class="nav-item" onclick="showSection('install')">
         Монтаж та сервіс
-      </div>
-      <div class="nav-item" onclick="showSection('drp')">
-        ДРП
       </div>
       <div class="nav-item" onclick="showSection('configurator')">
         Конфігуратор
@@ -3055,6 +3053,7 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
             <option value="Аксесуари">Аксесуари</option>
           </select>
         </div>
+        <button class="home-tile accent" onclick="showSection('fuel')" style="width:100%;margin-bottom:14px"><b>Датчики палива Bitrek</b><span>FLSensor і бездротовий FLB зібрані разом з «Іглою» на окремій сторінці</span></button>
         <div id="bit-table-wrap"></div>
       </div>
 
@@ -3083,26 +3082,6 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
         <div id="cargo-table-wrap"></div>
       </div>
 
-      <div class="page-section" id="sec-other-brands">
-        <div class="page-header">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--text)" id="other-brands-title">Ігла</span>
-          </div>
-          <div class="page-subtitle" style="font-size:13.5px;line-height:1.65;color:var(--text-2);max-width:820px">
-            Обладнання від додаткових виробників та партнерів TIPSTER.
-          </div>
-        </div>
-        <div class="filters-row" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <div class="search-box">
-            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-3)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
-            <input type="text" id="other-search" placeholder="Пошук…" oninput="renderOtherBrands()">
-          </div>
-          <select id="other-brand-filter" onchange="renderOtherBrands()" style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:var(--bg-card);cursor:pointer;outline:none">
-            <option value="">Всі бренди</option>
-          </select>
-        </div>
-        <div id="other-brands-table-wrap"></div>
-      </div>
       <div class="page-section" id="sec-accessories">
         <div class="page-header">
           <div class="page-title">Аксесуари та обладнання</div>
@@ -3264,72 +3243,39 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
         </div>
       </div>
 
-      <!-- ══════════ ДРП ══════════ -->
-      <div class="page-section" id="sec-drp">
+      <!-- ══════════ ДАТЧИКИ ПАЛИВА ══════════ -->
+      <div class="page-section" id="sec-fuel">
         <div class="page-header">
-          <div class="page-title">ДРП — Датчики рівня палива</div>
-          <div class="page-subtitle">Провідні та бездротові датчики рівня палива для інтеграції з GPS-трекерами. Підтримка RS485, 1-Wire, BLE та аналогового виходу.</div>
+          <div class="page-title">Датчики палива</div>
+          <div class="page-subtitle">Датчики рівня палива (ДРП) «Ігла» і Bitrek ставлять у бак. Трекер передає рівень на платформу, там видно заправки, зливи й витрату.</div>
         </div>
 
         <div class="callout callout-blue">
-          <div>Датчики Bitrek BI FLSensor v.8 доступні в трьох довжинах: 700, 1500 та 3000 мм. Бездротовий BI FLB (BLE 5.4) не потребує прокладки кабелів і підтримує заміну батареї.</div>
+          <div><strong>Як вибрати довжину.</strong> Виміряйте глибину бака в місці, де стоятиме датчик, і беріть модель не коротшу. Під час монтажу зонд обрізають так, щоб до дна лишалося 1–2 см. Після обрізання датчик калібрують, а бак тарують.</div>
         </div>
 
         <div class="section">
-          <div class="section-title">Bitrek — Датчики палива</div>
-          <div class="section-desc" style="margin-bottom:0">Провідні та бездротові датчики Bitrek. Ціни в USD (партнер з ПДВ / РРЦ з ПДВ).</div>
-          <div id="drp-bitrek-table" style="margin-top:0"></div>
+          <div class="section-title">Дротові датчики, RS-485</div>
+          <div class="section-desc">Від коротких до довгих. Підключаються до трекера з портом RS-485, список таких трекерів є внизу сторінки. Гарантія: «Ігла» 36 місяців, Bitrek 24.</div>
+          <div id="fuel-wired"></div>
         </div>
 
-        
-
-        <div class="section">
-          <div class="section-title">Ігла — Ємкісні датчики рівня палива</div>
-          <div class="section-desc">Українське виробництво. Ємнісні датчики серії ДРП «Ігла-ІІІ» (серія D та H) для вимірювання рівня бензину, дизелю, пічного палива та масел. RS-485 інтерфейс, точність ±0.7%, гарантія 36 місяців, пожиттєва технічна підтримка.</div>
-
-
-          <!-- Порівняльна таблиця датчиків ДРП -->
-          <div style="overflow-x:auto;margin-bottom:20px"><table class="db-table">
-            <thead><tr>
-              <th>Модель</th><th>Довжина</th><th>Інтерфейс</th><th>Точність</th><th>Гарантія</th><th>Особливості</th>
-            </tr></thead>
-            <tbody>
-              <tr>
-                <td class="cell-code">ДРП «Ігла» 400/700/1000 мм</td>
-                <td>400, 700, 1000 мм</td>
-                <td><span class="tag">RS-485</span></td>
-                <td>±0.7%</td><td>36 міс.</td>
-                <td>Для малих і середніх баків, легкові/вантажні авто</td>
-              </tr>
-              <tr>
-                <td class="cell-code">ДРП «Ігла» 1500/2000 мм</td>
-                <td>1500, 2000 мм</td>
-                <td><span class="tag">RS-485</span></td>
-                <td>±0.7%</td><td>36 міс.</td>
-                <td>Для великих баків, вантажна техніка</td>
-              </tr>
-              <tr>
-                <td class="cell-code">ДРП «Ігла» 3000 мм</td>
-                <td>3000 мм</td>
-                <td><span class="tag">RS-485</span></td>
-                <td>±0.7%</td><td>36 міс.</td>
-                <td>Для цистерн та надвеликих баків</td>
-              </tr>
-              <tr style="background:var(--sidebar-bg)">
-                <td colspan="6" style="padding:10px 12px;font-size:12px;color:var(--text-2)">
-                  <strong>Сумісні трекери:</strong> будь-який трекер з портом RS-485 — Teltonika FMB1xx, FMB2xx, FMB14x, FMB15x, FMB24x, FMC13x, FMC15x, FMC23x, FMC25x; Bitrek BI 530R/530C/810/820/910/920 TREK та інші.
-                </td>
-              </tr>
-            </tbody>
-          </table></div>
-
-          <div id="drp-igla-table"></div>
+        <div class="section" id="fuel-ble-section">
+          <div class="section-title">Бездротові датчики, BLE</div>
+          <div class="section-desc">Кабель від бака до трекера не потрібен. Bitrek пише, що FLB працює з трекерами, які мають BLE. Якщо ваш трекер не Bitrek, спитайте менеджера перед замовленням.</div>
+          <div id="fuel-ble"></div>
         </div>
 
         <div class="section">
-          <div class="section-title">Сумісні трекери Teltonika (RS485)</div>
-          <div class="section-desc">Моделі Teltonika з підтримкою RS485 для підключення провідних датчиків палива.</div>
-          <div id="drp-teltonika-table"></div>
+          <div class="section-title">Кабелі, конфігуратор і монтаж «Ігла»</div>
+          <div class="section-desc">Датчик «Ігла» продається комплектом. Окремо беріть конфігуратор для налаштування, запасні кабелі або ще один датчик на той самий порт.</div>
+          <div id="fuel-parts"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Трекери для дротових датчиків</div>
+          <div class="section-desc">Моделі з каталогу, у яких є порт RS-485.</div>
+          <div id="fuel-trackers"></div>
         </div>
       </div>
 
@@ -4785,11 +4731,11 @@ const SECTION_LABELS = {
   accessories:'Аксесуари та обладнання', extra:'Додаткове обладнання',
   'tel-acc':'Аксесуари Teltonika',
   tariffs:'Тарифи', install:'Монтаж та сервіс',
-  drp:'ДРП — Датчики палива', configurator:'Конфігуратор',
+  fuel:'Датчики палива', configurator:'Конфігуратор',
   navixy:'Navixy Platform',
   wiki:'Wiki / База знань', contacts:'Контакти', privacy:'Політика конфіденційності',
   electro:'Електротранспорт', obd:'OBD-трекери з даними авто', plug:'Базові трекери без монтажу', rent:'Оренда обладнання', partner:'Умови для партнерів',
-  kits:'Готові рішення', cargo:'Cargo', 'other-brands':'Ігла', tsec:'Teltonika Security'
+  kits:'Готові рішення', cargo:'Cargo', tsec:'Teltonika Security'
 };
 
 // Fallback for hideOverlays (overridden by Firebase module when loaded)
@@ -5452,12 +5398,11 @@ function showSection(id) {
   if (id === 'teltonika')    renderTeltonika();
   if (id === 'bitrek')       renderBitrek();
   if (id === 'cargo')        renderCargo();
-  if (id === 'other-brands') renderOtherBrands();
   if (id === 'tsec')         renderTsec();
   if (id === 'accessories')  { renderAccessories(); renderExtra(); }
   if (id === 'tel-acc')      { renderTelAcc(); }
   if (id === 'extra')        { showSection('accessories'); return; }
-  if (id === 'drp')          renderDRP();
+  if (id === 'fuel')         renderFuel();
   if (id === 'configurator') renderConfigurator();
   if (id === 'overview')     renderOverview();
   if (id === 'search')       renderSearch();
@@ -5672,16 +5617,10 @@ function isIgla(brand) {
 function renderOverview() {
   const _p = window.products || [];
   const tlt = _p.filter(p => p.brand === 'Teltonika' && !['CAN адаптери','EYE сенсори'].includes(p.series||''));
-  const bit = _p.filter(p => p.brand === 'Bitrek');
+  const bit = _p.filter(p => p.brand === 'Bitrek' && !isFuelSensor(p)); // датчики палива мають свою сторінку
   document.getElementById('cnt-teltonika').textContent = tlt.length;
   document.getElementById('cnt-bitrek').textContent = bit.length;
   const igla = _p.filter(p => isIgla(p.brand));
-  const navIglaOv = document.getElementById('nav-other-brands');
-  const cntIglaOv = document.getElementById('cnt-other-brands');
-  if(navIglaOv) navIglaOv.style.display = igla.length>0?'':'none';
-  if(cntIglaOv) cntIglaOv.textContent = igla.length;
-  const cntIgla = document.getElementById('cnt-igla');
-  if (cntIgla) cntIgla.textContent = igla.length;
   const { eur, usd } = getRates();
   document.getElementById('home-rates').textContent = `Курс: EUR ${eur.toFixed(2)} ₴, USD ${usd.toFixed(2)} ₴`;
   document.getElementById('home-chips').innerHTML = 'Швидкий пошук: ' +
@@ -5692,7 +5631,7 @@ function renderOverview() {
     ${icon ? homeIcon(icon) : ''}<b>${title}</b><span>${text}</span>
     ${count && _p.length ? `<span class="home-count">${count} ${plural(count, 'товар', 'товари', 'товарів')}</span>` : ''}</button>`;
   document.getElementById('home-cats').innerHTML =
-    Object.entries(HOME_CATS).map(([id, c]) => tile(`openCategory('${id}')`, c.icon, c.title, c.text, _p.filter(c.test).length)).join('') +
+    Object.entries(HOME_CATS).map(([id, c]) => tile(id === 'fuel' ? `showSection('fuel')` : `openCategory('${id}')`, c.icon, c.title, c.text, _p.filter(c.test).length)).join('') +
     tile("showSection('tsec')", 'shield', 'Сигналізації', 'Teltonika Security для авто й дому', _p.filter(p => p.brand === 'Teltonika Security').length);
   document.getElementById('home-help').innerHTML =
     tile("showSection('kits')", 'box', 'Готові рішення', 'Комплекти під задачу: трекер, SIM і перший місяць платформи', null, 'accent') +
@@ -5705,9 +5644,9 @@ function renderOverview() {
   const brand = b => _p.filter(p => p.brand === b).length;
   document.getElementById('home-brands').innerHTML =
     tile("showSection('teltonika')", '', 'Teltonika', 'Трекери для транспорту й вантажів', tlt.length) +
-    tile("showSection('bitrek')", '', 'Bitrek', 'Трекери, датчики палива, відео', brand('Bitrek')) +
+    tile("showSection('bitrek')", '', 'Bitrek', 'Трекери, датчики, відео', bit.length) +
     tile("showSection('cargo')", '', 'CARGO', 'Автономні маяки й трекери', brand('CARGO')) +
-    tile("showSection('other-brands')", '', 'Ігла', 'Датчики рівня палива', igla.length);
+    tile("showSection('fuel')", '', 'Ігла', 'Датчики палива', igla.length);
 }
 
 // ════════════════════════════════════════════════════════
@@ -5791,13 +5730,15 @@ function priceCells(p) {
           <td class="cell-retail c-btn">${cartButton(p.code, cartId(p))}</td>`;
 }
 
-function buildTable(items, urlMap, showSpec) {
+// cols: додаткові колонки [[заголовок, товар => текст], ...]; на телефоні сховані, те саме є в назві та описі
+function buildTable(items, urlMap, showSpec, cols = []) {
   if (!items.length) return `<div class="no-results">Нічого не знайдено</div>`;
   return `<table class="db-table db-cards">
     <thead><tr>
       <th>Назва${showSpec ? ' і характеристики' : ''}</th>
       <th>Код / артикул</th>
       <th class="c-tag">Серія</th>
+      ${cols.map(([title]) => `<th>${title}</th>`).join('')}
       ${PRICE_HEAD}
     </tr></thead>
     <tbody>
@@ -5823,6 +5764,7 @@ function buildTable(items, urlMap, showSpec) {
           </div></td>
           <td class="cell-code c-code">${p.code}${p.article && p.article !== '—' && p.article !== p.code ? `<div class="code-article">${p.article}</div>` : ''}</td>
           <td class="c-tag"><span class="tag">${p.program || p.series}</span></td>
+          ${cols.map(([, get]) => `<td class="c-col">${get(p)}</td>`).join('')}
           ${priceCells(p)}
         </tr>`;
       }).join('')}
@@ -5873,16 +5815,6 @@ function sortBitrek(items) {
     return (a.name||'').localeCompare(b.name||'', 'uk');
   });
 }
-function sortIgla(items) {
-  // ДВРП спочатку, потім аксесуари
-  const isDRP = p => (p.series||'').includes('ДВРП') || (p.series||'').includes('ДРП');
-  return items.slice().sort((a, b) => {
-    const catA = isDRP(a) ? 0 : 1;
-    const catB = isDRP(b) ? 0 : 1;
-    if (catA !== catB) return catA - catB;
-    return (a.name||'').localeCompare(b.name||'', 'uk');
-  });
-}
 
 function renderTeltonika() {
   const q = document.getElementById('tlt-search').value.trim().toLowerCase();
@@ -5905,7 +5837,7 @@ function renderTeltonika() {
 function renderBitrek() {
   const q = document.getElementById('bit-search').value.trim().toLowerCase();
   const series = document.getElementById('bit-series').value;
-  const items = (window.products||[]).filter(p => p.brand === 'Bitrek')
+  const items = (window.products||[]).filter(p => p.brand === 'Bitrek' && !isFuelSensor(p))
     .filter(p => !series || p.series === series)
     .filter(p => !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || (p.article||'').toLowerCase().includes(q));
   const sortedBit = sortBitrek(items);
@@ -5982,26 +5914,6 @@ function renderTsec() {
   if (wrapH) wrapH.innerHTML = buildTable(homeItems, TSEC_URL, true);
 }
 
-function renderOtherBrands() {
-  const q      = (document.getElementById('other-search')?.value || '').trim().toLowerCase();
-  const brand  = document.getElementById('other-brand-filter')?.value || '';
-
-  // Тільки Ігла
-  const items = (window.products||[])
-    .filter(p => isIgla(p.brand))
-    .filter(p => !brand || p.brand === brand)
-    .filter(p => !q || (p.name||'').toLowerCase().includes(q) ||
-                       (p.code||'').toLowerCase().includes(q) ||
-                       (p.article||'').toLowerCase().includes(q));
-
-  // Оновити заголовок
-  const title = document.getElementById('other-brands-title');
-  if (title) title.textContent = 'Ігла';
-
-  const wrap = document.getElementById('other-brands-table-wrap');
-  const sortedIgla = sortIgla(items);
-  if (wrap) wrap.innerHTML = buildTable(sortedIgla, {}, true);
-}
 
 
 function makeCard(item, currency='USD') {
@@ -6386,7 +6298,7 @@ const PROD_META = {
   "FTC920":["4G"],"FTC921":["4G","90V"],"FTC924":["4G"],"FTC927":["4G"],
   "FTC961":["4G","IP67"],"FTC965":["4G","IP67"],
   "FTC880":["4G"],"FTC887":["4G"],
-  "FTC134":["4G","RS485","RS232","1-Wire"],
+  "FTC134":["4G","CAN","1-Wire"],
   "FTC305":["4G","CAN"],"FTC305W":["4G","CAN"],
   // Assets
   "TAT100":["2G"],"TAT100B":["2G"],"TAT140":["4G"],"TAT240":["4G"],
@@ -6407,20 +6319,34 @@ const PROD_META = {
 };
 
 // ════════════════════════════════════════════════════════
-//  RENDER DRP
+//  ДАТЧИКИ ПАЛИВА
 // ════════════════════════════════════════════════════════
-function renderDRP() {
-  // Bitrek fuel sensors
-  const bitrekFuel = (window.products||[]).filter(p => p.brand==='Bitrek' && (p.series==='ДРП' || p.program==='Паливо'));
-  document.getElementById('drp-bitrek-table').innerHTML = buildTable(bitrekFuel, BITREK_URL, false);
+const isFuelSensor = p => p.series === 'ДРП';
+// Довжини беремо з назви: «ДРП «Ігла» 1500, 2000 мм» → [1500, 2000]
+const fuelLengths = p => ((p.name || '').match(/\d{3,4}/g) || []).map(Number);
 
-  // Ігла sensors (all — ДРП + accessories)
-  const iglaAll = (window.products||[]).filter(p => isIgla(p.brand));
-  document.getElementById('drp-igla-table').innerHTML = buildTable(iglaAll, {}, false);
+function renderFuel() {
+  const all = window.products || [];
+  const len = p => fuelLengths(p)[0] || 9999;
+  const sensors = all.filter(isFuelSensor)
+    .sort((a, b) => len(a) - len(b) || a.brand.localeCompare(b.brand, 'uk'));
+  const isBle = p => /BLE/.test(p.name + ' ' + p.spec);
+  const cols = [['Довжина, мм', p => fuelLengths(p).join(', ') || '—']];
+  const ble = sensors.filter(isBle);
+  document.getElementById('fuel-wired').innerHTML = buildTable(sensors.filter(p => !isBle(p)), BITREK_URL, true, cols);
+  document.getElementById('fuel-ble-section').style.display = ble.length ? '' : 'none';
+  document.getElementById('fuel-ble').innerHTML = buildTable(ble, BITREK_URL, true, cols);
 
-  // Teltonika with RS485 (compatible with fuel sensors)
-  const tltRS = (window.products||[]).filter(p => p.brand==='Teltonika' && (PROD_META[p.code]||[]).includes('RS485'));
-  document.getElementById('drp-teltonika-table').innerHTML = buildTable(tltRS, TELTONIKA_URL, false);
+  const partOrder = ['Конфігуратор', 'Монтаж', 'Кабелі', 'Температура'];
+  const parts = all.filter(p => isIgla(p.brand) && !isFuelSensor(p))
+    .sort((a, b) => partOrder.indexOf(a.program) - partOrder.indexOf(b.program) || a.name.localeCompare(b.name, 'uk'));
+  document.getElementById('fuel-parts').innerHTML = buildTable(parts, {}, true);
+
+  // TFT100 з RS-485 призначений для батарей електротранспорту, тут він зайвий
+  const rs485 = all.filter(p => (PROD_META[p.code] || []).includes('RS485') && !p.code.startsWith('TFT'));
+  document.getElementById('fuel-trackers').innerHTML = buildTable(
+    [...sortTeltonika(rs485.filter(p => p.brand === 'Teltonika')), ...sortBitrek(rs485.filter(p => p.brand === 'Bitrek'))],
+    { ...TELTONIKA_URL, ...BITREK_URL }, true);
 }
 
 // ════════════════════════════════════════════════════════
@@ -6642,7 +6568,7 @@ function onRateChange() {
   if (id === 'teltonika')    renderTeltonika();
   if (id === 'bitrek')       renderBitrek();
   if (id === 'cargo')        { if(typeof renderCargo==='function') renderCargo(); }
-  if (id === 'other-brands') { if(typeof renderOtherBrands==='function') renderOtherBrands(); }
+  if (id === 'fuel')         renderFuel();
   if (id === 'tsec')         { if(typeof renderTsec==='function') renderTsec(); }
   if (id === 'accessories')  { renderAccessories(); renderExtra(); }
   if (id === 'tel-acc')      { renderTelAcc(); }
@@ -6811,6 +6737,9 @@ function registerCartItem(item) {
 }
 
 function addToCartById(id) {
+  // Комплекти додають товари, таблиці яких ще могли не відкривати: тоді беремо з каталогу
+  const p = cartRegistry.has(id) ? null : [...products, ...accessoryItems()].find(x => x.code === id);
+  if (p) cartRegistry.set(id, { code: p.code, article: p.article || p.code, name: p.name, spec: p.spec || '', partnerPrice: p.partnerPrice, retailPrice: p.retailPrice, currency: p.currency, note: null });
   const item = cartRegistry.get(id);
   if (item) addToCart(item);
 }
@@ -7861,9 +7790,8 @@ async function loadFirestoreProducts() {
     // Лічильники sidebar
     const knownBrands = new Set(['Teltonika','Bitrek','CARGO','Ігла','Igla','ІГЛА','igla','Teltonika Security']);
     const tltCount   = window.products.filter(p => p.brand==='Teltonika').length;
-    const bitCount   = window.products.filter(p => p.brand==='Bitrek').length;
+    const bitCount   = window.products.filter(p => p.brand==='Bitrek' && !isFuelSensor(p)).length;
     const cargoCount = window.products.filter(p => p.brand==='CARGO').length;
-    const iglaCount  = window.products.filter(p => isIgla(p.brand)).length;
     const tsecCount  = window.products.filter(p => p.brand==='Teltonika Security').length;
 
     const setCount = (id,n) => { const el=document.getElementById(id); if(el) el.textContent=n; };
@@ -7873,8 +7801,7 @@ async function loadFirestoreProducts() {
     setCount('cnt-bitrek',    bitCount);
     setVis('nav-cargo',        cargoCount > 0);
     setCount('cnt-cargo',      cargoCount);
-    setVis('nav-other-brands', iglaCount > 0);
-    setCount('cnt-other-brands', iglaCount);
+    setCount('cnt-fuel',       window.products.filter(isFuelSensor).length);
     setVis('nav-tsec',  tsecCount > 0);
     setCount('cnt-tsec', tsecCount);
 
@@ -7886,9 +7813,8 @@ async function loadFirestoreProducts() {
       if (id==='teltonika')    renderTeltonika();
       if (id==='bitrek')       renderBitrek();
       if (id==='cargo')        renderCargo();
-      if (id==='other-brands') renderOtherBrands();
       if (id==='tsec')         renderTsec();
-      if (id==='drp')          renderDRP();
+      if (id==='fuel')         renderFuel();
       if (id==='kits')         { renderPOD(); renderPOD2(); }
       if (SOLUTIONS[id])       renderSolution(id);
     }
@@ -7909,7 +7835,7 @@ function clearCatalog() {
   renderAll();
   // Решта розділів могла лишитися на сторінці з цінами попереднього користувача
   Object.keys(SOLUTIONS).forEach(id => { document.getElementById('sec-' + id).innerHTML = ''; });
-  [renderSearch, renderCargo, renderOtherBrands, renderTsec, renderDRP].forEach(f => { try { f(); } catch(e) {} });
+  [renderSearch, renderCargo, renderTsec, renderFuel].forEach(f => { try { f(); } catch(e) {} });
 }
 
 function showCatalogError(on) {
