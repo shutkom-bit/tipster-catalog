@@ -5775,7 +5775,16 @@ const BITREK_IMAGES = {
   "MNVR S360": "https://bitrek.ua/wp-content/uploads/2026/07/dsc_2592-300x200.png",
   "NOZZLE": "https://bitrek.ua/wp-content/uploads/2026/07/b3-300x300.png"
 };
-const PRODUCT_IMAGES = { ...TLT_IMAGES, ...BITREK_IMAGES };
+// Фото CARGO із cargo-ufc.com
+const CARGO_IMAGES = {
+  "CASEUNITCU3": "https://res2.weblium.site/res/6520000b85d9280017550b3d/695e20456c8937fe2f27b98a_optimized_930",
+  "CS3F": "https://res2.weblium.site/res/6520000b85d9280017550b3d/65390770211603001631fe77_optimized_1396",
+  "CS3FM": "https://res2.weblium.site/res/6520000b85d9280017550b3d/653907cfe9ae1a0017c448fb_optimized_1396",
+  "CU3": "https://res2.weblium.site/res/6520000b85d9280017550b3d/653905ae7014ec0017d080f8_optimized_1396",
+  "CU3S": "https://res2.weblium.site/res/6520000b85d9280017550b3d/653663eea8c19d00170797a0_optimized_1396",
+  "SCS3": "https://res2.weblium.site/res/6520000b85d9280017550b3d/65390656160eb90016a1c645_optimized_1396"
+};
+const PRODUCT_IMAGES = { ...TLT_IMAGES, ...BITREK_IMAGES, ...CARGO_IMAGES };
 
 function getProductImageUrl(p) {
   // 1. Власний imageUrl в Firebase. У кількох товарів там адреса сторінки, а не картинки
