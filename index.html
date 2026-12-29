@@ -19,11 +19,13 @@
   /* Текст */
   --text: #1a1c21;
   --text-2: #5e6673;
-  --text-3: #9ea5b1;
+  --text-3: #6b7482;
   
   /* Акцентний синій Navixy */
   --accent: #2571d0;
   --accent-bg: #e9f2ff;
+  /* Темніший відтінок акценту для кнопок: білий текст на ньому добре читається */
+  --accent-strong: color-mix(in srgb, var(--accent) 72%, #0b2f66);
   
   /* Кольори тегів та статусів */
   --tag-blue: #e9f2ff;
@@ -288,12 +290,13 @@ body {
 .page-inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 40px 40px 80px;
+  padding: 32px 64px 80px 40px; /* праворуч місце під кнопку чату */
 }
 
 .page-header {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
+.page-section .page-inner { padding: 0 !important; }
 
 .page-emoji { font-size: 48px; margin-bottom: 10px; display: block; }
 
@@ -420,17 +423,22 @@ body {
 .db-table th {
   padding: 8px 12px;
   text-align: left;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
   white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
 }
-.db-table th:hover { color: var(--text); }
+@media (min-width: 769px) and (max-width: 1100px) {
+  .db-cards .c-tag { display: none; } /* місце для опису */
+  .db-cards th { white-space: normal; }
+}
+@media (min-width: 769px) {
+  /* Шапка лишається на екрані під час прокручування */
+  .db-cards thead th { position: sticky; top: 0; z-index: 3; background: var(--sidebar-bg); box-shadow: inset 0 -1px var(--border); }
+  .db-table-wrap { overflow: visible; }
+  .db-cards th.cell-partner, .db-cards th.cell-retail,
+  .db-cards td.c-pu, .db-cards td.c-ru, .db-cards td.c-btn { text-align: right; }
+}
 
 .db-table tbody tr {
   border-bottom: 1px solid var(--border-light);
@@ -444,13 +452,8 @@ body {
   vertical-align: middle;
 }
 
-.cell-name {
-  font-weight: 500;
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  flex-direction: column;
-}
+.cell-name { font-weight: 500; }
+.name-row { display: flex; align-items: flex-start; gap: 12px; }
 
 .cell-name-top {
   display: flex;
@@ -470,10 +473,11 @@ body {
 .cell-name a:hover .link-icon { color: var(--accent); }
 
 .cell-spec {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-2);
-  line-height: 1.4;
-  max-width: 300px;
+  line-height: 1.45;
+  max-width: 560px;
+  font-weight: 400;
 }
 
 /* ── Product image thumbnail ── */
@@ -540,18 +544,13 @@ body {
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
-  border-radius: 3px;
+  border-radius: 4px;
   font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
+  background: var(--tag-gray);
+  color: var(--tag-gray-text);
 }
-.tag-blue   { background: var(--tag-blue);   color: var(--tag-blue-text); }
-.tag-green  { background: var(--tag-green);  color: var(--tag-green-text); }
-.tag-orange { background: var(--tag-orange); color: var(--tag-orange-text); }
-.tag-purple { background: var(--tag-purple); color: var(--tag-purple-text); }
-.tag-red    { background: var(--tag-red);    color: var(--tag-red-text); }
-.tag-gray   { background: var(--tag-gray);   color: var(--tag-gray-text); }
-
 .cell-price-eur {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12px;
@@ -560,20 +559,17 @@ body {
 }
 .price-sep { color: var(--text-3); margin: 0 3px; }
 
-.cell-partner {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1d6b3a;
+.cell-partner, .cell-retail {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.cell-retail {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 13px;
-  font-weight: 600;
-  color: #a83232;
-  white-space: nowrap;
-}
+td.cell-partner { font-weight: 600; color: var(--text); }
+td.cell-retail  { font-weight: 400; color: var(--text-2); }
+/* Клієнт бачить лише РРЦ: це його основна ціна */
+body[data-role="client"] td.cell-retail { font-weight: 600; color: var(--text); }
+.price-cur { display: block; margin-top: 1px; font-size: 12px; font-weight: 400; color: var(--text-2); }
+body[data-role="client"] .price-cur { display: none; }
 
 .no-results {
   text-align: center;
@@ -655,8 +651,8 @@ body {
   font-size: 13px;
   font-weight: 600;
 }
-.card-price-val.partner { color: #1d6b3a; }
-.card-price-val.retail  { color: #a83232; }
+.card-price-val.partner { color: var(--text); }
+.card-price-val.retail  { color: var(--text-2); }
 .card-price-eur {
   font-size: 10px;
   color: var(--text-3);
@@ -1014,7 +1010,7 @@ body {
   letter-spacing: 0.01em;
 }
 .cart-send-btn:not([disabled]) {
-  background: #1a6ef5;
+  background: var(--accent);
   color: #fff;
   cursor: pointer;
   opacity: 1;
@@ -1247,16 +1243,17 @@ body {
   transition: all 0.15s;
   white-space: nowrap;
 }
-.btn-add-cart:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-.btn-add-cart.in-cart { background: var(--accent-bg); color: var(--accent); border-color: #c3d9f7; }
+.btn-add-cart:hover { background: var(--accent-strong); color: #fff; border-color: var(--accent-strong); }
+.btn-add-cart.in-cart { background: var(--accent-bg); color: var(--accent-strong); border-color: #c3d9f7; }
 .db-table .btn-add-cart {
   margin-top: 0; min-height: 34px; min-width: 92px; padding: 6px 10px;
-  justify-content: center; font-size: 12px; font-weight: 600; color: var(--accent); border-color: #c3d9f7;
+  justify-content: center; font-size: 12px; font-weight: 600; color: var(--accent-strong); border-color: #c3d9f7;
 }
 .db-table .btn-add-cart:hover { color: #fff; }
 /* Кнопка видна, навіть коли таблиця ширша за екран */
-.db-cards td.c-btn { position: sticky; right: 0; background: var(--bg); box-shadow: inset 0 -1px var(--border-light); }
-.db-cards tr:hover td.c-btn { background: var(--row-hover); }
+.db-cards tbody tr { background: var(--bg); }
+.db-cards td.c-btn { position: sticky; right: 0; z-index: 1; background: inherit; box-shadow: inset 0 -1px var(--border-light); }
+.db-cards td.c-code { white-space: nowrap; }
 .code-article { font-size: 11px; color: var(--text-3); white-space: nowrap; }
 
 /* ── Рядок кошика ── */
@@ -1449,7 +1446,7 @@ body[data-role="admin"] th.cell-retail { display: table-cell !important; }
   font-family: 'IBM Plex Mono', monospace;
   font-size: 26px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--text);
   line-height: 1;
 }
 .tariff-period { font-size: 11px; color: var(--text-3); margin-top: 3px; }
@@ -2283,24 +2280,19 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
   .db-cards td.c-wide:empty { display: none; }
   .db-cards td.c-pu { order: 5; }
   .db-cards td.c-ru { order: 6; }
-  .db-cards td.c-pc { order: 7; }
-  .db-cards td.c-rc { order: 8; }
   .db-cards td.c-btn { order: 9; grid-column: 1 / -1; position: static; background: none !important; box-shadow: none; }
   body[data-role="partner"] .db-cards td.cell-partner,
-  body[data-role="partner"] .db-cards td.cell-price-eur,
   body[data-role] .db-cards td.cell-retail { display: block !important; }
   .db-cards td.c-pu, .db-cards td.c-ru { margin-top: 12px; font-size: 17px; }
-  .db-cards td.c-pc, .db-cards td.c-rc { font-size: 12px; font-weight: 400 !important; color: var(--text-2) !important; }
   .db-cards td.c-pu::before, .db-cards td.c-ru::before {
     content: attr(data-l); display: block; margin-bottom: 2px;
     font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 400; color: var(--text-2);
   }
-  body[data-role="partner"] .db-cards td.c-ru { font-size: 14px; color: var(--text-2); align-self: end; }
   .db-cards td.c-btn .btn-add-cart {
     width: 100%; min-height: 44px; margin-top: 12px; font-size: 14px !important;
-    background: #1a6ef5; border-color: #1a6ef5; color: #fff;
+    background: var(--accent-strong); border-color: var(--accent-strong); color: #fff;
   }
-  .db-cards td.c-btn .btn-add-cart.in-cart { background: var(--accent-bg); color: var(--accent); border-color: #c3d9f7; }
+  .db-cards td.c-btn .btn-add-cart.in-cart { background: var(--accent-bg); color: var(--accent-strong); border-color: #c3d9f7; }
   .db-cards .prod-img-thumb { width: 64px; height: 64px; }
   .db-cards .cell-name-top { font-size: 15px; font-weight: 600; flex-wrap: wrap; }
   .db-cards .cell-spec { font-size: 13px !important; line-height: 1.45; max-width: none; margin-top: 3px; }
@@ -2453,42 +2445,20 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
   50% { transform: scale(1.15); }
 }
 
-/* ── Бейдж АКЦІЯ ── */
-.promo-badge {
-  display:inline-flex;align-items:center;gap:3px;
-  padding:2px 7px;border-radius:4px;
-  font-size:9px;font-weight:800;
-  text-transform:uppercase;letter-spacing:0.06em;
-  background:linear-gradient(90deg,#ef4444,#f97316);
-  color:#fff;margin-left:6px;vertical-align:middle;
-  box-shadow:0 1px 4px rgba(239,68,68,0.35);
-  white-space:nowrap;animation:promo-glow 2.5s ease-in-out infinite;
+/* ── Бейджі біля назви ── */
+.promo-badge, .new-badge, .out-badge {
+  padding: 1px 7px; border-radius: 4px; margin-left: 4px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
 }
-@keyframes promo-glow {
-  0%,100% { box-shadow:0 1px 4px rgba(239,68,68,0.35); }
-  50%      { box-shadow:0 1px 10px rgba(239,68,68,0.65); }
-}
-tr.promo-row td:first-child { position:relative; }
-tr.promo-row { background:rgba(239,68,68,0.035) !important; }
-
-/* ── Бейдж NEW ── */
-.new-badge {
-  display:inline-flex;align-items:center;gap:2px;
-  padding:2px 6px;border-radius:4px;
-  font-size:9px;font-weight:800;
-  text-transform:uppercase;letter-spacing:0.06em;
-  background:linear-gradient(90deg,#2563eb,#06b6d4);
-  color:#fff;margin-left:6px;vertical-align:middle;
-  box-shadow:0 1px 4px rgba(37,99,235,0.35);
-  white-space:nowrap;
-}
-tr.new-row { background:rgba(37,99,235,0.03) !important; }
+.promo-badge { background: var(--tag-orange); color: var(--tag-orange-text); }
+.new-badge   { background: var(--accent-bg); color: var(--accent); }
+.out-badge   { background: var(--tag-gray); color: var(--tag-gray-text); }
 
 /* ═══════════════════════════ AI CHAT WIDGET ═══════════════════════════ */
 #ai-chat-btn {
-  position: fixed; bottom: 24px; right: 24px; z-index: 10000;
-  width: 52px; height: 52px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), #06b6d4);
+  position: fixed; bottom: 16px; right: 10px; z-index: 10000;
+  width: 46px; height: 46px; border-radius: 50%; color: #fff;
+  background: var(--accent);
   border: none; cursor: pointer; box-shadow: 0 4px 16px rgba(0,84,166,0.35);
   display: flex; align-items: center; justify-content: center;
   transition: transform 0.2s, box-shadow 0.2s;
@@ -2519,7 +2489,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
 
 #ai-chat-header {
   padding: 14px 16px; display: flex; align-items: center; gap: 10px;
-  background: linear-gradient(90deg, var(--accent), #0369a1);
+  background: var(--accent);
   color: #fff; flex-shrink: 0;
 }
 #ai-chat-header .chat-avatar {
@@ -2674,7 +2644,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <div class="nav-item active" onclick="showSection('overview')">
         Головна
       </div>
-      <div class="nav-item" onclick="showSection('kits')" style="color:var(--accent);font-weight:600">Готові рішення</div>
+      <div class="nav-item" onclick="showSection('kits')">Готові рішення</div>
       <div class="nav-item" onclick="showSection('teltonika')">
         Teltonika
         <span class="count" id="cnt-teltonika">0</span>
@@ -2702,9 +2672,8 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <div class="nav-item" onclick="showSection('accessories')">
         Аксесуари та обладнання
       </div>
-      <div class="nav-item" id="nav-tel-acc" onclick="showSection('tel-acc')" style="color:#0f8644;font-weight:500">
+      <div class="nav-item" id="nav-tel-acc" onclick="showSection('tel-acc')">
         Аксесуари Teltonika
-      </div>
       </div>
       <div class="nav-item" onclick="showSection('tariffs')">
         Тарифи
@@ -2718,11 +2687,10 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <div class="nav-item" onclick="showSection('configurator')">
         Конфігуратор
       </div>
-
     </div>
 
-    <div style="padding:2px 8px 6px">
-      <div class="nav-item" onclick="showSection('navixy')" style="color:var(--accent);font-weight:600">
+    <div style="padding:12px 0 6px">
+      <div class="nav-item" onclick="showSection('navixy')" style="margin:0 8px">
         Navixy Platform
       </div>
   
@@ -2742,7 +2710,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
                 Документація Navixy <span style="font-size:9px;color:var(--text-3)">↗</span>
               </div>
               <div class="nav-item nav-sub" onclick="showSection('wiki'); scrollToWikiSection('tsec')">
-                🔒 Teltonika Security
+                Teltonika Security
               </div>
       
               <div class="nav-item nav-sub" onclick="window.open('https://wiki.teltonika-gps.com/view/Main_Page','_blank')">
@@ -2762,6 +2730,8 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
           </div>
     </div>
   </div>
+
+</div><!-- /меню, що прокручується -->
 
 <div class="sidebar-rates">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
@@ -2970,12 +2940,12 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <div class="page-section" id="sec-teltonika">
         <div class="page-header">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#0054A6">TELTONIKA</span>
-            <span style="background:#e8f0fb;color:#0054A6;border:1px solid #b3cdf5;font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;white-space:nowrap">✓ Офіційний партнер</span>
+            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--text)">TELTONIKA</span>
+            <span style="background:var(--accent-bg);color:var(--accent);border:1px solid transparent;font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;white-space:nowrap">✓ Офіційний партнер</span>
           </div>
           <div class="page-subtitle" style="font-size:13.5px;line-height:1.65;color:var(--text-2);max-width:820px">
             <strong>ТРЕКАВТО — офіційний партнер та реселер компанії
-            <a href="https://teltonika-gps.com" target="_blank" style="color:#0054A6;font-weight:600">Teltonika</a></strong>
+            <a href="https://teltonika-gps.com" target="_blank" style="color:var(--accent);font-weight:600">Teltonika</a></strong>
             — лідера у виробництві обладнання для GPS-моніторингу та телематики.
             У нашому каталозі представлені сертифіковані GPS-трекери та супутні аксесуари з <strong>гарантією якості 24 місяці</strong>.
             Ми пропонуємо надійні рішення для контролю транспорту, персоналу та майна з <strong>розширеним функціоналом безпеки</strong>.
@@ -3013,12 +2983,12 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <div class="page-section" id="sec-bitrek">
         <div class="page-header">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#1a3a6b">BITREK</span>
-            <span style="background:#eaf0f8;color:#1a3a6b;border:1px solid #a8bed8;font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;white-space:nowrap">✓ Офіційний партнер</span>
+            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--text)">BITREK</span>
+            <span style="background:var(--accent-bg);color:var(--accent);border:1px solid transparent;font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;white-space:nowrap">✓ Офіційний партнер</span>
           </div>
           <div class="page-subtitle" style="font-size:13.5px;line-height:1.65;color:var(--text-2);max-width:820px">
             <strong>ТРЕКАВТО — офіційний партнер та реселер компанії
-            <a href="https://bitrek.ua" target="_blank" style="color:#1a3a6b;font-weight:600">Bitrek</a></strong>,
+            <a href="https://bitrek.ua" target="_blank" style="color:var(--accent);font-weight:600">Bitrek</a></strong>,
             національного виробника GPS-обладнання, вже протягом <strong>15 років</strong>.
             У каталозі представлені сертифіковані GPS-трекери та аксесуари з <strong>гарантією якості 24 місяці</strong>.
           </div>
@@ -3046,7 +3016,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <div class="page-section" id="sec-cargo">
         <div class="page-header">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--accent)">Cargo</span>
+            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--text)">Cargo</span>
           </div>
           <div class="page-subtitle" style="font-size:13.5px;line-height:1.65;color:var(--text-2);max-width:820px">
             Український виробник M2M-пристроїв з 2012 року займається розробкою та виробництвом пристроїв для GPS-моніторингу. Зарекомендував себе на ринку як надійний виробник та постачальник національного виробництва.
@@ -3070,7 +3040,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <div class="page-section" id="sec-other-brands">
         <div class="page-header">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--accent)" id="other-brands-title">Ігла</span>
+            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--text)" id="other-brands-title">Ігла</span>
           </div>
           <div class="page-subtitle" style="font-size:13.5px;line-height:1.65;color:var(--text-2);max-width:820px">
             Обладнання від додаткових виробників та партнерів TIPSTER.
@@ -3123,18 +3093,18 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <div class="page-section" id="sec-tel-acc">
         <div class="page-header">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
-            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#0f8644">Аксесуари Teltonika</span>
-            <span style="font-size:12px;background:#e7f6ec;color:#0f8644;padding:3px 10px;border-radius:10px;font-weight:600;border:1px solid #a7f3c8">GPS аксесуари</span>
+            <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--text)">Аксесуари Teltonika</span>
+            <span style="font-size:12px;background:var(--accent-bg);color:var(--accent);padding:3px 10px;border-radius:10px;font-weight:600">GPS аксесуари</span>
           </div>
           <div style="font-size:13.5px;color:var(--text-2);line-height:1.65;max-width:780px">
-            Офіційні аксесуари <a href="https://www.teltonika-gps.com/products/accessories" target="_blank" style="color:#0f8644;text-decoration:none;font-weight:600">Teltonika Telematics ↗</a> — CAN-адаптери, EYE BLE-сенсори та маяки, RFID-зчитувачі для ідентифікації водія. Повністю сумісні з усіма трекерами серій FMB/FMC. Ціни в EUR за курсом ПриватБанк.
+            Офіційні аксесуари <a href="https://www.teltonika-gps.com/products/accessories" target="_blank" style="color:var(--accent);text-decoration:none;font-weight:600">Teltonika Telematics ↗</a> — CAN-адаптери, EYE BLE-сенсори та маяки, RFID-зчитувачі для ідентифікації водія. Повністю сумісні з усіма трекерами серій FMB/FMC. Ціни в EUR за курсом ПриватБанк.
           </div>
         </div>
 
         <!-- Вкладки підрозділів -->
         <div style="display:flex;gap:4px;margin-bottom:20px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:4px;width:fit-content;flex-wrap:wrap">
           <button id="tel-acc-tab-can" onclick="telAccSwitchTab('can')"
-            style="padding:7px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;background:#0f8644;color:#fff;transition:all 0.18s">
+            style="padding:7px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;background:var(--accent);color:#fff;transition:all 0.18s">
             CAN-адаптери
           </button>
           <button id="tel-acc-tab-eye" onclick="telAccSwitchTab('eye')"
@@ -3196,11 +3166,11 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
         <div class="page-inner">
           <div class="page-header">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
-              <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#dc2626">Teltonika Security</span>
-              <span style="font-size:12px;background:#fef2f2;color:#dc2626;padding:3px 10px;border-radius:10px;font-weight:600;border:1px solid #fecaca">🔒 Охоронні системи</span>
+              <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--text)">Teltonika Security</span>
+              <span style="font-size:12px;background:var(--accent-bg);color:var(--accent);padding:3px 10px;border-radius:10px;font-weight:600">Охоронні системи</span>
             </div>
             <div style="font-size:13.5px;color:var(--text-2);line-height:1.65;max-width:700px">
-              Охоронне обладнання <a href="https://www.teltonika-sec.com" target="_blank" style="color:#dc2626;text-decoration:none;font-weight:600">Teltonika Security Systems ↗</a> — автосигналізації з GPS/GSM, панелі охоронної сигналізації для будинку та офісу, бездротові датчики. Офіційний партнер TIPSTER.
+              Охоронне обладнання <a href="https://www.teltonika-sec.com" target="_blank" style="color:var(--accent);text-decoration:none;font-weight:600">Teltonika Security Systems ↗</a> — автосигналізації з GPS/GSM, панелі охоронної сигналізації для будинку та офісу, бездротові датчики. Офіційний партнер TIPSTER.
             </div>
           </div>
 
@@ -3208,11 +3178,11 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
           <div style="display:flex;gap:4px;margin-bottom:20px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:4px;width:fit-content">
             <button id="tsec-tab-auto" onclick="tsecSwitchTab('auto')"
               style="padding:7px 20px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;background:var(--accent);color:#fff;transition:all 0.18s">
-              🚗 Охорона автомобіля
+              Охорона автомобіля
             </button>
             <button id="tsec-tab-home" onclick="tsecSwitchTab('home')"
               style="padding:7px 20px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;background:transparent;color:var(--text-2);transition:all 0.18s">
-              🏠 Охорона будинку
+              Охорона будинку
             </button>
           </div>
 
@@ -3256,7 +3226,6 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
         </div>
 
         <div class="callout callout-blue">
-          <span class="callout-icon">💡</span>
           <div>Датчики Bitrek BI FLSensor v.8 доступні в трьох довжинах: 700, 1500 та 3000 мм. Бездротовий BI FLB (BLE 5.4) не потребує прокладки кабелів і підтримує заміну батареї.</div>
         </div>
 
@@ -3273,12 +3242,11 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
           <div class="section-desc">Українське виробництво. Ємнісні датчики серії ДРП «Ігла-ІІІ» (серія D та H) для вимірювання рівня бензину, дизелю, пічного палива та масел. RS-485 інтерфейс, точність ±0.7%, гарантія 36 місяців, пожиттєва технічна підтримка.</div>
 
           <div class="callout" style="margin-bottom:16px">
-            <span class="callout-icon">ℹ️</span>
             <div>Ціни вказано в USD з партнерською націнкою 5% (партнер з ПДВ / РРЦ з ПДВ). Оригінальні ціни виробника — в гривнях UAH.</div>
           </div>
 
           <!-- Порівняльна таблиця датчиків ДРП -->
-          <table class="db-table" style="margin-bottom:20px">
+          <div style="overflow-x:auto;margin-bottom:20px"><table class="db-table">
             <thead><tr>
               <th>Модель</th><th>Довжина</th><th>Інтерфейс</th><th>Точність</th><th>Гарантія</th><th>Особливості</th>
             </tr></thead>
@@ -3286,31 +3254,31 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
               <tr>
                 <td class="cell-code">ДРП «Ігла» 400/700/1000 мм</td>
                 <td>400, 700, 1000 мм</td>
-                <td><span class="tag tag-green">RS-485</span></td>
+                <td><span class="tag">RS-485</span></td>
                 <td>±0.7%</td><td>36 міс.</td>
                 <td>Для малих і середніх баків, легкові/вантажні авто</td>
               </tr>
               <tr>
                 <td class="cell-code">ДРП «Ігла» 1500/2000 мм</td>
                 <td>1500, 2000 мм</td>
-                <td><span class="tag tag-green">RS-485</span></td>
+                <td><span class="tag">RS-485</span></td>
                 <td>±0.7%</td><td>36 міс.</td>
                 <td>Для великих баків, вантажна техніка</td>
               </tr>
               <tr>
                 <td class="cell-code">ДРП «Ігла» 3000 мм</td>
                 <td>3000 мм</td>
-                <td><span class="tag tag-green">RS-485</span></td>
+                <td><span class="tag">RS-485</span></td>
                 <td>±0.7%</td><td>36 міс.</td>
                 <td>Для цистерн та надвеликих баків</td>
               </tr>
               <tr style="background:var(--sidebar-bg)">
                 <td colspan="6" style="padding:10px 12px;font-size:12px;color:var(--text-2)">
-                  💡 <strong>Сумісні трекери:</strong> будь-який трекер з портом RS-485 — Teltonika FMB1xx, FMB2xx, FMB14x, FMB15x, FMB24x, FMC13x, FMC15x, FMC23x, FMC25x; Bitrek BI 530R/530C/810/820/910/920 TREK та інші.
+                  <strong>Сумісні трекери:</strong> будь-який трекер з портом RS-485 — Teltonika FMB1xx, FMB2xx, FMB14x, FMB15x, FMB24x, FMC13x, FMC15x, FMC23x, FMC25x; Bitrek BI 530R/530C/810/820/910/920 TREK та інші.
                 </td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
 
           <div id="drp-igla-table"></div>
         </div>
@@ -3331,7 +3299,6 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
         </div>
 
         <div class="callout callout-blue">
-          <span class="callout-icon">🎯</span>
           <div>Оберіть параметри нижче — таблиця автоматично відфільтрує підходящі моделі. Усі ціни перераховуються за поточним курсом.</div>
         </div>
 
@@ -3435,9 +3402,9 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
           </select>
           <select class="filter-select" id="cfg-special" onchange="renderConfigurator()">
             <option value="">Особливості</option>
-            <option value="IP67">🛡 IP67 — водонепроникний</option>
-            <option value="90V">⚡ 90V — широке живлення</option>
-            <option value="Extended">📦 Extended package</option>
+            <option value="IP67">IP67 — водонепроникний</option>
+            <option value="90V">90V — широке живлення</option>
+            <option value="Extended">Extended package</option>
           </select>
           <select class="filter-select" id="cfg-gen" onchange="renderConfigurator()">
             <option value="">2G / 4G</option>
@@ -3479,7 +3446,6 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
 
               <!-- Картка 1: Приватні / малий бізнес -->
               <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:10px">
-                <div style="font-size:22px">🚗</div>
                 <div style="font-size:14px;font-weight:700;color:var(--text)">Приватні особи та малий бізнес</div>
                 <div style="font-size:12.5px;color:var(--text-2);line-height:1.65">
                   GPS-моніторинг особистого або корпоративного автопарку через готову хмарну платформу з помісячною оплатою.
@@ -3499,7 +3465,6 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
 
               <!-- Картка 2: Великий бізнес / держструктури -->
               <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:10px">
-                <div style="font-size:22px">🏢</div>
                 <div style="font-size:14px;font-weight:700;color:var(--text)">Великі компанії та держструктури</div>
                 <div style="font-size:12.5px;color:var(--text-2);line-height:1.65">
                   Масштабовані рішення для автопарків від 50+ одиниць з поглибленою аналітикою, інтеграцією в корпоративні системи та підтримкою 24/7.
@@ -3512,14 +3477,13 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
                 </ul>
                 <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border)">
                   <a href="tel:+380956546644" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:7px;font-size:13px;font-weight:600;text-decoration:none">
-                    📞 Зв'язатися з менеджером
+                    Зв'язатися з менеджером
                   </a>
                 </div>
               </div>
 
               <!-- Картка 3: On-Premise / Enterprise -->
               <div style="background:linear-gradient(135deg,#f0f4ff 0%,#e8f0fb 100%);border:1px solid #c3d9f7;border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:10px">
-                <div style="font-size:22px">🔧</div>
                 <div style="font-size:14px;font-weight:700;color:var(--text)">On-Premise / Enterprise</div>
                 <div style="font-size:12.5px;color:var(--text-2);line-height:1.65">
                   Повне власне впровадження платформи на власній інфраструктурі з максимальним контролем та кастомізацією.
@@ -3532,7 +3496,7 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
                 </ul>
                 <div style="margin-top:auto;padding-top:12px;border-top:1px solid #c3d9f7">
                   <div style="font-size:11px;background:#dbeafe;color:#1d4ed8;padding:6px 10px;border-radius:6px;font-weight:600">
-                    💼 Комерційний запит — індивідуально
+                    Комерційний запит — індивідуально
                   </div>
                   <a href="tel:+380956546644" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;margin-top:8px;background:var(--accent);color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:600;text-decoration:none">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Обговорити проєкт
@@ -3559,7 +3523,6 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
 
             <!-- Callout — партнерська програма -->
             <div class="callout callout-blue" style="max-width:680px">
-              <span class="callout-icon">🤝</span>
               <div>Якщо ви плануєте надавати GPS-моніторинг як послугу своїм клієнтам — зверніться щодо <b>партнерської програми TIPSTER</b>. Партнери отримують доступ до комерційних умов та B2B-інструментів.</div>
             </div>
 
@@ -4407,8 +4370,8 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       <input class="auth-input" type="email" id="fb-reg-email" placeholder="Email" autocomplete="email">
       <input class="auth-input" type="password" id="fb-reg-pass" placeholder="Пароль (мін. 6 символів)" autocomplete="new-password">
         <select class="auth-input" id="fb-reg-role" style="cursor:pointer;color:var(--text)">
-          <option value="partner">🤝 Партнер (оптові ціни)</option>
-          <option value="client">👤 Клієнт (РРЦ ціни)</option>
+          <option value="partner">Партнер (оптові ціни)</option>
+          <option value="client">Клієнт (РРЦ ціни)</option>
         </select>
       <div class="auth-error" id="fb-reg-error"></div>
       <button class="auth-btn" id="fb-reg-btn" onclick="fbRegister()">Зареєструватись</button>
@@ -4424,14 +4387,14 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
 
 <div id="blocked-overlay" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:24px">
   <div class="auth-box" style="text-align:center;max-width:420px">
-    <div style="font-size:48px;margin-bottom:16px">🚫</div>
+    
     <div style="font-family:'IBM Plex Sans',sans-serif;font-weight:800;font-size:20px;color:var(--text);margin-bottom:10px">Акаунт заблокований</div>
     <div style="font-size:13.5px;color:var(--text-2);line-height:1.65;margin-bottom:24px">
       Доступ до каталогу обмежено.<br>
       Якщо ви вважаєте це помилкою — зверніться до менеджера TIPSTER.
     </div>
     <a href="tel:+380956546644" style="display:block;padding:10px 24px;background:var(--accent);color:#fff;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:10px">
-      📞 Зателефонувати менеджеру
+      Зателефонувати менеджеру
     </a>
     <button onclick="if(window.fbSignOut)fbSignOut();" style="padding:8px 24px;background:none;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text-2);cursor:pointer;font-family:inherit;width:100%">
       Вийти з акаунту
@@ -4500,10 +4463,10 @@ tr.new-row { background:rgba(37,99,235,0.03) !important; }
       Після підтвердження натисніть <strong>"Перевірити статус"</strong>.
     </div>
     <button class="auth-btn" onclick="window.refreshUserRole && window.refreshUserRole()" style="background:var(--accent);margin-bottom:8px">
-      🔄 Перевірити статус акаунту
+      Перевірити статус акаунту
     </button>
     <button class="auth-btn" onclick="window._pendingBrowsing=true;hideOverlays();" style="background:var(--sidebar-bg);color:var(--text-2);border:1px solid var(--border);margin-bottom:8px">
-      👁 Переглянути каталог без цін
+      Переглянути каталог без цін
     </button>
     <button onclick="if(window.fbSignOut)fbSignOut();" style="margin-top:4px;background:none;border:none;color:var(--text-3);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline">Вийти з акаунту</button>
   </div>
@@ -4635,41 +4598,6 @@ function fixProductUrl(url, code) {
     .replace(/(teltonika-gps\.com\/products\/trackers)\/obd\/(fm[bc]\d+)/, '$1/obd-data/$2');
 }
 
-const PROGRAM_TAG = {
-  "BASIC":       "tag-gray",
-  "FAST&EASY":   "tag-blue",
-  "OBD":         "tag-orange",
-  "ADVANCED":    "tag-green",
-  "CAN":         "tag-purple",
-  "PROFESSIONAL":"tag-red",
-  "E-MOBILITY":  "tag-blue",
-  "AUTONOMOUS":  "tag-orange",
-  "Оновлення":   "tag-gray",
-  "Standard":    "tag-gray",
-  "Advanced":    "tag-green",
-  "BLE":         "tag-blue",
-  "BLE RS485":   "tag-blue",
-  "CAN BLE":     "tag-purple",
-  "CAN OBD":     "tag-purple",
-  "4G BLE":      "tag-blue",
-  "4G CAN":      "tag-purple",
-  "mNVR":        "tag-red",
-  "Камери":      "tag-orange",
-  "Паливо":      "tag-green",
-  "Температура": "tag-blue",
-  "Темп+Вологість":"tag-blue",
-  "Мітки":       "tag-orange",
-  "CAN":         "tag-purple",
-  "Форсунки":    "tag-gray",
-  "SENSORS":     "tag-blue",
-  "EYE SENSORS": "tag-orange",
-  "RFID":        "tag-orange",
-  "SOS":         "tag-red",
-  "Антена":      "tag-blue",
-  "Кабель":      "tag-gray",
-  "Батарея":     "tag-orange",
-  "Монтаж":      "tag-gray",
-};
 
 // Товари завантажуються з Firebase через loadFirestoreProducts()
 // var, а не let: інакше window.products і products — дві різні змінні,
@@ -4798,7 +4726,7 @@ const SECTION_LABELS = {
   drp:'ДРП — Датчики палива', configurator:'Конфігуратор',
   navixy:'Navixy Platform',
   wiki:'Wiki / База знань', contacts:'Контакти', privacy:'Політика конфіденційності',
-  kits:'Готові рішення'
+  kits:'Готові рішення', cargo:'Cargo', 'other-brands':'Ігла', tsec:'Teltonika Security'
 };
 
 // Fallback for hideOverlays (overridden by Firebase module when loaded)
@@ -4909,7 +4837,7 @@ function addPodToCart() {
   addToCartById('EXT-RELAY');
   addToCartById('SIM-KS');
   addToCartById('TAR-BASE');
-  cartShowToast('✅ Комплект "FMC920 + EYE Beacon" додано до кошика');
+  cartShowToast('Комплект "FMC920 + EYE Beacon" додано до кошика');
   cartOpen();
 }
 
@@ -4980,7 +4908,7 @@ function addPod2ToCart() {
   addToCartById('IGLA-400-1000');
   addToCartById('SIM-VF');
   addToCartById('TAR-BASE');
-  cartShowToast('✅ Комплект "Контроль палива" додано до кошика');
+  cartShowToast('Комплект "Контроль палива" додано до кошика');
   cartOpen();
 }
 
@@ -5019,54 +4947,48 @@ function renderKits() {
   const categories = [
     {
       id: 'instant',
-      icon: '⚡',
+      icon: 'bolt',
       title: 'Миттєво',
-      color: '#f59e0b',
       desc: 'Не потребує монтажу. Підключіть у діагностичний роз\'єм OBD або прикурювач. Ідеально для контролю співробітників на особистих авто.',
       programs: ['OBD', 'FAST&EASY'],
       extraBitrek: []
     },
     {
       id: 'self',
-      icon: '🔧',
+      icon: 'wrench',
       title: 'Самостійно',
-      color: '#22c55e',
       desc: 'Підключіть живлення 12/24В самостійно або у будь-якого автоелектрика за ~20 хвилин. Компактний маячок встановлюється приховано.',
       programs: ['BASIC'],
       extraBitrek: ['BI 522 L TREK', 'BI 530 R TREK', 'BI 420 TREK', 'BI 410 TREK', 'BI 530 C TREK', 'BI 450 TREK', 'BI 910 TREK', 'BI 868 TREK']
     },
     {
       id: 'pro',
-      icon: '👨‍🔧',
+      icon: 'user',
       title: 'Встановлення спеціалістом',
-      color: '#2563eb',
       desc: 'Фахівці авторизованого центру встановлять систему будь-якої складності: датчики палива, ідентифікація водія, тахограф, CAN-шина.',
       programs: ['ADVANCED', 'CAN', 'PROFESSIONAL', 'Advanced'],
       extraBitrek: ['BI 530 C TREK', 'BI 450 TREK']
     },
     {
       id: 'autonomous',
-      icon: '📡',
+      icon: 'battery',
       title: 'Автономний маяк',
-      color: '#8b5cf6',
       desc: 'Працює без постійного живлення від вбудованої батареї. Для відстеження причепів, вантажів, активів та техніки без бортової мережі.',
       programs: ['AUTONOMOUS'],
       extraBitrek: ['BI 310 Cicada']
     },
     {
       id: 'emobility',
-      icon: '🔋',
+      icon: 'plug',
       title: 'E-Mobility',
-      color: '#06b6d4',
       desc: 'Спеціалізовані трекери для електротранспорту, спецтехніки та транспортних засобів з нестандартним живленням.',
       programs: ['E-MOBILITY'],
       extraBitrek: []
     },
     {
       id: 'app',
-      icon: '📱',
+      icon: 'phone',
       title: 'Мобільний додаток',
-      color: '#ec4899',
       desc: 'Встановіть додаток X-GPS TRACKER на смартфон водія. Контроль поїздок за GPS, завдання, відстеження виконання. Без додаткового обладнання.',
       programs: [],
       extraBitrek: [],
@@ -5080,8 +5002,8 @@ function renderKits() {
     if (!cat.isApp) {
       // Teltonika моделі за програмою
       const tlt = allP.filter(p => p.brand === 'Teltonika' && cat.programs.includes(p.program));
-      // Bitrek моделі за назвою
-      const bit = allP.filter(p => p.brand === 'Bitrek' && cat.extraBitrek.includes(p.name));
+      // Bitrek моделі за кодом: назву можуть змінити в адмінці
+      const bit = allP.filter(p => p.brand === 'Bitrek' && cat.extraBitrek.includes(p.code));
       models = [...tlt, ...bit];
     }
 
@@ -5089,11 +5011,11 @@ function renderKits() {
       ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
           <a href="https://play.google.com/store/apps/details?id=com.navixy.xgps.client.app" target="_blank"
              style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--text-2);text-decoration:none">
-            🤖 Android
+            Android
           </a>
           <a href="https://apps.apple.com/us/app/navixy-viewer/id883610994" target="_blank"
              style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--text-2);text-decoration:none">
-            🍎 Apple iOS
+            Apple iOS
           </a>
         </div>`
       : models.length > 0
@@ -5104,7 +5026,7 @@ function renderKits() {
                 const uah = Math.round((p.retailPrice || 0) * rate);
                 return `<div onclick="showSection('${p.brand === 'Teltonika' ? 'teltonika' : 'bitrek'}')"
                   style="padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:5px;font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;white-space:nowrap;transition:border-color 0.15s"
-                  onmouseover="this.style.borderColor='${cat.color}';this.style.color='${cat.color}'"
+                  onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
                   onmouseout="this.style.borderColor='';this.style.color=''"
                   title="${p.name} — від ${uah.toLocaleString('uk-UA')} ₴">${p.code || p.name}</div>`;
               }).join('')}
@@ -5118,9 +5040,9 @@ function renderKits() {
           const min = Math.min(...prices);
           const max = Math.max(...prices);
           return `<div style="font-size:11px;color:var(--text-3);font-family:'IBM Plex Mono',monospace">
-            від <span style="color:var(--accent);font-weight:700">${min.toLocaleString('uk-UA')} ₴</span>
+            від <span style="color:var(--text);font-weight:700">${min.toLocaleString('uk-UA')} ₴</span>
             ${min !== max ? `до ${max.toLocaleString('uk-UA')} ₴` : ''}
-            · ${models.length} моделей
+            · ${models.length} ${plural(models.length, 'модель', 'моделі', 'моделей')}
           </div>`;
         })()
       : '';
@@ -5130,13 +5052,12 @@ function renderKits() {
          onmouseover="this.style.boxShadow='0 4px 20px rgba(0,0,0,0.12)'"
          onmouseout="this.style.boxShadow='none'">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-        <div style="font-size:26px">${cat.icon}</div>
+        <div style="color:var(--accent);display:flex">${homeIcon(cat.icon)}</div>
         <div>
           <div style="font-size:15px;font-weight:700">${cat.title}</div>
-          <div style="width:32px;height:2px;background:${cat.color};border-radius:2px;margin-top:3px"></div>
         </div>
       </div>
-      <div style="font-size:12.5px;color:var(--text-3);line-height:1.6;margin-bottom:14px">${cat.desc}</div>
+      <div style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:14px">${cat.desc}</div>
       ${modelTags}
       ${priceRange}
     </div>`;
@@ -5157,10 +5078,10 @@ async function sendKitOrder(kitName) {
 🕐 ${new Date().toLocaleString('uk-UA')}`;
   try {
     await tgSend(text);
-    alert('✅ Запит надіслано! Наш спеціаліст зв\'яжеться з вами найближчим часом.');
+    alert('Запит надіслано! Наш спеціаліст зв\'яжеться з вами найближчим часом.');
   } catch(e) {
     console.error('sendKitOrder:', e);
-    alert('❌ Запит не надіслано. Спробуйте ще раз або зателефонуйте: 044 451-66-17');
+    alert('Запит не надіслано. Спробуйте ще раз або зателефонуйте: 044 451-66-17');
   }
 }
 
@@ -5179,11 +5100,11 @@ async function sendKitRequest() {
   msg.textContent = 'Надсилаємо…';
   try {
     await tgSend(text);
-    msg.textContent = '✅ Запит надіслано! Очікуйте дзвінок.';
+    msg.textContent = 'Запит надіслано! Очікуйте дзвінок.';
     ['kit-req-name','kit-req-phone','kit-req-task'].forEach(id => { document.getElementById(id).value = ''; });
   } catch(e) {
     console.error('sendKitRequest:', e);
-    msg.textContent = '❌ Запит не надіслано. Спробуйте ще раз або зателефонуйте: 044 451-66-17';
+    msg.textContent = 'Запит не надіслано. Спробуйте ще раз або зателефонуйте: 044 451-66-17';
   }
 }
 
@@ -5287,6 +5208,11 @@ const HOME_ICONS = {
   chip:    '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
   temp:    '<path d="M10 13.5V5a2 2 0 014 0v8.5a4 4 0 11-4 0z"/>',
   camera:  '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/>',
+  bolt:    '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  wrench:  '<path d="M14.5 6.5a4 4 0 005 5L11 20a2.1 2.1 0 01-3-3l8.5-8.5"/><path d="M14.5 6.5A4 4 0 0118 3.2l-2 2.3.5 2 2 .5 2.3-2"/>',
+  user:    '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  plug:    '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/>',
+  phone:   '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
   shield:  '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
   box:     '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
   sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
@@ -5521,50 +5447,50 @@ document.addEventListener('keydown', e => {
 });
 
 
+// Дві колонки цін: гривня, під нею валюта прайсу. Партнерську колонку клієнт не бачить
+const PRICE_HEAD = `<th class="cell-partner">Партнер з ПДВ</th>
+      <th class="cell-retail">РРЦ з ПДВ</th>
+      <th class="cell-retail"></th>`;
+function priceCells(p) {
+  const { partner, retail } = calcPrices(p);
+  return `<td class="cell-partner c-pu" data-l="Партнер з ПДВ">${partnerUah(partner)}<span class="price-cur">${partnerCur(p)}</span></td>
+          <td class="cell-retail c-ru" data-l="РРЦ з ПДВ">${fmt(retail)} ₴<span class="price-cur">${p.retailPrice.toFixed(2)} ${p.currency}</span></td>
+          <td class="cell-retail c-btn">${cartButton(p.code, cartId(p))}</td>`;
+}
+
 function buildTable(items, urlMap, showSpec) {
   if (!items.length) return `<div class="no-results">Нічого не знайдено</div>`;
-  const cur = [...new Set(items.map(p => p.currency))].join(' / ');
   return `<table class="db-table db-cards">
     <thead><tr>
-      <th>Назва${showSpec ? ' / Характеристики':''}</th>
-      <th>Код / Артикул</th>
-      <th>Серія</th>
-      <th class="cell-partner">ПАРТНЕР (${cur}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
-      <th class="cell-price-eur">РРЦ (${cur}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
-      <th class="cell-partner">ПАРТНЕР (₴) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
-      <th class="cell-retail">РРЦ (₴) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
-      <th class="cell-retail"></th>
+      <th>Назва${showSpec ? ' і характеристики' : ''}</th>
+      <th>Код / артикул</th>
+      <th class="c-tag">Серія</th>
+      ${PRICE_HEAD}
     </tr></thead>
     <tbody>
       ${items.map(p => {
-        const { partner, retail } = calcPrices(p);
         const url = fixProductUrl(p.url || (urlMap && urlMap[p.code]) || null, p.code);
-        const tagClass = PROGRAM_TAG[p.program] || 'tag-gray';
         const isPromo = p.promo || PROMO_CODES.has(p.code);
         const isNew   = p.isNew || NEW_CODES.has(p.code);
         const isOut   = p.inStock === false;
-        const promoBadge  = isPromo ? '<span class="promo-badge">🔥 Акція</span>' : (isNew ? '<span class="new-badge">✨ Новинка</span>' : '');
-        const inStockBadge = isOut ? '<span style="font-size:10px;background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:4px;margin-left:6px;font-weight:600;white-space:nowrap">⚠ Немає</span>' : '';
+        const promoBadge  = isPromo ? '<span class="promo-badge">Акція</span>' : (isNew ? '<span class="new-badge">Новинка</span>' : '');
+        const inStockBadge = isOut ? '<span class="out-badge">Немає в наявності</span>' : '';
         const nameHtml = url
           ? `<a href="${url}" target="_blank">${p.name} <span class="link-icon">↗</span></a>${promoBadge}${inStockBadge}`
           : p.name + promoBadge + inStockBadge;
         const specHtml = (showSpec && p.spec) ? `<div class="cell-spec">${p.spec}</div>` : '';
         cartRegistry.set(p.code, { code: p.code, article: p.article||p.code, name: p.name, spec: p.spec||'', partnerPrice: p.partnerPrice, retailPrice: p.retailPrice, currency: p.currency, note: null });
-        return `<tr class="${isPromo ? 'promo-row' : isNew ? 'new-row' : ''}">
-          <td class="cell-name" style="display:flex;flex-direction:row;align-items:flex-start;gap:12px">
+        return `<tr>
+          <td class="cell-name"><div class="name-row">
             ${ (() => { const imgUrl = getProductImageUrl(p); return imgUrl ? `<img class="prod-img-thumb" src="${imgUrl}" alt="${p.code}" loading="lazy" onerror="this.style.display='none'" onclick="openPhotoModal(${[imgUrl, p.name || '', shortSpec(p.spec)].map(v => escHtml(JSON.stringify(v))).join(',')})">` : ''; })() }
             <div>
               <div class="cell-name-top">${nameHtml}</div>
               ${specHtml}
             </div>
-          </td>
+          </div></td>
           <td class="cell-code c-code">${p.code}${p.article && p.article !== '—' && p.article !== p.code ? `<div class="code-article">${p.article}</div>` : ''}</td>
-          <td class="c-tag"><span class="tag ${tagClass}">${p.program || p.series}</span></td>
-          <td class="cell-partner c-pc" style="color:var(--tag-blue-text);font-weight:500">${partnerCur(p)}</td>
-          <td class="cell-price-eur c-rc">${p.retailPrice.toFixed(2)} ${p.currency}</td>
-          <td class="cell-partner c-pu" data-l="Партнер з ПДВ">${partnerUah(partner)}</td>
-          <td class="cell-retail c-ru" data-l="РРЦ з ПДВ">${fmt(retail)} ₴</td>
-          <td class="cell-retail c-btn">${cartButton(p.code, cartId(p))}</td>
+          <td class="c-tag"><span class="tag">${p.program || p.series}</span></td>
+          ${priceCells(p)}
         </tr>`;
       }).join('')}
     </tbody>
@@ -5650,7 +5576,7 @@ function renderBitrek() {
     .filter(p => !series || p.series === series)
     .filter(p => !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || (p.article||'').toLowerCase().includes(q));
   const sortedBit = sortBitrek(items);
-  document.getElementById('bit-table-wrap').innerHTML = buildTable(sortedBit, BITREK_URL, false);
+  document.getElementById('bit-table-wrap').innerHTML = buildTable(sortedBit, BITREK_URL, true);
 }
 
 // ════════════════════════════════════════════════════════
@@ -5852,7 +5778,9 @@ function renderExtra() {
 // ════════════════════════════════════════════════════════
 //  АКСЕСУАРИ TELTONIKA — окремий розділ
 // ════════════════════════════════════════════════════════
+let _telAccTab = 'can';
 function telAccSwitchTab(tab) {
+  _telAccTab = tab;
   const tabs   = ['can','eye','atex','rfid'];
   const panels = { can:'can', eye:'eye', atex:'atex', rfid:'rfid' };
 
@@ -5861,7 +5789,7 @@ function telAccSwitchTab(tab) {
     const panel = document.getElementById('tel-acc-panel-' + t);
     const isActive = (t === tab);
     if (btn) {
-      btn.style.background = isActive ? '#0f8644' : 'transparent';
+      btn.style.background = isActive ? 'var(--accent)' : 'transparent';
       btn.style.color      = isActive ? '#fff' : 'var(--text-2)';
       btn.style.fontWeight = isActive ? '600' : '500';
     }
@@ -5893,9 +5821,7 @@ function renderTelAccTab(tab) {
 
 function renderTelAcc() {
   // Рендер активної вкладки (CAN за замовчуванням)
-  const activeTab = document.querySelector('[id^="tel-acc-tab-"][style*="background: rgb(15, 134, 68)"], [id^="tel-acc-tab-"][style*="background:#0f8644"]');
-  const tab = activeTab ? activeTab.id.replace('tel-acc-tab-','') : 'can';
-  telAccSwitchTab(tab);
+  telAccSwitchTab(_telAccTab);
 }
 
 // ════════════════════════════════════════════════════════
@@ -6244,21 +6170,13 @@ function renderConfigurator() {
   // ── render ──
   const urlMap  = {...TELTONIKA_URL, ...BITREK_URL};
   const countEl = document.getElementById('cfg-result-count');
-  countEl.textContent = `Знайдено: ${items.length} пристроїв`;
+  countEl.textContent = `Знайдено: ${items.length} ${plural(items.length, 'позиція', 'позиції', 'позицій')}`;
 
   if (!items.length) {
     document.getElementById('cfg-table-wrap').innerHTML =
-      '<div class="no-results">🔍 Нічого не знайдено за цими параметрами</div>';
+      '<div class="no-results">Нічого не знайдено за цими параметрами</div>';
     return;
   }
-
-  const BADGE_COLOR = {
-    'CAN':'tag-purple','LV-CAN200':'tag-purple','ALL-CAN300':'tag-purple',
-    'RS485':'tag-green','RS232':'tag-green','1-Wire':'tag-orange',
-    'OBD':'tag-orange','BLE':'tag-blue','GYRO':'tag-blue',
-    'IP67':'tag-red','90V':'tag-orange','Extended':'tag-gray',
-    '4G':'tag-blue','2G':'tag-gray',
-  };
 
   // Показуємо лише «корисні» бейджі (без 2G/4G — є окрема колонка Серія)
   const BADGE_HIDE = new Set(['2G','4G']);
@@ -6267,16 +6185,12 @@ function renderConfigurator() {
     <thead><tr>
       <th>Назва</th>
       <th>Бренд / Серія</th>
-      <th>Програма</th>
+      <th class="c-tag">Програма</th>
       <th>Інтерфейси та особливості</th>
-      <th class="cell-partner">ПАРТНЕР</th>
-      <th class="cell-partner">ПАРТНЕР ₴</th>
-      <th class="cell-retail">РРЦ ₴</th>
-      <th class="cell-retail"></th>
+      ${PRICE_HEAD}
     </tr></thead>
     <tbody>
       ${items.map(p => {
-        const { partner, retail } = calcPrices(p);
         const url      = urlMap[p.code];
         cartRegistry.set(p.code, { code: p.code, article: p.article||p.code, name: p.name, spec: p.spec||'', partnerPrice: p.partnerPrice, retailPrice: p.retailPrice, currency: p.currency, note: null });
         const nameHtml = url
@@ -6285,21 +6199,17 @@ function renderConfigurator() {
         const meta     = PROD_META[p.code] || [];
         const badges   = meta
           .filter(i => !BADGE_HIDE.has(i))
-          .map(i => `<span class="tag ${BADGE_COLOR[i]||'tag-gray'}" style="margin:1px 2px 1px 0;font-size:10px">${i}</span>`)
+          .map(i => `<span class="tag" style="margin:1px 2px 1px 0;font-size:10px">${i}</span>`)
           .join('');
-        const tagClass = PROGRAM_TAG[p.program] || 'tag-gray';
-        const gen4g    = meta.includes('4G') ? '<span class="tag tag-blue" style="font-size:10px">4G</span>' :
+        const gen4g    = meta.includes('4G') ? '<span class="tag" style="font-size:10px">4G</span>' :
                          meta.includes('2G') ? '<span class="tag tag-gray" style="font-size:10px">2G</span>' : '';
         return `<tr>
           <td class="cell-name"><div class="cell-name-top">${nameHtml}</div>
             <div class="cell-article">${p.article||''}</div></td>
           <td class="c-code">${gen4g} <span class="tag tag-gray" style="font-size:10px">${p.series}</span></td>
-          <td class="c-tag"><span class="tag ${tagClass}">${p.program}</span></td>
-          <td class="c-wide" style="min-width:180px">${badges}</td>
-          <td class="cell-partner c-pc" style="color:var(--tag-blue-text);font-weight:500;white-space:nowrap">${partnerCur(p)}</td>
-          <td class="cell-partner c-pu" data-l="Партнер з ПДВ" style="white-space:nowrap">${partnerUah(partner)}</td>
-          <td class="cell-retail c-ru" data-l="РРЦ з ПДВ" style="white-space:nowrap">${fmt(retail)} ₴</td>
-          <td class="cell-retail c-btn">${cartButton(p.code, cartId(p))}</td>
+          <td class="c-tag"><span class="tag">${p.program}</span></td>
+          <td class="c-wide">${badges}</td>
+          ${priceCells(p)}
         </tr>`;
       }).join('')}
     </tbody>
@@ -6360,7 +6270,7 @@ async function fetchNBURates() {
     const rateEUR = parseFloat(eurObj.sale);
     const today   = new Date().toLocaleDateString('uk-UA');
 
-    applyRates(rateUSD, rateEUR, today, '🏦 ПриватБанк');
+    applyRates(rateUSD, rateEUR, today, 'ПриватБанк');
     setNBUStatus('ok', 'Приват · продаж · ' + today);
 
     // Зберегти кеш з міткою часу
@@ -6379,7 +6289,7 @@ async function fetchNBURates() {
       const cDate = localStorage.getItem('nbu_date') || '';
       const cTs   = parseInt(localStorage.getItem('nbu_ts') || '0');
       if (cUSD && cEUR && (Date.now() - cTs) < 86400000) {
-        applyRates(cUSD, cEUR, cDate, '💾 кеш');
+        applyRates(cUSD, cEUR, cDate, 'кеш');
         setNBUStatus('cache', 'кеш · ' + cDate);
         return;
       }
@@ -6811,12 +6721,12 @@ async function sendOrder() {
     cartClear();
     cartClose();
     document.getElementById('cart-buyer-comment').value = ''; // контакти лишаємо для наступного разу
-    cartShowToast('✅ Замовлення відправлено!');
+    cartShowToast('Замовлення відправлено!');
   } catch(e) {
     console.error('sendOrder:', e);
-    cartShowToast('❌ Замовлення не надіслано. Спробуйте ще раз або зателефонуйте: 044 451-66-17');
+    cartShowToast('Замовлення не надіслано. Спробуйте ще раз або зателефонуйте: 044 451-66-17');
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '📩 Надіслати замовлення'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Надіслати замовлення'; }
   }
 }
 
@@ -6855,7 +6765,7 @@ function serviceTable(list) {
                 '<td class="c-code" style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;color:var(--text-3)">'+s.code+'</td>' +
                 '<td class="cell-name"><div class="cell-name-top">'+s.name+'</div></td>' +
                 '<td class="c-wide" style="font-size:12px;color:var(--text-2)">'+(s.spec||'')+'</td>' +
-                '<td class="cell-retail c-ru" data-l="Вартість" style="font-family:\'IBM Plex Mono\',monospace;font-weight:600;color:var(--accent)">'+(s.price||0).toLocaleString('uk-UA')+' ₴</td>' +
+                '<td class="cell-retail c-ru" data-l="Вартість" style="font-family:\'IBM Plex Mono\',monospace;font-weight:600">'+(s.price||0).toLocaleString('uk-UA')+' ₴</td>' +
                 '<td class="cell-retail c-btn">' + cartButton(id, id) + '</td>' +
                 '</tr>';
             }).join('')}
@@ -6895,43 +6805,43 @@ function renderTariffs() {
 
   const TARIFF_DETAILS = {
     'TAR-BASE': {
-      icon: '📡', tagline: 'Стандартний моніторинг транспорту',
+      tagline: 'Стандартний моніторинг транспорту',
       what: 'Повний GPS-моніторинг без датчиків палива та CAN.',
       includes: ['GPS моніторинг 24/7', 'Маршрути, зупинки, швидкість', 'Геозони та сповіщення', 'Звіти та аналітика', 'Збереження даних 12 місяців'],
       notIncludes: ['Датчики палива / CAN', 'Роумінг за кордон']
     },
     'TAR-FUEL': {
-      icon: '⛽', tagline: 'Моніторинг + датчики палива та CAN',
+      tagline: 'Моніторинг + датчики палива та CAN',
       what: 'Базовий моніторинг + підтримка датчиків палива, CAN, BLE-сенсорів.',
       includes: ['GPS моніторинг 24/7', 'Датчики рівня палива (ДРП)', 'CAN-адаптери', 'BLE EYE-сенсори та маяки', 'Температурні датчики'],
       notIncludes: ['Роумінг за кордон']
     },
     'TAR-ROAM': {
-      icon: '🌍', tagline: 'Моніторинг з роумінгом по всьому світу',
+      tagline: 'Моніторинг з роумінгом по всьому світу',
       what: 'GPS-моніторинг для транспорту за кордоном. Роумінг — весь світ.',
       includes: ['GPS моніторинг 24/7', 'Роумінг — весь світ', 'Маршрути та звіти', 'Геозони та сповіщення'],
       notIncludes: ['Датчики палива / CAN']
     },
     'TAR-PERS': {
-      icon: '👤', tagline: 'Персональні трекери та мобільний додаток',
+      tagline: 'Персональні трекери та мобільний додаток',
       what: 'Для особистого авто або мобільного додатку xGPS Tracker.',
       includes: ['Мобільний додаток xGPS Tracker', 'GPS моніторинг 24/7', 'Історія переміщень', 'Геозони та сповіщення'],
       notIncludes: ['Датчики палива / CAN', 'Роумінг за кордон']
     },
     'TAR-HOLD': {
-      icon: '⏸️', tagline: 'Заморозка без блокування SIM',
+      tagline: 'Заморозка без блокування SIM',
       what: 'Пристрій не передає дані, SIM активна. Відновлення — за повідомленням.',
       includes: ['SIM-карта залишається активною', 'Відновлення в будь-який момент', 'Збереження налаштувань'],
       notIncludes: ['Активна передача даних']
     },
     'TAR-TIPS': {
-      icon: '📍', tagline: 'Маяки з рідкісними відмітками',
+      tagline: 'Маяки з рідкісними відмітками',
       what: 'Для маяків що передають координати 1+ разів на добу.',
       includes: ['Координати 1+ разів на добу', 'Карта активів', 'Геозони та сповіщення', 'Мінімальний трафік'],
       notIncludes: ['Моніторинг у реальному часі', 'Датчики палива / CAN']
     },
     'TAR-RENT': {
-      icon: '🔑', tagline: 'Оренда трекера + необмежена гарантія',
+      tagline: 'Оренда трекера + необмежена гарантія',
       what: 'Оренда GPS-трекера без купівлі. Заміна в будь-який час.',
       includes: ['Оренда GPS-трекера', 'Необмежена гарантія', 'Заміна в будь-який час', 'GPS моніторинг 24/7'],
       notIncludes: ['Датчики палива / CAN', 'Роумінг за кордон']
@@ -6939,17 +6849,17 @@ function renderTariffs() {
   };
 
   const COMMON_INCLUDES = [
-    { icon:'🖥️', text:'Платформа TIPSTER — доступ з браузера' },
-    { icon:'📱', text:'Мобільний додаток iOS та Android' },
-    { icon:'💾', text:'Збереження даних на серверах 12 місяців' },
-    { icon:'🔐', text:'API-ключі для підключення сторонніх додатків' },
-    { icon:'📊', text:'Fleet Live Status Dashboard' },
-    { icon:'📶', text:'SIM-карта з інтернет-трафіком' },
-    { icon:'🎓', text:'Навчання: онлайн-сесія за запитом' },
-    { icon:'🛡️', text:'Гарантія на обладнання 24 місяці' },
-    { icon:'🔄', text:'Підмінний фонд обладнання' },
-    { icon:'💬', text:'Онлайн-чат до технічної підтримки 24/7' },
-    { icon:'🔧', text:'Дрібний ремонт або заміна комплектуючих раз на рік (акумулятор, прикурювач, корпус, проводка)' },
+    { text:'Платформа TIPSTER — доступ з браузера' },
+    { text:'Мобільний додаток iOS та Android' },
+    { text:'Збереження даних на серверах 12 місяців' },
+    { text:'API-ключі для підключення сторонніх додатків' },
+    { text:'Fleet Live Status Dashboard' },
+    { text:'SIM-карта з інтернет-трафіком' },
+    { text:'Навчання: онлайн-сесія за запитом' },
+    { text:'Гарантія на обладнання 24 місяці' },
+    { text:'Підмінний фонд обладнання' },
+    { text:'Онлайн-чат до технічної підтримки 24/7' },
+    { text:'Дрібний ремонт або заміна комплектуючих раз на рік (акумулятор, прикурювач, корпус, проводка)' },
   ];
 
   c.innerHTML = `
@@ -6967,13 +6877,13 @@ function renderTariffs() {
             <div class="tariff-flip-inner">
               <div class="tariff-flip-front">
                 <div class="tariff-code">${t.code}</div>
-                <div class="tariff-name">${d.icon ? d.icon+' ' : ''}${t.name}</div>
+                <div class="tariff-name">${t.name}</div>
                 <div class="tariff-price cell-retail">${t.price} <span class="tariff-currency">₴</span><span class="tariff-period">/${t.period||'міс'}</span></div>
                 ${d.tagline ? `<div style="font-size:11px;color:var(--text-3);margin-top:5px;line-height:1.4">${d.tagline}</div>` : ''}
                 <div class="tariff-flip-hint">Натисніть для деталей →</div>
               </div>
               <div class="tariff-flip-back" style="overflow-y:auto;${t.color ? 'background:'+t.color+';border-color:'+t.color : ''}">
-                <div class="tariff-back-name" style="font-size:13px;margin-bottom:4px">${d.icon ? d.icon+' ' : ''}${t.name}</div>
+                <div class="tariff-back-name" style="font-size:13px;margin-bottom:4px">${t.name}</div>
                 ${d.what ? `<div style="font-size:11px;opacity:0.85;line-height:1.45;margin-bottom:8px">${d.what}</div>` : ''}
                 ${includesList.map(i => `<div style="display:flex;gap:5px;font-size:11px;opacity:0.95;margin-bottom:3px"><span style="color:#4ade80;flex-shrink:0">✓</span><span>${i}</span></div>`).join('')}
                 ${notList.map(i => `<div style="display:flex;gap:5px;font-size:10.5px;opacity:0.55;margin-bottom:2px"><span style="flex-shrink:0">✕</span><span>${i}</span></div>`).join('')}
@@ -7003,7 +6913,7 @@ function renderTariffs() {
       <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;max-width:680px">
         ${COMMON_INCLUDES.map((item,i) => `
           <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:var(--bg-card);border:1px solid var(--border);border-radius:9px">
-            <span style="font-size:18px;flex-shrink:0;line-height:1.3">${item.icon}</span>
+            <span style="color:var(--accent);flex-shrink:0;line-height:1.5">✓</span>
             <span style="font-size:13.5px;color:var(--text-1);line-height:1.5">${item.text}</span>
           </div>`).join('')}
       </div>
@@ -7207,7 +7117,7 @@ window.nvxGeneratePDF = function() {
     <div class="print-title">Navixy Platform — Комерційна пропозиція TIPSTER</div>
     <div class="print-hint">Ctrl+P або кнопка → зберегти як PDF</div>
   </div>
-  <button class="btn-print" onclick="window.print()">🖨 Друк / Зберегти PDF</button>
+  <button class="btn-print" onclick="window.print()">Друк / Зберегти PDF</button>
 </div>
 
 <!-- Шапка -->
@@ -7235,7 +7145,7 @@ window.nvxGeneratePDF = function() {
   </div>
 
   <!-- CLOUD -->
-  <div class="section-header cloud">☁ Cloud — Хмарна платформа</div>
+  <div class="section-header cloud">Cloud — Хмарна платформа</div>
 
   <div class="metrics">
     <div class="metric">
@@ -7278,7 +7188,7 @@ window.nvxGeneratePDF = function() {
   </div>
 
   <!-- ON-PREMISE -->
-  <div class="section-header onpremise">⚙ On-Premise — Власна інфраструктура</div>
+  <div class="section-header onpremise">On-Premise — Власна інфраструктура</div>
 
   <div class="metrics">
     <div class="metric dark">
@@ -7502,7 +7412,7 @@ function renderAll() {
     </div>
     <div style="padding:12px 16px 16px;flex-shrink:0;background:var(--bg)">
       <button id="cart-send-btn" class="cart-send-btn" onclick="sendOrder()" disabled>
-        📩 Надіслати замовлення
+        Надіслати замовлення
       </button>
     </div>
   </div>
@@ -7611,7 +7521,7 @@ async function loadFirestoreProducts() {
     // Дата останньої зміни товару в адмінці
     const updEl = document.getElementById('catalog-updated');
     if (updEl && lastUpdate) {
-      updEl.textContent = '🗓 Оновлено: ' + new Date(lastUpdate).toLocaleDateString('uk-UA');
+      updEl.textContent = 'Оновлено: ' + new Date(lastUpdate).toLocaleDateString('uk-UA');
       updEl.style.display = '';
     }
 
@@ -7720,7 +7630,7 @@ window.renderFirestoreKits = async function() {
                       onmouseover="this.style.boxShadow='0 4px 20px rgba(0,0,0,0.12)'"
                       onmouseout="this.style.boxShadow='none'">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-              <div style="font-size:26px">${k.icon || '📦'}</div>
+              <div style="font-size:26px">${k.icon || ''}</div>
               <div>
                 <div style="font-size:15px;font-weight:700">${k.name||''}</div>
                 <div style="width:32px;height:2px;background:${accentColor};border-radius:2px;margin-top:3px"></div>
@@ -7971,9 +7881,9 @@ window.updateAuthHeader = function updateAuthHeader() {
   const role = window._fbRole || 'client';
   const bar  = document.getElementById('auth-user-bar');
   if (!bar || !user) return;
-  const roleLabel = { partner: '🤝 Партнер', client: 'Клієнт · РРЦ', admin: '⭐ Адмін', pending: '⏳ На розгляді', blocked: '🚫 Заблокований' };
+  const roleLabel = { partner: 'Партнер', client: 'Клієнт, РРЦ', admin: 'Адмін', pending: 'На розгляді', blocked: 'Заблокований' };
   const pendingBanner = role === 'pending'
-    ? '<span style="font-size:11px;background:#fff3cd;color:#856404;padding:2px 8px;border-radius:10px;font-weight:600;border:1px solid #ffc107;white-space:nowrap">⏳ Очікує підтвердження</span>'
+    ? '<span style="font-size:11px;background:#fff3cd;color:#856404;padding:2px 8px;border-radius:10px;font-weight:600;border:1px solid #ffc107;white-space:nowrap">Очікує підтвердження</span>'
     : '';
   bar.innerHTML = `
     <span style="font-size:12px;color:var(--text-2);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${user.email}</span>
@@ -7984,7 +7894,7 @@ window.updateAuthHeader = function updateAuthHeader() {
   bar.style.cssText = 'display:flex!important;align-items:center;gap:6px;flex-shrink:0;font-family:"IBM Plex Sans",sans-serif';
   // pending — кнопка "перевірити статус" у хедері
   if (role === 'pending') {
-    bar.innerHTML += '<button onclick="window.refreshUserRole&&window.refreshUserRole()" style="font-size:11px;padding:3px 10px;border:1px solid #ffc107;border-radius:4px;background:#fff3cd;cursor:pointer;color:#856404;font-family:inherit;white-space:nowrap;flex-shrink:0">🔄 Перевірити статус</button>';
+    bar.innerHTML += '<button onclick="window.refreshUserRole&&window.refreshUserRole()" style="font-size:11px;padding:3px 10px;border:1px solid #ffc107;border-radius:4px;background:#fff3cd;cursor:pointer;color:#856404;font-family:inherit;white-space:nowrap;flex-shrink:0">Перевірити статус</button>';
   }
 }
 
@@ -8106,12 +8016,12 @@ window.fbSendReset = async function() {
   const errEl = document.getElementById('forgot-err');
   msgEl.style.display = 'none';
   errEl.style.display = 'none';
-  if (!email) { errEl.textContent = '✕ Введіть email'; errEl.style.display='block'; return; }
+  if (!email) { errEl.textContent = 'Введіть email'; errEl.style.display='block'; return; }
   const btn = document.getElementById('forgot-btn');
   btn.disabled = true; btn.textContent = 'Надсилаємо…';
   try {
     await sendPasswordResetEmail(auth, email);
-    msgEl.textContent = '✅ Лист надіслано! Перевірте пошту (та папку Spam).';
+    msgEl.textContent = 'Лист надіслано! Перевірте пошту (та папку Spam).';
     msgEl.style.display = 'block';
     document.getElementById('forgot-email').value = '';
   } catch(e) {
@@ -8372,14 +8282,14 @@ window.fbGoogleLogin = async function() {
 
 </div></div></div></div></div>
 <!-- ═══════════════ AI CHAT WIDGET ═══════════════ -->
-<button id="ai-chat-btn" onclick="window.chatToggle && window.chatToggle()" title="AI-помічник TIPSTER">
-  🤖
+<button id="ai-chat-btn" onclick="window.chatToggle && window.chatToggle()" title="AI-помічник TIPSTER" aria-label="AI-помічник TIPSTER">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 01-11.6 7.1L4 20l1-4.2A8 8 0 1120 12z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></svg>
   <div class="chat-badge" id="chat-badge" style="display:none">1</div>
 </button>
 
 <div id="ai-chat-panel">
   <div id="ai-chat-header">
-    <div class="chat-avatar">🤖</div>
+    <div class="chat-avatar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 01-11.6 7.1L4 20l1-4.2A8 8 0 1120 12z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></svg></div>
     <div class="chat-info">
       <div class="chat-name">TIPSTER AI</div>
       <div class="chat-status">Онлайн · відповідає миттєво</div>
@@ -8585,7 +8495,7 @@ window.chatSend   = window.chatSend   || function() {};
     if (!messages) return;
     const div = document.createElement('div');
     div.className = 'chat-msg ' + role;
-    const avatar = role === 'bot' ? '🤖' : '👤';
+    const avatar = role === 'bot' ? 'AI' : 'Ви';
     div.innerHTML = `<div class="msg-avatar">${avatar}</div><div class="chat-bubble">${html_content}</div>`;
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
@@ -8598,7 +8508,7 @@ window.chatSend   = window.chatSend   || function() {};
     const div = document.createElement('div');
     div.className = 'chat-msg bot';
     div.id = 'chat-typing-indicator';
-    div.innerHTML = '<div class="msg-avatar">🤖</div><div class="chat-bubble"><div class="chat-typing"><span></span><span></span><span></span></div></div>';
+    div.innerHTML = '<div class="msg-avatar">AI</div><div class="chat-bubble"><div class="chat-typing"><span></span><span></span><span></span></div></div>';
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
     return div;
