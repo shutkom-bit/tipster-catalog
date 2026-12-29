@@ -1238,6 +1238,47 @@ body {
 }
 .btn-add-cart:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn-add-cart.in-cart { background: var(--accent-bg); color: var(--accent); border-color: #c3d9f7; }
+.db-table .btn-add-cart {
+  margin-top: 0; min-height: 34px; min-width: 92px; padding: 6px 10px;
+  justify-content: center; font-size: 12px; font-weight: 600; color: var(--accent); border-color: #c3d9f7;
+}
+.db-table .btn-add-cart:hover { color: #fff; }
+/* Кнопка видна, навіть коли таблиця ширша за екран */
+.db-cards td.c-btn { position: sticky; right: 0; background: var(--bg); box-shadow: inset 0 -1px var(--border-light); }
+.db-cards tr:hover td.c-btn { background: var(--row-hover); }
+.code-article { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+
+/* ── Рядок кошика ── */
+.cart-item-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center;
+  padding: 12px 16px; border-bottom: 1px solid var(--border-light);
+}
+.cart-item-row .cart-item-name { font-size: 13px; font-weight: 600; white-space: normal; margin: 0; }
+.cart-item-row .cart-item-spec { grid-column: 1 / -1; font-size: 12px; line-height: 1.4; color: var(--text-2); }
+.cart-item-row .cart-item-price { font-size: 13px; text-align: right; white-space: nowrap; }
+.cart-item-row .cart-item-qty { margin: 0; gap: 0; }
+.cart-item-qty button, .cart-item-qty input {
+  height: 36px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font-family: inherit; box-sizing: border-box; border-radius: 0; margin: 0; padding: 0;
+}
+.cart-item-qty button { width: 36px; font-size: 17px; cursor: pointer; }
+.cart-item-qty button:hover { background: var(--hover); }
+.cart-item-qty button:first-child { border-radius: 6px 0 0 6px; }
+.cart-item-qty button:last-child  { border-radius: 0 6px 6px 0; }
+.cart-item-qty input {
+  width: 52px; border-left: 0; border-right: 0; text-align: center; font-size: 16px; font-weight: 600;
+  appearance: textfield; -moz-appearance: textfield;
+}
+.cart-item-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cart-item-remove {
+  justify-self: end; width: 36px; height: 36px; border: none; background: none; border-radius: 6px;
+  color: var(--text-3); font-size: 14px; cursor: pointer;
+}
+.cart-item-remove:hover { background: var(--tag-red); color: var(--tag-red-text); }
+#cart-order-form .cart-invalid { border-color: #dc2626 !important; }
+
+/* Чат не повинен накривати кошик */
+body.cart-is-open #ai-chat-btn, body.cart-is-open #ai-chat-panel { display: none !important; }
 
 
 
@@ -2213,6 +2254,47 @@ body[data-role="admin"]   .nvx-partner-view { display: block; }
   .cell-spec    { font-size: 11px !important; }
   .cell-article { display: none !important; }
   .cell-code    { font-size: 10px !important; }
+
+
+  /* ── Таблиці товарів → картки ── */
+  table.db-cards { min-width: 0 !important; font-size: 13px !important; }
+  .db-cards, .db-cards tbody { display: block; }
+  .db-cards thead { display: none; }
+  .db-cards tbody tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; padding: 14px 12px; }
+  .db-cards td { padding: 0 !important; min-width: 0 !important; }
+  .db-cards td.cell-name { grid-column: 1 / -1; order: 1; }
+  .db-cards td.c-code { order: 2; align-self: center; margin-top: 10px; font-size: 12px !important; }
+  .db-cards td.c-tag  { order: 3; justify-self: end; align-self: center; margin-top: 10px; }
+  .db-cards td.c-wide { grid-column: 1 / -1; order: 4; margin-top: 8px; }
+  .db-cards td.c-wide:empty { display: none; }
+  .db-cards td.c-pu { order: 5; }
+  .db-cards td.c-ru { order: 6; }
+  .db-cards td.c-pc { order: 7; }
+  .db-cards td.c-rc { order: 8; }
+  .db-cards td.c-btn { order: 9; grid-column: 1 / -1; position: static; background: none !important; box-shadow: none; }
+  body[data-role="partner"] .db-cards td.cell-partner,
+  body[data-role="partner"] .db-cards td.cell-price-eur,
+  body[data-role] .db-cards td.cell-retail { display: block !important; }
+  .db-cards td.c-pu, .db-cards td.c-ru { margin-top: 12px; font-size: 17px; }
+  .db-cards td.c-pc, .db-cards td.c-rc { font-size: 12px; font-weight: 400 !important; color: var(--text-2) !important; }
+  .db-cards td.c-pu::before, .db-cards td.c-ru::before {
+    content: attr(data-l); display: block; margin-bottom: 2px;
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 400; color: var(--text-2);
+  }
+  body[data-role="partner"] .db-cards td.c-ru { font-size: 14px; color: var(--text-2); align-self: end; }
+  .db-cards td.c-btn .btn-add-cart {
+    width: 100%; min-height: 44px; margin-top: 12px; font-size: 14px !important;
+    background: #1a6ef5; border-color: #1a6ef5; color: #fff;
+  }
+  .db-cards td.c-btn .btn-add-cart.in-cart { background: var(--accent-bg); color: var(--accent); border-color: #c3d9f7; }
+  .db-cards .prod-img-thumb { width: 64px; height: 64px; }
+  .db-cards .cell-name-top { font-size: 15px; font-weight: 600; flex-wrap: wrap; }
+  .db-cards .cell-spec { font-size: 13px !important; line-height: 1.45; max-width: none; margin-top: 3px; }
+
+  .cart-item-qty button { width: 42px; }
+  .cart-item-qty button, .cart-item-qty input, .cart-item-remove { height: 42px; }
+  .cart-item-remove { width: 42px; }
+  #cart-toast { left: 16px; right: 16px !important; max-width: none !important; text-align: center; }
 
   /* ── Filters row ── */
   .filters-row {
@@ -5297,17 +5379,16 @@ document.addEventListener('keydown', e => {
 
 function buildTable(items, urlMap, showSpec) {
   if (!items.length) return `<div class="no-results">Нічого не знайдено</div>`;
-  return `<table class="db-table">
+  return `<table class="db-table db-cards">
     <thead><tr>
       <th>Назва${showSpec ? ' / Характеристики':''}</th>
-      <th>Код</th>
-      <th class="cell-article">Артикул</th>
+      <th>Код / Артикул</th>
       <th>Серія</th>
       <th class="cell-partner">ПАРТНЕР (${items[0].currency}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
       <th class="cell-price-eur">РРЦ (${items[0].currency}) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
       <th class="cell-partner">ПАРТНЕР (₴) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
       <th class="cell-retail">РРЦ (₴) <span style="font-weight:400;font-size:10px;opacity:0.7">з ПДВ</span></th>
-      <th></th>
+      <th class="cell-retail"></th>
     </tr></thead>
     <tbody>
       ${items.map(p => {
@@ -5323,23 +5404,22 @@ function buildTable(items, urlMap, showSpec) {
           ? `<a href="${url}" target="_blank">${p.name} <span class="link-icon">↗</span></a>${promoBadge}${inStockBadge}`
           : p.name + promoBadge + inStockBadge;
         const specHtml = (showSpec && p.spec) ? `<div class="cell-spec">${p.spec}</div>` : '';
-        cartRegistry.set(p.code, { article: p.article||p.code, name: p.name, spec: p.spec||'', partnerPrice: p.partnerPrice, retailPrice: p.retailPrice, currency: p.currency, note: null });
+        cartRegistry.set(p.code, { code: p.code, article: p.article||p.code, name: p.name, spec: p.spec||'', partnerPrice: p.partnerPrice, retailPrice: p.retailPrice, currency: p.currency, note: null });
         return `<tr class="${isPromo ? 'promo-row' : isNew ? 'new-row' : ''}">
-          <td class="cell-name" style="display:flex;align-items:flex-start;gap:8px">
+          <td class="cell-name" style="display:flex;flex-direction:row;align-items:flex-start;gap:12px">
             ${ (() => { const imgUrl = getProductImageUrl(p); return imgUrl ? `<img class="prod-img-thumb" src="${imgUrl}" alt="${p.code}" loading="lazy" onerror="this.style.display='none'" onclick="openPhotoModal(${[imgUrl, p.name || '', shortSpec(p.spec)].map(v => escHtml(JSON.stringify(v))).join(',')})">` : ''; })() }
             <div>
               <div class="cell-name-top">${nameHtml}</div>
               ${specHtml}
             </div>
           </td>
-          <td class="cell-code">${p.code}</td>
-          <td class="cell-article">${p.article || '—'}</td>
-          <td><span class="tag ${tagClass}">${p.program || p.series}</span></td>
-          <td class="cell-partner" style="color:var(--tag-blue-text);font-weight:500">${partnerCur(p)}</td>
-          <td class="cell-price-eur">${p.retailPrice.toFixed(2)} ${p.currency}</td>
-          <td class="cell-partner">${partnerUah(partner)}</td>
-          <td class="cell-retail">${fmt(retail)} ₴</td>
-          <td class="cell-retail"><button class="btn-add-cart" onclick="addToCartById('${p.code}')">+</button></td>
+          <td class="cell-code c-code">${p.code}${p.article && p.article !== '—' && p.article !== p.code ? `<div class="code-article">${p.article}</div>` : ''}</td>
+          <td class="c-tag"><span class="tag ${tagClass}">${p.program || p.series}</span></td>
+          <td class="cell-partner c-pc" style="color:var(--tag-blue-text);font-weight:500">${partnerCur(p)}</td>
+          <td class="cell-price-eur c-rc">${p.retailPrice.toFixed(2)} ${p.currency}</td>
+          <td class="cell-partner c-pu" data-l="Партнер з ПДВ">${partnerUah(partner)}</td>
+          <td class="cell-retail c-ru" data-l="РРЦ з ПДВ">${fmt(retail)} ₴</td>
+          <td class="cell-retail c-btn">${cartButton(p.code, cartId(p))}</td>
         </tr>`;
       }).join('')}
     </tbody>
@@ -6038,7 +6118,7 @@ function renderConfigurator() {
   // Показуємо лише «корисні» бейджі (без 2G/4G — є окрема колонка Серія)
   const BADGE_HIDE = new Set(['2G','4G']);
 
-  document.getElementById('cfg-table-wrap').innerHTML = `<table class="db-table">
+  document.getElementById('cfg-table-wrap').innerHTML = `<table class="db-table db-cards">
     <thead><tr>
       <th>Назва</th>
       <th>Бренд / Серія</th>
@@ -6047,11 +6127,13 @@ function renderConfigurator() {
       <th class="cell-partner">ПАРТНЕР</th>
       <th class="cell-partner">ПАРТНЕР ₴</th>
       <th class="cell-retail">РРЦ ₴</th>
+      <th class="cell-retail"></th>
     </tr></thead>
     <tbody>
       ${items.map(p => {
         const { partner, retail } = calcPrices(p);
         const url      = urlMap[p.code];
+        cartRegistry.set(p.code, { code: p.code, article: p.article||p.code, name: p.name, spec: p.spec||'', partnerPrice: p.partnerPrice, retailPrice: p.retailPrice, currency: p.currency, note: null });
         const nameHtml = url
           ? `<a href="${url}" target="_blank">${p.name} <span class="link-icon">↗</span></a>`
           : p.name;
@@ -6066,12 +6148,13 @@ function renderConfigurator() {
         return `<tr>
           <td class="cell-name"><div class="cell-name-top">${nameHtml}</div>
             <div class="cell-article">${p.article||''}</div></td>
-          <td>${gen4g} <span class="tag tag-gray" style="font-size:10px">${p.series}</span></td>
-          <td><span class="tag ${tagClass}">${p.program}</span></td>
-          <td style="min-width:180px">${badges || '<span style="color:var(--text-3);font-size:11px">—</span>'}</td>
-          <td class="cell-partner" style="color:var(--tag-blue-text);font-weight:500;white-space:nowrap">${partnerCur(p)}</td>
-          <td class="cell-partner" style="white-space:nowrap">${partnerUah(partner)}</td>
-          <td class="cell-retail" style="white-space:nowrap">${fmt(retail)} ₴</td>
+          <td class="c-code">${gen4g} <span class="tag tag-gray" style="font-size:10px">${p.series}</span></td>
+          <td class="c-tag"><span class="tag ${tagClass}">${p.program}</span></td>
+          <td class="c-wide" style="min-width:180px">${badges}</td>
+          <td class="cell-partner c-pc" style="color:var(--tag-blue-text);font-weight:500;white-space:nowrap">${partnerCur(p)}</td>
+          <td class="cell-partner c-pu" data-l="Партнер з ПДВ" style="white-space:nowrap">${partnerUah(partner)}</td>
+          <td class="cell-retail c-ru" data-l="РРЦ з ПДВ" style="white-space:nowrap">${fmt(retail)} ₴</td>
+          <td class="cell-retail c-btn">${cartButton(p.code, cartId(p))}</td>
         </tr>`;
       }).join('')}
     </tbody>
@@ -6259,42 +6342,54 @@ let cart = {};
 // Реєстр товарів: { id → item }
 const cartRegistry = new Map();
 
-// ── localStorage ─────────────────────────────────────
-// v3: у v2 для товарів зберігалась роздрібна ціна навіть у партнерів
-const CART_LS_KEY = 'tipster_cart_v3';
+// ── Збереження кошика ────────────────────────────────
+// Для кожного користувача окремо і без партнерських цін: їх беремо з каталогу
+let _cartUid = null; // чий кошик зараз у пам'яті
+const cartKey = () => 'tipster_cart_v4_' + _cartUid;
+try { localStorage.removeItem('tipster_cart_v3'); } catch(e) {} // там лишалися партнерські ціни
 
 function cartSaveLS() {
+  if (!_cartUid) return;
   try {
     const saved = {};
-    Object.entries(cart).forEach(([id, entry]) => {
-      const item = entry.item;
-      saved[id] = { qty: entry.qty, item: {
-        name: item.name || id, article: item.article || '',
-        partnerPrice: item.partnerPrice, retailPrice: item.retailPrice,
-        price_usd: item.price_usd, rrp_usd: item.rrp_usd,
-        _uah: item._uah, currency: item.currency || 'USD',
-        note: item.note, spec: item.spec || '',
-      }};
+    Object.entries(cart).forEach(([id, { item, qty }]) => {
+      const { name, article, code, spec, currency, retailPrice, rrp_usd, _uah } = item;
+      saved[id] = { qty, item: { name, article, code, spec, currency, retailPrice, rrp_usd, _uah } };
     });
-    localStorage.setItem(CART_LS_KEY, JSON.stringify(saved));
+    localStorage.setItem(cartKey(), JSON.stringify(saved));
   } catch(e) {}
 }
 
-function cartLoadLS() {
-  try {
-    const raw = localStorage.getItem(CART_LS_KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    Object.entries(saved).forEach(([id, entry]) => {
-      cart[id] = entry;
-      cartRegistry.set(id, entry.item);
-    });
-  } catch(e) {}
+// uid = null: вихід з акаунта. Кошик зникає з екрана, але лишається збереженим
+function cartUseUser(uid) {
+  if (uid === _cartUid) return;
+  _cartUid = uid;
+  cart = {};
+  cartPrefill(null);
+  if (uid) {
+    try { cart = JSON.parse(localStorage.getItem(cartKey())) || {}; } catch(e) {}
+  } else {
+    cartClose();
+  }
+  cartRender();
+}
+
+// Ім'я, телефон і пошта з акаунта, щоб не вводити щоразу
+let _buyer = null;
+function cartPrefill(profile) {
+  if (profile) _buyer = profile;
+  ['name', 'phone', 'email'].forEach(f => {
+    const el = document.getElementById('cart-buyer-' + f);
+    const val = (_buyer?.[f] || '').trim();
+    if (!profile) el.value = '';
+    else if (!el.value && val !== '—') el.value = val;
+  });
+  if (!profile) { _buyer = null; document.getElementById('cart-buyer-comment').value = ''; }
 }
 
 // ── Utilities ────────────────────────────────────────
 function cartId(item) {
-  return (item.article || item.code || item.name || '').replace(/\s+/g, '_');
+  return (item.code || item.article || item.name || '').replace(/\s+/g, '_');
 }
 
 function isPartnerRole() {
@@ -6332,18 +6427,45 @@ function addToCartById(id) {
 }
 
 // Кошик міг зберегтися зі старими цінами або для іншої ролі: оновлюємо з каталогу
-function cartSyncPrices() {
+// loaded: 'products' або назва списку послуг, який щойно завантажився
+const _cartLoaded = new Set();
+function cartSyncPrices(loaded) {
+  if (loaded) _cartLoaded.add(loaded);
   const byId = new Map([...accessoryItems(), ...products].map(p => [cartId(p), p]));
+  const servicesReady = ['tariffs', 'install', 'sim'].every(k => _cartLoaded.has(k));
+  const gone = [];
   Object.entries(cart).forEach(([id, { item }]) => {
-    if (id.startsWith('NVX-')) Object.assign(item, nvxCartItem(id));
+    if (id.startsWith('NVX-')) { Object.assign(item, nvxCartItem(id)); return; }
     const p = byId.get(id);
-    if (!p) return;
-    item.partnerPrice = p.partnerPrice;
-    item.retailPrice  = p.retailPrice;
-    item.currency     = p.currency;
+    if (p) {
+      item.partnerPrice = p.partnerPrice;
+      item.retailPrice  = p.retailPrice;
+      item.currency     = p.currency;
+      return;
+    }
+    const known = cartRegistry.get(id);
+    if (known) { Object.assign(item, known); return; }
+    // Збережену позицію прибрали з каталогу: за старою ціною її не продаємо
+    if ((item.retailPrice !== undefined && loaded === 'products') || (item._uah > 0 && servicesReady)) {
+      gone.push(item.name || id);
+      delete cart[id];
+    }
   });
   cartRender();
   cartSaveLS();
+  if (gone.length) cartShowToast('Більше немає в каталозі: ' + gone.join(', '));
+}
+
+// Кнопка товару: показує, скільки вже в кошику
+const cartButtonText = id => cart[id] ? `✓ У кошику: ${cart[id].qty}` : 'В кошик';
+function cartButton(code, id) {
+  return `<button class="btn-add-cart${cart[id] ? ' in-cart' : ''}" data-cart-id="${id}" onclick="addToCartById('${code}')">${cartButtonText(id)}</button>`;
+}
+function cartUpdateButtons() {
+  document.querySelectorAll('.btn-add-cart[data-cart-id]').forEach(btn => {
+    btn.classList.toggle('in-cart', !!cart[btn.dataset.cartId]);
+    btn.textContent = cartButtonText(btn.dataset.cartId);
+  });
 }
 
 // ── Add to cart ───────────────────────────────────────
@@ -6354,25 +6476,21 @@ function addToCart(item) {
   cartRender();
   cartSaveLS();
   cartShowToast((item.name || item.code || '') + ' — додано');
-  document.querySelectorAll(`.btn-add-cart[data-cart-id="${id}"]`).forEach(btn => {
-    btn.classList.add('in-cart');
-    btn.textContent = '✓ В кошику';
-  });
 }
 
 function cartRemove(id) {
   delete cart[id];
   cartRender();
   cartSaveLS();
-  document.querySelectorAll(`.btn-add-cart[data-cart-id="${id}"]`).forEach(btn => {
-    btn.classList.remove('in-cart');
-    btn.textContent = '+ В кошик';
-  });
 }
 
 function cartChangeQty(id, delta) {
+  if (cart[id]) cartSetQty(id, cart[id].qty + delta);
+}
+
+function cartSetQty(id, qty) {
   if (!cart[id]) return;
-  cart[id].qty = Math.max(1, cart[id].qty + delta);
+  cart[id].qty = Math.min(9999, Math.max(1, parseInt(qty, 10) || 1));
   cartRender();
   cartSaveLS();
 }
@@ -6381,10 +6499,6 @@ function cartClear() {
   cart = {};
   cartRender();
   cartSaveLS();
-  document.querySelectorAll('.btn-add-cart').forEach(btn => {
-    btn.classList.remove('in-cart');
-    btn.textContent = '+ В кошик';
-  });
 }
 
 // ── Render cart panel ─────────────────────────────────
@@ -6397,6 +6511,7 @@ function cartRender() {
     badge.classList.toggle('hidden', totalQty === 0);
   }
 
+  cartUpdateButtons();
   const container = document.getElementById('cart-items');
   if (!container) return;
 
@@ -6426,16 +6541,16 @@ function cartRender() {
     const priceStr = uahVal > 0
       ? `<span style="font-weight:700">${fmt(uahVal * qty)} ₴</span> <span style="color:var(--text-3);font-size:11px">/ $${rowUSD}</span>`
       : label;
-    return `<div class="cart-item-row" style="padding:10px 16px">
-      <div class="cart-item-name" style="padding:0 2px">${item.name || id}</div>
-      <div class="cart-item-qty" style="grid-row:1;grid-column:2;justify-content:flex-end;padding:0 2px">
-        <button onclick="cartChangeQty('${id}', -1)">−</button>
-        <span>${qty}</span>
-        <button onclick="cartChangeQty('${id}', +1)">+</button>
-        <button class="cart-item-remove" onclick="cartRemove('${id}')" title="Видалити">✕</button>
+    return `<div class="cart-item-row">
+      <div class="cart-item-name">${item.name || id}</div>
+      <button class="cart-item-remove" onclick="cartRemove('${id}')" title="Видалити" aria-label="Видалити">✕</button>
+      ${item.spec || item.note ? `<div class="cart-item-spec">${item.spec || item.note}</div>` : ''}
+      <div class="cart-item-qty">
+        <button onclick="cartChangeQty('${id}', -1)" aria-label="Менше">−</button>
+        <input type="number" min="1" max="9999" inputmode="numeric" value="${qty}" onchange="cartSetQty('${id}', this.value)" aria-label="Кількість">
+        <button onclick="cartChangeQty('${id}', +1)" aria-label="Більше">+</button>
       </div>
-      <div class="cart-item-spec" style="padding:0 2px">${item.spec || item.note || ''}</div>
-      <div class="cart-item-price" style="grid-column:2;padding:0 2px">${priceStr}</div>
+      <div class="cart-item-price">${priceStr}</div>
     </div>`;
   }).join('');
 
@@ -6454,30 +6569,33 @@ function cartRender() {
   }
   const sendBtn = document.getElementById('cart-send-btn');
   if (sendBtn) sendBtn.disabled = false;
-  // Перевірити поля форми одразу
-  cartValidateForm();
 }
 
 // ── Валідація форми замовлення ────────────────────
-function cartValidateForm() {
-  const name  = (document.getElementById('cart-buyer-name')?.value  || '').trim();
-  const phone = (document.getElementById('cart-buyer-phone')?.value || '').trim();
-  const btn   = document.getElementById('cart-send-btn');
-  if (!btn) return;
-  const valid = name.length >= 2 && phone.length >= 7;
-  btn.disabled = !valid;
+// Повертає перше незаповнене поле. mark = підсвітити його
+function cartValidateForm(mark) {
+  let first = null;
+  [['cart-buyer-name', 2], ['cart-buyer-phone', 7]].forEach(([id, min]) => {
+    const el = document.getElementById(id);
+    const bad = el.value.trim().length < min;
+    if (!bad) el.classList.remove('cart-invalid');
+    else { if (mark) el.classList.add('cart-invalid'); first = first || el; }
+  });
+  return first;
 }
 
 // ── Open / Close ──────────────────────────────────────
 function cartOpen() {
   document.getElementById('cart-panel')?.classList.add('open');
   document.getElementById('cart-overlay')?.classList.add('open');
+  document.body.classList.add('cart-is-open');
   cartRender();
 }
 
 function cartClose() {
   document.getElementById('cart-panel')?.classList.remove('open');
   document.getElementById('cart-overlay')?.classList.remove('open');
+  document.body.classList.remove('cart-is-open');
 }
 
 // ── Send order to Telegram ────────────────────────────
@@ -6490,9 +6608,10 @@ async function sendOrder() {
   const buyerEmail   = (document.getElementById('cart-buyer-email')?.value||'').trim();
   const buyerComment = (document.getElementById('cart-buyer-comment')?.value||'').trim();
 
-  if (!buyerName || !buyerPhone) {
-    cartShowToast('⚠️ Введіть ім\u2019я та телефон');
-    document.getElementById('cart-buyer-name')?.focus();
+  const missing = cartValidateForm(true);
+  if (missing) {
+    cartShowToast('Введіть ім\u2019я та телефон');
+    missing.focus();
     return;
   }
 
@@ -6545,10 +6664,7 @@ async function sendOrder() {
     await tgSend(text);
     cartClear();
     cartClose();
-    ['cart-buyer-name','cart-buyer-phone','cart-buyer-email','cart-buyer-comment'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = '';
-    });
+    document.getElementById('cart-buyer-comment').value = ''; // контакти лишаємо для наступного разу
     cartShowToast('✅ Замовлення відправлено!');
   } catch(e) {
     console.error('sendOrder:', e);
@@ -6590,21 +6706,21 @@ function renderInstall() {
     <div class="section">
       <div class="section-title">Послуги встановлення та налаштування</div>
       <div class="db-table-wrap">
-        <table class="db-table">
+        <table class="db-table db-cards">
           <thead><tr>
             <th>Код</th><th>Послуга</th><th>Опис</th>
-            <th class="cell-retail" style="text-align:right">Вартість, ₴</th><th class="cell-retail"></th>
+            <th class="cell-retail">Вартість, ₴</th><th class="cell-retail"></th>
           </tr></thead>
           <tbody>
             ${active.map(s => {
               const id = s.code;
               cartRegistry.set(id, { article:id, name:s.name, spec:s.spec||'', _uah:s.price||0, note:(s.price||0)+' ₴' });
               return '<tr data-code="'+id+'">' +
-                '<td style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;color:var(--text-3)">'+s.code+'</td>' +
-                '<td style="font-weight:500">'+s.name+'</td>' +
-                '<td style="font-size:12px;color:var(--text-2)">'+(s.spec||'')+'</td>' +
-                '<td class="cell-retail" style="font-family:\'IBM Plex Mono\',monospace;text-align:right;font-weight:600;color:var(--accent)">'+(s.price||0).toLocaleString('uk-UA')+' ₴</td>' +
-                '<td><button class="btn-add-cart cell-retail" onclick="addToCartById(\''+id+'\')">+ Кошик</button></td>' +
+                '<td class="c-code" style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;color:var(--text-3)">'+s.code+'</td>' +
+                '<td class="cell-name"><div class="cell-name-top">'+s.name+'</div></td>' +
+                '<td class="c-wide" style="font-size:12px;color:var(--text-2)">'+(s.spec||'')+'</td>' +
+                '<td class="cell-retail c-ru" data-l="Вартість" style="font-family:\'IBM Plex Mono\',monospace;font-weight:600;color:var(--accent)">'+(s.price||0).toLocaleString('uk-UA')+' ₴</td>' +
+                '<td class="cell-retail c-btn">' + cartButton(id, id) + '</td>' +
                 '</tr>';
             }).join('')}
           </tbody>
@@ -7216,21 +7332,23 @@ function renderAll() {
       </button>
     </div>
   </div>
-  <!-- Скролюється: список товарів -->
-  <div id="cart-items" style="flex:1;overflow-y:auto;padding:12px 0;min-height:0;-webkit-overflow-scrolling:touch"></div>
-
-  <!-- Закріплено знизу: підсумок + форма + кнопка -->
-  <div id="cart-bottom" style="flex-shrink:0;display:flex;flex-direction:column;border-top:1px solid var(--border)">
-    <div id="cart-total-row" class="cart-total-row" style="display:none;padding:10px 16px">
-      <span style="font-size:13px">Разом:</span>
-      <span class="cart-total-val">0 ₴</span>
-    </div>
+  <!-- Скролюється: список товарів і форма -->
+  <div style="flex:1;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch">
+    <div id="cart-items" style="padding:0;overflow:visible"></div>
     <div id="cart-order-form" style="padding:12px 16px;display:none">
       <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px">Деталі замовника</div>
       <input id="cart-buyer-name" type="text" placeholder="Ім&#39;я *" oninput="cartValidateForm()" style="width:100%;margin-bottom:7px;padding:8px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg-card);color:var(--text);font-size:16px;box-sizing:border-box;font-family:inherit">
       <input id="cart-buyer-phone" type="tel" placeholder="Телефон *" oninput="cartValidateForm()" style="width:100%;margin-bottom:7px;padding:8px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg-card);color:var(--text);font-size:16px;box-sizing:border-box;font-family:inherit">
       <input id="cart-buyer-email" type="email" placeholder="Email" style="width:100%;margin-bottom:7px;padding:8px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg-card);color:var(--text);font-size:16px;box-sizing:border-box;font-family:inherit">
       <textarea id="cart-buyer-comment" placeholder="Коментар (необов'язково)" rows="2" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg-card);color:var(--text);font-size:16px;box-sizing:border-box;font-family:inherit;resize:vertical"></textarea>
+    </div>
+  </div>
+
+  <!-- Закріплено знизу: підсумок і кнопка -->
+  <div id="cart-bottom" style="flex-shrink:0;display:flex;flex-direction:column;border-top:1px solid var(--border)">
+    <div id="cart-total-row" class="cart-total-row" style="display:none;padding:10px 16px">
+      <span style="font-size:13px">Разом:</span>
+      <span class="cart-total-val">0 ₴</span>
     </div>
     <div style="padding:12px 16px 16px;flex-shrink:0;background:var(--bg)">
       <button id="cart-send-btn" class="cart-send-btn" onclick="sendOrder()" disabled>
@@ -7379,7 +7497,7 @@ async function loadFirestoreProducts() {
       if (id==='drp')          renderDRP();
       if (id==='kits')         { renderPOD(); renderPOD2(); }
     }
-    cartSyncPrices();
+    cartSyncPrices('products');
   } catch(e) {
     console.warn('loadFirestoreProducts:', e);
     if (keyNow() === key) { clearCatalog(); showCatalogError(true); }
@@ -7487,6 +7605,7 @@ window.loadFirestoreTariffs = async function() {
       cartRegistry.set(t.code, { article:t.code, name:'Тариф '+t.name, spec:t.spec||'', _uah:t.price||0, note:(t.price||0)+' ₴/міс' });
     });
     // Рендеримо якщо секція відкрита
+    cartSyncPrices('tariffs');
     window._tariffsRendered = false;
     const tc = document.getElementById('tariffs-container');
     if (tc) tc.innerHTML = '';
@@ -7505,6 +7624,7 @@ window.loadFirestoreInstall = async function() {
     INSTALL_SERVICES.filter(s => s.active !== false).forEach(s => {
       cartRegistry.set(s.code, { article:s.code, name:s.name, spec:s.spec||'', _uah:s.price||0, note:(s.price||0)+' ₴' });
     });
+    cartSyncPrices('install');
     // Рендеримо якщо секція відкрита
     const sec = document.getElementById('sec-install');
     if (sec && sec.classList.contains('active')) renderInstall();
@@ -7529,6 +7649,8 @@ window.loadFirestoreSimcards = async function() {
         description: s.description || '',
       });
     });
+    accessories.sim.forEach(m => cartRegistry.set(m.code, { article: m.code, name: m.name, spec: m.spec, _uah: m.price_uah, note: m.price_uah + ' ₴ (разова оплата)' }));
+    cartSyncPrices('sim');
     // Якщо тарифи вже рендерились — скидаємо кеш
     window._tariffsRendered = false;
     const tc = document.getElementById('tariffs-container');
@@ -7658,6 +7780,7 @@ function renderAll() {
 
 function applyRole(role) {
   window._fbRole = role;
+  cartUseUser(window._fbUser?.uid || null);
 
   // Заблокований — overlay і виходимо
   if (role === 'blocked') {
@@ -7756,6 +7879,7 @@ onAuthStateChanged(auth, async (user) => {
         const data = snap.data();
         const role = (data.role || '').trim() || 'pending';
         applyRole(role);
+        cartPrefill({ name: data.name, phone: data.phone, email: user.email });
         if (role !== 'blocked') {
           // pending теж завантажує дані — бачить каталог без цін
           loadTenantSettings();
@@ -7774,6 +7898,7 @@ onAuthStateChanged(auth, async (user) => {
   } else {
     window._fbUser = null;
     window._fbRole = null;
+    cartUseUser(null);
     clearCatalog();
     showCatalogError(false);
     localStorage.removeItem('navixy_partner_access');
@@ -7961,6 +8086,7 @@ window.fbGoogleLogin = async function() {
       const role = (snap.data().role || '').trim() || 'pending';
       window._fbUser = user;
       applyRole(role);
+      cartPrefill({ name: snap.data().name, phone: snap.data().phone, email: user.email });
       if (role !== 'pending' && role !== 'blocked') {
         loadTenantSettings();
         loadFirestoreProducts();
