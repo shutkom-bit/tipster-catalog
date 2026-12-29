@@ -4844,7 +4844,7 @@ function addPodToCart() {
   addToCartById('EXT-EYEBCN');
   addToCartById('EXT-RELAY');
   addToCartById('SIM-KS');
-  addToCartById('TAR-BASE');
+  addToCartById('KIT-MONTH');
   cartShowToast('Комплект "FMC920 + EYE Beacon" додано до кошика');
   cartOpen();
 }
@@ -4914,7 +4914,7 @@ function addPod2ToCart() {
   addToCartById('BI 530 R TREK');
   addToCartById('IGLA-400-1000');
   addToCartById('SIM-VF');
-  addToCartById('TAR-BASE');
+  addToCartById('KIT-MONTH');
   cartShowToast('Комплект "Контроль палива" додано до кошика');
   cartOpen();
 }
@@ -6657,6 +6657,8 @@ window.addEventListener('resize', () => {
 let cart = {};
 // Реєстр товарів: { id → item }
 const cartRegistry = new Map();
+// Перший місяць платформи в комплектах безкоштовний: окрема позиція, щоб не додавати платний тариф
+cartRegistry.set('KIT-MONTH', { article: 'KIT-MONTH', name: 'Перший місяць платформи', spec: 'Тариф Base, у складі комплекту', _uah: 0, note: 'Безкоштовно' });
 
 // ── Збереження кошика ────────────────────────────────
 // Для кожного користувача окремо і без партнерських цін: їх беремо з каталогу
@@ -6737,8 +6739,8 @@ function registerCartItem(item) {
 }
 
 function addToCartById(id) {
-  // Комплекти додають товари, таблиці яких ще могли не відкривати: тоді беремо з каталогу
-  const p = cartRegistry.has(id) ? null : [...products, ...accessoryItems()].find(x => x.code === id);
+  // Ціни беремо з каталогу: таблицю товару могли ще не відкривати або відкрити з іншою роллю
+  const p = [...products, ...accessoryItems()].find(x => x.code === id);
   if (p) cartRegistry.set(id, { code: p.code, article: p.article || p.code, name: p.name, spec: p.spec || '', partnerPrice: p.partnerPrice, retailPrice: p.retailPrice, currency: p.currency, note: null });
   const item = cartRegistry.get(id);
   if (item) addToCart(item);
